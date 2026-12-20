@@ -422,9 +422,17 @@ Hingga lisensi resmi ditambahkan, jangan menganggap source code ini sebagai pera
 
 <div align="center">
   <p><strong>Administrator SMAGA</strong></p>
-   
-```text
- $${\color{
+
+<svg xmlns="http://w3.org" width="600" height="260">
+  <style>
+    text {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 13px;
+      fill: #2563EB; /* Change to any hex blue */
+      white-space: pre;
+    }
+  </style>
+  <text x="10" y="25">
  █████╗ ██████╗ ███╗   ███╗██╗███╗   ██╗            
 ██╔══██╗██╔══██╗████╗ ████║██║████╗  ██║            
 ███████║██║  ██║██╔████╔██║██║██╔██╗ ██║            
@@ -441,7 +449,7 @@ Hingga lisensi resmi ditambahkan, jangan menganggap source code ini sebagai pera
                                                     
   ──●────●────●────●────●────●──
   #ADMIN WANI
-  }Blue}$$
-```
+  </text>
+</svg>
   <sub>Developed for SMA Negeri 3 Surakarta.</sub>
 </div>
