@@ -1,59 +1,115 @@
 {
-  "version": 1,
   "skills": {
     "api-security-testing": {
-      "source": "usestrix/strix",
-      "sourceType": "github",
+      "computedHash": "32f365479f3446fff784b2ccc48b5115cd06e27be980de90824638779d78c48b",
       "skillPath": "skills/api-security-testing/SKILL.md",
-      "computedHash": "2cda580144136513c89ccca81b15481a1a5b0f7ffd0fe390d61a0ef40006bd0e"
+      "source": "usestrix/strix",
+      "sourceType": "github"
     },
     "application-security-testing": {
-      "source": "usestrix/strix",
-      "sourceType": "github",
+      "computedHash": "28c343b8c5cf3dd8daf7dda199d387761132b80f47648eb8aeb08502e158c446",
       "skillPath": "skills/application-security-testing/SKILL.md",
-      "computedHash": "3869b05bff8e91d2eee9ec98845e5a0fe0a73cca74ceef8c80b7dadc011431ff"
+      "source": "usestrix/strix",
+      "sourceType": "github"
     },
     "ci-security-scanning-with-strix": {
-      "source": "usestrix/strix",
-      "sourceType": "github",
+      "computedHash": "4bdf2ca00440a584b9b6df35bd2120f1a253588ad52d392ea32fb8e8d0b5bf9c",
       "skillPath": "skills/ci-security-scanning-with-strix/SKILL.md",
-      "computedHash": "ac3b8d18690ee68dcf178f3156caac1006da4377f4e3a02a55cb7ebe99566d9f"
+      "source": "usestrix/strix",
+      "sourceType": "github"
     },
     "find-security-vulnerabilities-in-code": {
-      "source": "usestrix/strix",
-      "sourceType": "github",
+      "computedHash": "d9ea567e93b8add3991b0c43c1b9f3ea604c6c53e0f88ef4bcec3be9e616efac",
       "skillPath": "skills/find-security-vulnerabilities-in-code/SKILL.md",
-      "computedHash": "b9aaebedb74653bed108ad54790be164fc70e60ca6fbca844e379cb0408498cf"
+      "source": "usestrix/strix",
+      "sourceType": "github"
     },
     "fix-security-vulnerabilities-with-strix": {
-      "source": "usestrix/strix",
-      "sourceType": "github",
+      "computedHash": "7febe815c271b39c688d583efef9a4f9674eaed063264f7218c7c67aacbd7abe",
       "skillPath": "skills/fix-security-vulnerabilities-with-strix/SKILL.md",
-      "computedHash": "1f91d165671877f77b0c23f34a4596375dc425de388f5b17d2a4742194a8bfb8"
+      "source": "usestrix/strix",
+      "sourceType": "github"
+    },
+    "gsap-core": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "dfc8ba849fa8b81c8cc60964ee2a5fa8db4b2a2611801cf549a5b267b8284fa5",
+      "skillPath": "skills/gsap-core/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-frameworks": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "25f2f1f85c3d7a6431623c50e894af58213cc96d4e6660564be80ca011b883f6",
+      "skillPath": "skills/gsap-frameworks/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-performance": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "4dd4382cad329927a248fbe55c426901f2bf4f5c598db6ef5ec38c19861b829f",
+      "skillPath": "skills/gsap-performance/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-plugins": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "328b52a98e9704c0349ba2cee23a6a92376c06b6b1fd3e60e5c20395b55e25e8",
+      "skillPath": "skills/gsap-plugins/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-react": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "35fd08f2cbfc945f1a8cdd39e232882a19e27781a4043ee1bc71f65432f03389",
+      "skillPath": "skills/gsap-react/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-scrolltrigger": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "c29c5a0fb1506a7f577fe68282eafc6df14b8d2b8ecd24f1f05836f5a0957b67",
+      "skillPath": "skills/gsap-scrolltrigger/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-timeline": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "622140f48b7aa6bcf2f4d4c050b8fa20effa533688a1650854f5ffc1be169a0b",
+      "skillPath": "skills/gsap-timeline/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-utils": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "d05b56284eea0118d481b8c673aff27cae66199282995bfe78315785f561002d",
+      "skillPath": "skills/gsap-utils/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
     },
     "managed-pentesting-with-strix": {
-      "source": "usestrix/strix",
-      "sourceType": "github",
+      "computedHash": "20ff130aa03e3a497d822dff9694252c2c8986648d8747e6e0b67669f3c529a1",
       "skillPath": "skills/managed-pentesting-with-strix/SKILL.md",
-      "computedHash": "64c0544b9c50750f3d417cae3fdc5cb8710ca0a0d6ac29ed3b81807e37d63ee1"
+      "source": "usestrix/strix",
+      "sourceType": "github"
     },
     "owasp-top-10-testing": {
-      "source": "usestrix/strix",
-      "sourceType": "github",
+      "computedHash": "dc3518dd62ce6b048dad7a969adfe88ea8e4d8bb8fd9c8a1627b443c8a508996",
       "skillPath": "skills/owasp-top-10-testing/SKILL.md",
-      "computedHash": "82a5e167fd58e3641e61097f9206c8ecaab30e18bbf932499c85a4f58a6a49ba"
+      "source": "usestrix/strix",
+      "sourceType": "github"
     },
     "penetration-testing-with-strix": {
-      "source": "usestrix/strix",
-      "sourceType": "github",
+      "computedHash": "0048f59ca0d928e1f0946d7c6151f8bc9ed05a717a4450626e57166ea9c53506",
       "skillPath": "skills/penetration-testing-with-strix/SKILL.md",
-      "computedHash": "0dce672086a5b3cc00f69884eeb6b38e9e331a7ba97639c11500e453c70ca565"
+      "source": "usestrix/strix",
+      "sourceType": "github"
     },
     "web-app-penetration-testing": {
-      "source": "usestrix/strix",
-      "sourceType": "github",
+      "computedHash": "12d42989bda70f680c0c7b60aa8882f635d59aa7bc24e76eb78cbdf63085cba7",
       "skillPath": "skills/web-app-penetration-testing/SKILL.md",
-      "computedHash": "4a26881a2e8d289611e12557aea27f729facfa4aef777ddcb43a6b6f7d6fe2ee"
+      "source": "usestrix/strix",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
