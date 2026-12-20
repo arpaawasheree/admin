@@ -24,6 +24,29 @@ test('karya bisa CRUD dengan izin works.manage', function () {
     expect(Work::count())->toBe(0);
 });
 
+test('tag segera hadir mengikuti show_soon untuk karya programming tanpa demo atau repo', function () {
+    $dev = makeAdmin();
+    $work = $this->actingAs($dev)->post('/dashboard/works', [
+        'title' => 'Karya Segera Tayang', 'division' => 'programming', 'show_soon' => false,
+    ])->assertCreated()->json('data');
+    expect($work['show_soon'])->toBeFalse();
+
+    $this->get('/karya')->assertOk()
+        ->assertSee('Karya Segera Tayang')
+        ->assertDontSee('<span class="soon-note">Segera hadir</span>', false);
+
+    $this->actingAs($dev)->putJson('/dashboard/works/'.$work['id'], [
+        'title' => 'Karya Segera Tayang', 'division' => 'programming', 'show_soon' => true,
+    ])->assertOk()->assertJsonPath('data.show_soon', true);
+
+    $this->get('/karya')->assertOk()
+        ->assertSee('<span class="soon-note">Segera hadir</span>', false);
+
+    $this->actingAs($dev)->postJson('/dashboard/works', [
+        'title' => 'Nilai Salah', 'division' => 'programming', 'show_soon' => 'bukan-boolean',
+    ])->assertUnprocessable()->assertJsonValidationErrors('show_soon');
+});
+
 test('karya validasi divisi dan gambar', function () {
     Storage::fake('public');
     $dev = makeAdmin();

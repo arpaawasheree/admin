@@ -29,7 +29,7 @@
 
 <script>
 (() => {
-    // Akses UI (modal/toast/confirm) WAJIB lewat A.* saat dipanggil — jangan didestruktur.
+    // Akses UI (modal/toast/confirm) WAJIB lewat A.* saat dipanggil; jangan didestruktur.
     const A = window.Admin;
     const { get, send, sendForm, esc, storageUrl } = A;
     let page = 1;
@@ -46,8 +46,8 @@
             const rows = d.data.data || [];
             document.getElementById('rows').innerHTML = rows.map(w => {
                 const img = imgUrl(w);
-                return `<tr><td>${img ? `<img src="${esc(img)}" alt="${esc(w.image_alt || '')}" width="64" height="44" style="object-fit:cover;object-position:${Number(w.focal_x ?? 50)}% ${Number(w.focal_y ?? 50)}%;transform:scale(${Number(w.focal_zoom ?? 1)});transform-origin:${Number(w.focal_x ?? 50)}% ${Number(w.focal_y ?? 50)}%;border-radius:8px" loading="lazy">` : '<span class="muted">—</span>'}</td>`
-                    + `<td><strong>${esc(w.title)}</strong><br><small class="muted">${esc(w.category || '')} · ${esc(w.label || '')}</small></td>`
+                return `<tr><td>${img ? `<img src="${esc(img)}" alt="${esc(w.image_alt || '')}" width="64" height="44" style="object-fit:cover;object-position:${Number(w.focal_x ?? 50)}% ${Number(w.focal_y ?? 50)}%;transform:scale(${Number(w.focal_zoom ?? 1)});transform-origin:${Number(w.focal_x ?? 50)}% ${Number(w.focal_y ?? 50)}%;border-radius:8px" loading="lazy">` : '<span class="muted">-</span>'}</td>`
+                    + `<td><strong>${esc(w.title)}</strong><br><small class="muted">${esc(w.category || '')} · ${esc(w.label || '')}</small>${w.division === 'programming' ? `<br><small class="muted">Tag Segera hadir: <strong>${w.show_soon ? 'aktif' : 'nonaktif'}</strong></small>` : ''}</td>`
                     + `<td><small>${esc(divName[w.division] || w.division || '-')}</small></td>`
                     + `<td><small>${esc(w.year || '-')}</small></td>`
                     + `<td><span class="tag ${w.visible ? 'ok' : ''}">${w.visible ? 'tampil' : 'sembunyi'}</span></td>`
@@ -64,7 +64,7 @@
         }
     }
     async function form(id) {
-        let w = { title: '', division: 'jurnalistik', category: 'article', label: 'ARTICLE', desc: '', link: '#', demo: '#', repo: '#', year: '', order: 0, visible: true };
+        let w = { title: '', division: 'jurnalistik', category: 'article', label: 'ARTICLE', desc: '', link: '#', demo: '#', repo: '#', year: '', order: 0, visible: true, show_soon: true };
         if (id) {
             try {
                 w = (await get('{{ url('dashboard/works') }}/' + id)).data;
@@ -84,10 +84,11 @@
             <label for="fLink">Tautan karya (# bila belum ada)</label><input id="fLink" value="${esc(w.link || '#')}" maxlength="255">
             <div class="grid2"><div><label for="fDemo">Demo (programming)</label><input id="fDemo" value="${esc(w.demo || '#')}" maxlength="255"></div>
             <div><label for="fRepo">Repo (programming)</label><input id="fRepo" value="${esc(w.repo || '#')}" maxlength="255"></div></div>
+            <label class="checkline" for="fShowSoon" style="display:inline-flex;margin:12px 0 0"><input id="fShowSoon" type="checkbox" checked> Tampilkan tag "Segera hadir" (programming tanpa Demo/Repo)</label>
             <div class="grid2"><div><label for="fOrder">Urutan tampil</label><input id="fOrder" type="number" min="0" max="10000" value="${esc(w.order ?? 0)}"></div>
             <div><label for="fVis">Status</label><select id="fVis"><option value="1">Tampil publik</option><option value="0">Sembunyi</option></select></div></div>
-            <label for="fImg">Gambar (jpg/png/webp, maks 2 MB — Jurnalistik/Programming landscape 16:9 ideal 1920×1080, objek penting di tengah; Desain portrait 3:4 ideal 960×1280)</label><input id="fImg" type="file" accept=".jpg,.jpeg,.png,.webp">
-            <div id="workImagePreview">${w.image ? `<img src="${esc(imgUrl(w))}" alt="" style="width:100%;max-height:180px;object-fit:cover;object-position:${Number(w.focal_x ?? 50)}% ${Number(w.focal_y ?? 50)}%;transform:scale(${Number(w.focal_zoom ?? 1)});transform-origin:${Number(w.focal_x ?? 50)}% ${Number(w.focal_y ?? 50)}%;border-radius:12px">` : ''}</div>
+            <label for="fImg">Gambar (jpg/png/webp, maks 2 MB, semua divisi landscape 16:10 ideal 1600×1000, objek penting di tengah)</label><input id="fImg" type="file" accept=".jpg,.jpeg,.png,.webp">
+            <div id="workImagePreview">${w.image ? `<img src="${esc(imgUrl(w))}" alt="Pratinjau gambar karya" width="800" height="500" style="width:100%;max-height:180px;object-fit:cover;object-position:${Number(w.focal_x ?? 50)}% ${Number(w.focal_y ?? 50)}%;transform:scale(${Number(w.focal_zoom ?? 1)});transform-origin:${Number(w.focal_x ?? 50)}% ${Number(w.focal_y ?? 50)}%;border-radius:12px">` : ''}</div>
             <label for="fImageAlt">Deskripsi gambar (alt)</label><input id="fImageAlt" value="${esc(w.image_alt || '')}" maxlength="255">
             <div class="grid2"><div><label for="fFocalX">Fokus horizontal: <output id="fFocalXValue">${Number(w.focal_x ?? 50)}%</output></label><input id="fFocalX" type="range" min="0" max="100" value="${Number(w.focal_x ?? 50)}"></div>
             <div><label for="fFocalY">Fokus vertikal: <output id="fFocalYValue">${Number(w.focal_y ?? 50)}%</output></label><input id="fFocalY" type="range" min="0" max="100" value="${Number(w.focal_y ?? 50)}"></div></div>
@@ -98,6 +99,7 @@
         }
         document.getElementById('fDiv2').value = w.division || 'jurnalistik';
         document.getElementById('fVis').value = w.visible === false ? '0' : '1';
+        document.getElementById('fShowSoon').checked = w.show_soon === undefined || w.show_soon === null ? true : !(w.show_soon === false || Number(w.show_soon) === 0);
         const updateFocalPreview = () => {
             const x = document.getElementById('fFocalX').value;
             const y = document.getElementById('fFocalY').value;
@@ -119,7 +121,7 @@
             const file = event.target.files[0];
             if (!file) return;
             const url = URL.createObjectURL(file);
-            document.getElementById('workImagePreview').innerHTML = `<img src="${url}" alt="" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px">`;
+            document.getElementById('workImagePreview').innerHTML = `<img src="${url}" alt="Pratinjau gambar karya" width="800" height="500" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px">`;
             updateFocalPreview();
         });
         document.getElementById('mCancel').onclick = () => A.closeModal();
@@ -138,6 +140,7 @@
             fd.append('year', document.getElementById('fYear').value.trim());
             fd.append('order', document.getElementById('fOrder').value || 0);
             fd.append('visible', document.getElementById('fVis').value);
+            fd.append('show_soon', document.getElementById('fShowSoon').checked ? '1' : '0');
             fd.append('image_alt', document.getElementById('fImageAlt').value.trim());
             fd.append('focal_x', document.getElementById('fFocalX').value);
             fd.append('focal_y', document.getElementById('fFocalY').value);

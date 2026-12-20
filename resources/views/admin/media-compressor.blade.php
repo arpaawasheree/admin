@@ -7,16 +7,19 @@
 #mediaCompressor .field{display:flex;flex-direction:column;gap:6px}
 #mediaCompressor .field>label{font-size:.78rem;font-weight:800;letter-spacing:.01em}
 #mediaCompressor .hint{font-size:.74rem;color:var(--muted);font-weight:500;letter-spacing:0}
-#mediaCompressor input[type="number"],#mediaCompressor input[type="text"],#mediaCompressor select{width:100%;min-height:40px;border:1px solid var(--line);border-radius:12px;background:var(--surface-solid);color:var(--ink);padding:0 12px;font:inherit;font-size:.86rem}
-#mediaCompressor input[type="color"]{width:100%;height:40px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--surface-solid)}
-#mediaCompressor input[type="file"]{width:100%;min-height:40px;border:1px dashed var(--line-strong);border-radius:12px;background:var(--surface-solid);color:var(--muted);padding:6px 10px;font:inherit;font-size:.8rem}
-#mediaCompressor input[type="file"]::file-selector-button{margin-right:10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}
+#mediaCompressor input[type="number"],#mediaCompressor input[type="text"],#mediaCompressor select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface-solid);color:var(--ink);padding:0 12px;font:inherit;font-size:.86rem}
+#mediaCompressor input[type="color"]{width:100%;height:44px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--surface-solid)}
+#mediaCompressor input[type="file"]{width:100%;min-height:44px;border:1px dashed var(--line-strong);border-radius:12px;background:var(--surface-solid);color:var(--muted);padding:6px 10px;font:inherit;font-size:.8rem;cursor:pointer}
+#mediaCompressor input[type="file"]::file-selector-button{min-height:44px;margin-right:10px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:0 14px;font:inherit;font-weight:700;cursor:pointer}
+#mediaCompressor input[type="file"]:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+#mediaCompressor .sr-file{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 #mediaCompressor input[type="range"]{width:100%;accent-color:var(--ocean);margin:10px 0}
-#mediaCompressor .checkline{display:inline-flex;align-items:center;gap:8px;font-size:.86rem;font-weight:600;min-height:40px;margin-right:14px}
+#mediaCompressor .checkline{display:inline-flex;align-items:center;gap:8px;font-size:.86rem;font-weight:600;min-height:44px;margin-right:14px}
 #mediaCompressor .checkline input{width:18px;height:18px;accent-color:var(--ocean)}
 #mediaCompressor .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-#mediaCompressor .mc-drop{display:block;border:1.5px dashed var(--line-strong);border-radius:14px;padding:18px;text-align:center;transition:.18s;cursor:pointer;background:rgba(0,168,232,.04)}
+#mediaCompressor .mc-drop{display:block;position:relative;border:1.5px dashed var(--line-strong);border-radius:14px;padding:18px;text-align:center;transition:.18s;cursor:pointer;background:rgba(0,168,232,.04)}
 #mediaCompressor .mc-drop:hover,#mediaCompressor .mc-drop.is-over{border-color:var(--ocean);background:rgba(0,168,232,.12)}
+#mediaCompressor .mc-drop:focus-within{outline:3px solid var(--cyan);outline-offset:2px}
 #mediaCompressor .filelist{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:.8rem}
 #mediaCompressor .filelist li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
 #mediaCompressor .results{display:grid;gap:10px;margin-top:14px}
@@ -37,11 +40,11 @@
 <div class="panel">
     <h2>Kompres &amp; jernihkan media</h2>
     <p class="muted">Pemrosesan berjalan di browser. Berkas asli tidak diunggah atau ditimpa; hasil kompresi atau penjernihan diunduh sebagai berkas baru.</p>
-    <div class="toolbar" role="tablist" aria-label="Jenis kompresi">
-        <button class="btn btn-primary" type="button" data-action="compress-tab" data-id="image">Gambar</button>
-        <button class="btn btn-glass" type="button" data-action="compress-tab" data-id="video">Video</button>
-        <button class="btn btn-glass" type="button" data-action="compress-tab" data-id="enhance">Jernih gambar</button>
-        <button class="btn btn-glass" type="button" data-action="compress-tab" data-id="enhanceVideo">Jernih video</button>
+    <div class="toolbar" role="group" aria-label="Jenis kompresi">
+        <button class="btn btn-primary" type="button" data-action="compress-tab" data-id="image" aria-pressed="true">Gambar</button>
+        <button class="btn btn-glass" type="button" data-action="compress-tab" data-id="video" aria-pressed="false">Video</button>
+        <button class="btn btn-glass" type="button" data-action="compress-tab" data-id="enhance" aria-pressed="false">Jernih gambar</button>
+        <button class="btn btn-glass" type="button" data-action="compress-tab" data-id="enhanceVideo" aria-pressed="false">Jernih video</button>
     </div>
 </div>
 
@@ -52,7 +55,7 @@
     <label class="mc-drop" for="imageFile" id="imageDrop">
         <strong>Pilih atau tarik gambar ke sini</strong><br>
         <span class="hint">JPG, PNG, WebP, AVIF, GIF (frame pertama). Bisa pilih banyak berkas.</span>
-        <input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple hidden>
+        <input class="sr-file" id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple>
     </label>
     <ul class="filelist" id="imageFileList"></ul>
 
@@ -82,11 +85,11 @@
             <label for="imageRatio">Potong rasio</label>
             <select id="imageRatio">
                 <option value="free">Bebas (tanpa potong)</option>
-                <option value="16:9">16:9 — landscape</option>
+                <option value="16:9">16:9 (landscape)</option>
                 <option value="4:3">4:3</option>
-                <option value="1:1">1:1 — persegi</option>
-                <option value="3:4">3:4 — portrait</option>
-                <option value="9:16">9:16 — vertikal</option>
+                <option value="1:1">1:1 (persegi)</option>
+                <option value="3:4">3:4 (portrait)</option>
+                <option value="9:16">9:16 (vertikal)</option>
             </select>
             <span class="hint">Potong di tengah, cocok untuk menyamakan kartu karya.</span>
         </div>
@@ -108,7 +111,7 @@
 
     <div class="grid3" style="margin-top:14px">
         <div class="field">
-            <label for="imageQuality">Kualitas (0.20–0.95) — <output id="imageQualityValue">0.80</output></label>
+            <label for="imageQuality">Kualitas (0.20-0.95): <output id="imageQualityValue">0.80</output></label>
             <input id="imageQuality" type="range" min="0.2" max="0.95" step="0.05" value="0.8">
             <span class="hint" id="imageQualityHint">Berlaku untuk WebP, JPEG, dan AVIF. PNG mengabaikan kualitas.</span>
         </div>
@@ -145,7 +148,7 @@
     <label class="mc-drop" for="enhanceFile" id="enhanceDrop">
         <strong>Pilih atau tarik gambar ke sini</strong><br>
         <span class="hint">JPG, PNG, WebP, AVIF, GIF (frame pertama). Bisa pilih banyak berkas.</span>
-        <input id="enhanceFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple hidden>
+        <input id="enhanceFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple class="sr-file">
     </label>
     <ul class="filelist" id="enhanceFileList"></ul>
 
@@ -176,31 +179,31 @@
 
     <div class="grid3" style="margin-top:14px">
         <div class="field">
-            <label for="enhanceExposure">Exposure — <output id="enhanceExposureValue">0</output></label>
+            <label for="enhanceExposure">Exposure: <output id="enhanceExposureValue">0</output></label>
             <input id="enhanceExposure" type="range" min="-100" max="100" step="1" value="0">
         </div>
         <div class="field">
-            <label for="enhanceContrast">Kontras — <output id="enhanceContrastValue">+12</output></label>
+            <label for="enhanceContrast">Kontras: <output id="enhanceContrastValue">+12</output></label>
             <input id="enhanceContrast" type="range" min="-100" max="100" step="1" value="12">
         </div>
         <div class="field">
-            <label for="enhanceSaturation">Saturasi — <output id="enhanceSaturationValue">+8</output></label>
+            <label for="enhanceSaturation">Saturasi: <output id="enhanceSaturationValue">+8</output></label>
             <input id="enhanceSaturation" type="range" min="-100" max="100" step="1" value="8">
         </div>
     </div>
 
     <div class="grid3" style="margin-top:14px">
         <div class="field">
-            <label for="enhanceTemperature">Suhu warna — <output id="enhanceTemperatureValue">0</output></label>
+            <label for="enhanceTemperature">Suhu warna: <output id="enhanceTemperatureValue">0</output></label>
             <input id="enhanceTemperature" type="range" min="-100" max="100" step="1" value="0">
             <span class="hint">Negatif lebih dingin, positif lebih hangat.</span>
         </div>
         <div class="field">
-            <label for="enhanceSharpen">Ketajaman — <output id="enhanceSharpenValue">+20</output></label>
+            <label for="enhanceSharpen">Ketajaman: <output id="enhanceSharpenValue">+20</output></label>
             <input id="enhanceSharpen" type="range" min="0" max="100" step="1" value="20">
         </div>
         <div class="field">
-            <label for="enhanceDenoise">Kurangi noise — <output id="enhanceDenoiseValue">+5</output></label>
+            <label for="enhanceDenoise">Kurangi noise: <output id="enhanceDenoiseValue">+5</output></label>
             <input id="enhanceDenoise" type="range" min="0" max="100" step="1" value="5">
         </div>
     </div>
@@ -216,7 +219,7 @@
             <span class="hint">Interpolasi, bukan menambah detail baru.</span>
         </div>
         <div class="field">
-            <label for="enhanceQuality">Kualitas — <output id="enhanceQualityValue">0.80</output></label>
+            <label for="enhanceQuality">Kualitas: <output id="enhanceQualityValue">0.80</output></label>
             <input id="enhanceQuality" type="range" min="0.2" max="0.95" step="0.05" value="0.8">
             <span class="hint">Hasil bisa lebih besar dari aslinya; situs membuat versi WebP terpisah untuk tampilan publik.</span>
         </div>
@@ -249,9 +252,11 @@
     <h2>Kompres video</h2>
     <p class="muted">Video diputar sekali secara lokal lalu direkam ulang dari canvas, jadi ukuran layar, frame rate, bitrate, dan potongan durasi bisa diatur. Proses berlangsung hampir selama durasi video.</p>
 
-    <label for="videoFile">Pilih video</label>
-    <input id="videoFile" type="file" accept="video/*">
-    <video id="videoPreview" controls playsinline style="display:block;width:min(100%,720px);max-height:420px;margin-top:12px;background:#071a25;border-radius:12px"></video>
+    <div class="field">
+        <label for="videoFile">Pilih video</label>
+        <input id="videoFile" type="file" accept="video/*">
+    </div>
+    <video id="videoPreview" width="720" height="405" controls playsinline style="display:block;width:min(100%,720px);height:auto;max-height:420px;margin-top:12px;background:#071a25;border-radius:12px"></video>
 
     <div class="grid3" style="margin-top:14px">
         <div class="field">
@@ -316,13 +321,13 @@
     <label class="mc-drop" for="evFile" id="evDrop">
         <strong>Pilih atau tarik video ke sini</strong><br>
         <span class="hint">MP4, WebM, atau MOV sesuai dukungan browser. Disarankan klip di bawah 60 detik.</span>
-        <input id="evFile" type="file" accept="video/*" hidden>
+        <input id="evFile" type="file" accept="video/*" class="sr-file">
     </label>
     <ul class="filelist" id="evFileList"></ul>
-    <video id="evPreview" controls playsinline style="display:block;width:min(100%,720px);max-height:420px;margin-top:12px;background:#071a25;border-radius:12px"></video>
+    <video id="evPreview" width="720" height="405" controls playsinline style="display:block;width:min(100%,720px);height:auto;max-height:420px;margin-top:12px;background:#071a25;border-radius:12px"></video>
 
     <p class="hint" style="margin-top:10px;padding:10px 12px;border:1px solid rgba(0,168,232,.35);border-radius:10px;background:rgba(0,168,232,.07)">
-        Video diputar sekali secara real-time dan direkam ulang, jadi prosesnya memakan waktu hampir selama durasi klip. Ketajaman diproses lewat GPU (WebGL) sehingga jauh lebih ringan, tetapi perangkat lama bisa tetap terasa berat — biarkan 0 bila perlu. Hasil bisa lebih besar dari berkas aslinya.
+        Video diputar sekali secara real-time dan direkam ulang, jadi prosesnya memakan waktu hampir selama durasi klip. Ketajaman diproses lewat GPU (WebGL) sehingga jauh lebih ringan, tetapi perangkat lama bisa tetap terasa berat, biarkan 0 bila perlu. Hasil bisa lebih besar dari berkas aslinya.
     </p>
 
     <div class="grid3" style="margin-top:14px">
@@ -376,27 +381,27 @@
 
     <div class="grid3" style="margin-top:14px">
         <div class="field">
-            <label for="evExposure">Exposure — <output id="evExposureValue">0</output></label>
+            <label for="evExposure">Exposure: <output id="evExposureValue">0</output></label>
             <input id="evExposure" type="range" min="-100" max="100" step="1" value="0">
         </div>
         <div class="field">
-            <label for="evContrast">Kontras — <output id="evContrastValue">+10</output></label>
+            <label for="evContrast">Kontras: <output id="evContrastValue">+10</output></label>
             <input id="evContrast" type="range" min="-100" max="100" step="1" value="10">
         </div>
         <div class="field">
-            <label for="evSaturation">Saturasi — <output id="evSaturationValue">+6</output></label>
+            <label for="evSaturation">Saturasi: <output id="evSaturationValue">+6</output></label>
             <input id="evSaturation" type="range" min="-100" max="100" step="1" value="6">
         </div>
     </div>
 
     <div class="grid3" style="margin-top:14px">
         <div class="field">
-            <label for="evTemperature">Suhu warna — <output id="evTemperatureValue">0</output></label>
+            <label for="evTemperature">Suhu warna: <output id="evTemperatureValue">0</output></label>
             <input id="evTemperature" type="range" min="-100" max="100" step="1" value="0">
             <span class="hint">Negatif lebih dingin, positif lebih hangat.</span>
         </div>
         <div class="field">
-            <label for="evSharpen">Ketajaman — <output id="evSharpenValue">0</output></label>
+            <label for="evSharpen">Ketajaman: <output id="evSharpenValue">0</output></label>
             <input id="evSharpen" type="range" min="0" max="100" step="1" value="0">
             <span class="hint">Opsional. Mulai dari 0, naikkan sedikit bila perlu.</span>
         </div>
@@ -506,8 +511,10 @@
             if (panel) panel.hidden = key !== id;
         });
         document.querySelectorAll('[data-action="compress-tab"]').forEach((button) => {
-            button.classList.toggle('btn-primary', button.dataset.id === id);
-            button.classList.toggle('btn-glass', button.dataset.id !== id);
+            const active = button.dataset.id === id;
+            button.classList.toggle('btn-primary', active);
+            button.classList.toggle('btn-glass', !active);
+            button.setAttribute('aria-pressed', String(active));
         });
     });
 
@@ -692,6 +699,8 @@
         item.className = 'result';
 
         const thumb = document.createElement('img');
+        thumb.width = 84; thumb.height = 60;
+        thumb.loading = 'lazy';
         thumb.alt = 'Pratinjau hasil ' + file.name;
         thumb.src = URL.createObjectURL(output.blob);
 
@@ -700,7 +709,7 @@
         title.textContent = name;
         const meta = document.createElement('small');
         const saved = ratio >= 0 ? `${ratio.toFixed(1)}% lebih kecil` : `${Math.abs(ratio).toFixed(1)}% lebih besar`;
-        meta.textContent = `${info.label} · ${output.width}×${output.height}px · ${fmt(file.size)} → ${fmt(output.blob.size)} (${saved})`;
+        meta.textContent = `${info.label} · ${output.width}×${output.height}px · ${fmt(file.size)} menjadi ${fmt(output.blob.size)} (${saved})`;
         body.append(title, meta);
         if (targetKB && output.blob.size > targetKB * 1024) {
             const note = document.createElement('small');

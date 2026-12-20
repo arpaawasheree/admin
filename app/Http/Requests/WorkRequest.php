@@ -33,6 +33,7 @@ class WorkRequest extends FormRequest
             'year' => 'nullable|string|max:10',
             'order' => 'nullable|integer|min:0|max:10000',
             'visible' => 'nullable|boolean',
+            'show_soon' => 'nullable|boolean',
             'image_file' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ];
     }

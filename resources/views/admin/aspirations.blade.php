@@ -5,10 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
-    <title>Aspirasi Masuk — Administrator Smaga</title>
+    <title>Aspirasi Masuk | Administrator Smaga</title>
     <style>
         :root{--ocean:#0077B6;--ink:#101418;--muted:#4b5563;--line:rgba(0,0,0,.12)}
         *{box-sizing:border-box}
+        a[href],button,select,summary,label[for]{cursor:pointer}
+        button[disabled]{cursor:not-allowed}
+        :focus-visible{outline:3px solid var(--ocean);outline-offset:2px}
         /* Scrollbar minimalis: tipis, membulat, menyatu dengan latar. */
         *{scrollbar-width:thin;scrollbar-color:rgba(0,119,182,.24) transparent}
         ::-webkit-scrollbar{width:9px;height:9px}
@@ -21,24 +24,25 @@
         h1{margin:0;font-size:1.6rem;letter-spacing:-.02em}
         p.sub{margin:6px 0 22px;color:var(--muted);font-size:.9rem}
         .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:12px;box-shadow:0 10px 26px -20px rgba(0,60,100,.35)}
-        .card.read{opacity:.62}
+        .card.read{background:#f8fbfd;border-color:rgba(0,0,0,.09);box-shadow:none}
+        .card.read p{color:var(--muted)}
         .card .meta{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:.78rem;color:var(--muted)}
-        .badge{display:inline-block;padding:.2rem .6rem;border-radius:999px;font-size:.7rem;font-weight:800}
+        .badge{display:inline-block;padding:.2rem .6rem;border-radius:10px;font-size:.7rem;font-weight:800}
         .badge.new{background:rgba(0,168,232,.12);color:var(--ocean)}
         .badge.done{background:rgba(0,0,0,.06);color:var(--muted)}
         .card p{margin:0;white-space:pre-wrap}
-        .card button{margin-top:12px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:800;cursor:pointer}
-        .card button:disabled{opacity:.55;cursor:wait}
+        .card button{margin-top:12px;min-height:44px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:#fff;font-weight:800;cursor:pointer}
+        .card button:disabled{opacity:.55;cursor:not-allowed}
         .empty{background:#fff;border:1px dashed var(--line);border-radius:16px;padding:28px;text-align:center;color:var(--muted)}
         nav.pages{margin-top:20px;display:flex;gap:8px;justify-content:center}
-        a.back{display:inline-block;margin-bottom:16px;color:var(--ocean);font-weight:700;text-decoration:none}
+        a.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-bottom:12px;color:var(--ocean);font-weight:700;text-decoration:none}
     </style>
 </head>
 <body>
 <div class="wrap">
     <a class="back" href="{{ route('home') }}">← Beranda</a>
     <h1>Aspirasi masuk</h1>
-    <p class="sub">Anonim — tidak ada nama, email, atau IP yang disimpan.</p>
+    <p class="sub">Anonim: tidak ada nama, email, atau IP yang disimpan.</p>
 
     @forelse ($items as $item)
         <article class="card{{ $item->read_at ? ' read' : '' }}" data-id="{{ $item->id }}">

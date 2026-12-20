@@ -44,6 +44,7 @@ class WorkController extends Controller
         unset($data['image_file']);
         $data += ['category' => 'article', 'label' => 'ARTICLE', 'link' => '#', 'demo' => '#', 'repo' => '#'];
         $data['visible'] = (bool) ($data['visible'] ?? true);
+        $data['show_soon'] = (bool) ($data['show_soon'] ?? true);
 
         $work = Work::create($data);
         $this->logActivity('work.create', $work);
@@ -69,6 +70,9 @@ class WorkController extends Controller
         unset($data['image_file']);
         if (array_key_exists('visible', $data)) {
             $data['visible'] = (bool) $data['visible'];
+        }
+        if (array_key_exists('show_soon', $data)) {
+            $data['show_soon'] = (bool) $data['show_soon'];
         }
 
         $work->update($data);

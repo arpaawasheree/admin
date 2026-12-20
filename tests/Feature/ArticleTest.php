@@ -127,10 +127,16 @@ test('hanya artikel terbit yang terjadwal tampil di halaman indeks dan detail pu
         ->assertSee('class="article-project-visual', false)
         ->assertSee('images/karya/karya-jn.jpg')
         ->assertSee('Baca artikel')
+        ->assertSee('id="articleSkeleton"', false)
+        ->assertSee('class="article-skel"', false)
         ->assertDontSee('Artikel Draf Rahasia')
         ->assertDontSee('Artikel Terjadwal');
 
     $this->get('/artikel/artikel-terbit')->assertOk()
+        ->assertSee('class="article-frame"', false)
+        ->assertSee('class="hero-img"', false)
+        ->assertSee('fetchpriority="high"', false)
+        ->assertSee('id="articleSkeleton"', false)
         ->assertSee('<strong>terformat</strong>', false)
         ->assertSee('Daftar isi')
         ->assertSee('Artikel terkait')

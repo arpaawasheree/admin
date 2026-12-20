@@ -3,13 +3,13 @@
 
 @section('content')
 <style>
-    /* ===== Article Studio — kanvas menulis modern ===== */
+    /* ===== Article Studio: kanvas menulis modern ===== */
     .studio-wrap{max-width:1480px;margin:0 auto}
     .studio-bar{position:sticky;top:var(--studio-top,0px);z-index:40;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
-        padding:12px 16px;margin-bottom:18px;border-radius:18px;border:1px solid var(--line);background:var(--surface);
-        box-shadow:var(--shadow);backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%)}
+        padding:12px 16px;margin-bottom:18px;border-radius:18px;border:1px solid var(--line);background:var(--surface-solid);
+        box-shadow:var(--shadow)}
     .studio-bar-id{min-width:0;flex:1 1 260px}
-    .studio-back{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:800;letter-spacing:.04em;
+    .studio-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:.72rem;font-weight:800;letter-spacing:.04em;
         color:var(--muted);text-decoration:none;transition:color .18s}
     .studio-back:hover{color:var(--ocean)}
     .studio-bar h1{margin:3px 0 0;font-size:clamp(1.05rem,2.2vw,1.4rem);letter-spacing:-.02em;line-height:1.2}
@@ -39,11 +39,11 @@
         color:var(--ink);font:800 clamp(1.55rem,3vw,2.25rem)/1.16 var(--font);letter-spacing:-.035em;resize:none;overflow:hidden;
         min-height:2.6em;padding:2px 0 10px;transition:border-color .2s}
     .studio-title::placeholder{color:var(--muted);opacity:.55}
-    .studio-title:focus,.studio-title:focus-visible{border-bottom-color:var(--sky);outline:none}
+    .studio-title:focus,.studio-title:focus-visible{border-bottom-color:var(--sky);outline:2px solid var(--sky);outline-offset:4px;border-radius:6px}
     .studio-textarea{display:block;width:100%;min-height:88px;resize:vertical;border:1px solid var(--line);border-radius:14px;
         background:var(--surface);color:var(--ink);padding:12px 14px;font:500 .93rem/1.7 var(--font);
         transition:border-color .18s,box-shadow .18s}
-    .studio-textarea:focus,.studio-textarea:focus-visible{border-color:var(--sky);box-shadow:0 0 0 3px rgba(0,168,232,.16);outline:none}
+    .studio-textarea:focus,.studio-textarea:focus-visible{border-color:var(--sky);box-shadow:0 0 0 3px rgba(0,168,232,.16);outline:2px solid var(--sky);outline-offset:1px}
     .studio-hint{margin:8px 0 0;font-size:.72rem;color:var(--muted);line-height:1.6}
     .studio-hint.is-warn{color:#b45309}
     [data-theme="dark"] .studio-hint.is-warn{color:#fcd34d}
@@ -55,39 +55,43 @@
     .studio-stats strong{color:var(--ink);font-size:.82rem;letter-spacing:0;text-transform:none}
     .studio-editor-help{font-size:.72rem;color:var(--muted);margin:10px 0 0;line-height:1.6}
     .studio-import{margin-top:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:0 14px}
-    .studio-import summary{cursor:pointer;padding:12px 0;font-size:.8rem;font-weight:800;color:var(--ink);list-style:none;
+    .studio-import summary{cursor:pointer;padding:12px 0;min-height:44px;box-sizing:border-box;font-size:.8rem;font-weight:800;color:var(--ink);list-style:none;
         display:flex;align-items:center;gap:8px}
     .studio-import summary::-webkit-details-marker{display:none}
     .studio-import summary::before{content:"+";display:grid;place-items:center;width:20px;height:20px;border-radius:50%;
         background:rgba(0,168,232,.14);color:var(--ocean);font-weight:800;font-size:.8rem;flex:none;transition:transform .2s}
-    .studio-import[open] summary::before{content:"−"}
+    .studio-import[open] summary::before{content:"-"}
     .studio-import-body{padding:0 0 14px}
     .studio-import .studio-file-line{margin:10px 0 0}
     .studio-import input[type=file]{font-size:.78rem;color:var(--muted);max-width:100%}
+    .studio-file-input{display:block;width:100%;min-height:44px;font:600 .8rem var(--font);color:var(--muted);cursor:pointer}
+    .studio-file-input::file-selector-button{min-height:44px;padding:0 14px;margin-right:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface-solid);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+    .studio-file-input:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 
     .studio-side{min-width:0;display:grid;gap:14px}
     .studio-panel{background:var(--surface-solid);border:1px solid var(--line);border-radius:18px;padding:16px;
         box-shadow:var(--shadow);min-width:0}
     .studio-panel h2{margin:0 0 12px;font-size:.68rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
     .studio-field + .studio-field{margin-top:14px}
-    .studio-input,.studio-select{display:block;width:100%;min-height:42px;border:1px solid var(--line);border-radius:12px;
+    .studio-input,.studio-select{display:block;width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;
         background:var(--surface);color:var(--ink);padding:0 12px;font:600 .86rem var(--font);
         transition:border-color .18s,box-shadow .18s}
     .studio-select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
         background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:34px}
-    .studio-input:focus,.studio-select:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(0,168,232,.16);outline:none}
+    .studio-input:focus,.studio-select:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(0,168,232,.16);outline:2px solid var(--sky);outline-offset:1px}
     .studio-status-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-    .studio-public-link{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:800;color:var(--ocean);text-decoration:none}
+    .studio-public-link{display:inline-flex;align-items:center;gap:5px;min-height:44px;font-size:.72rem;font-weight:800;color:var(--ocean);text-decoration:none}
     .studio-public-link:hover{text-decoration:underline}
     .studio-quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-    .studio-chip{border:1px solid var(--line-strong);background:var(--surface);color:var(--muted);border-radius:999px;
-        padding:5px 10px;font:800 .68rem var(--font);cursor:pointer;transition:.16s}
+    .studio-chip{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted);border-radius:14px;
+        padding:0 14px;font:800 .68rem var(--font);cursor:pointer;transition:.16s}
     .studio-chip:hover{color:var(--ocean);border-color:var(--sky);background:rgba(0,168,232,.1)}
     .studio-drop{position:relative;display:grid;place-items:center;min-height:158px;border:1.5px dashed var(--line-strong);
         border-radius:16px;background:linear-gradient(160deg,rgba(0,168,232,.07),transparent 70%);overflow:hidden;
         transition:border-color .18s,background .18s}
     .studio-drop.is-drag{border-color:var(--sky);background:rgba(0,168,232,.14)}
-    .studio-drop-empty{display:grid;place-items:center;gap:4px;width:100%;padding:20px 14px;text-align:center;cursor:pointer;
+    .studio-drop:focus-within{outline:3px solid var(--sky);outline-offset:3px}
+    .studio-drop-empty{display:grid;place-items:center;gap:4px;width:100%;min-height:100%;padding:20px 14px;text-align:center;cursor:pointer;
         color:var(--muted);text-decoration:none}
     .studio-drop-empty svg{width:26px;height:26px;stroke:var(--ocean);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
     .studio-drop-empty strong{font-size:.8rem;color:var(--ink)}
@@ -105,7 +109,7 @@
         color:var(--muted);margin:12px 0 6px}
     .studio-range-row output{color:var(--ink);font-weight:800}
     .studio-range{-webkit-appearance:none;appearance:none;display:block;width:100%;height:6px;border-radius:999px;
-        background:linear-gradient(90deg,var(--sky),var(--ocean));outline:none;margin:0}
+        background:linear-gradient(90deg,var(--sky),var(--ocean));margin:0}
     .studio-range::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--surface-solid);
         border:3px solid var(--ocean);box-shadow:0 2px 6px rgba(2,20,32,.28);cursor:pointer}
     .studio-range::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--surface-solid);
@@ -203,7 +207,7 @@
                         <span class="studio-count" id="excerptCount">0/500</span>
                     </label>
                     <textarea class="studio-textarea" id="articleExcerpt" maxlength="500" rows="3" placeholder="Ringkasan singkat untuk kartu artikel dan mesin pencari..."></textarea>
-                    <p class="studio-hint" id="excerptHint">Idealnya 120–160 karakter agar ringkasan tampil utuh di kartu dan hasil pencarian.</p>
+                    <p class="studio-hint" id="excerptHint">Idealnya 120-160 karakter agar ringkasan tampil utuh di kartu dan hasil pencarian.</p>
                 </div>
             </section>
 
@@ -223,7 +227,8 @@
                     <summary>Impor dari Microsoft Word / Google Docs (.docx)</summary>
                     <div class="studio-import-body">
                         <p class="studio-hint">Unduh dokumen Google Docs sebagai Microsoft Word (.docx). Versi importer saat ini terutama mengambil teks paragraf; gambar dan layout kompleks perlu diperiksa atau disisipkan ulang.</p>
-                        <input id="docxFile" type="file" accept=".docx" aria-label="Berkas dokumen Word">
+                        <label class="studio-hint" for="docxFile" style="display:block;margin:0 0 6px">Berkas Word (.docx)</label>
+                        <input class="studio-file-input" id="docxFile" type="file" accept=".docx" aria-label="Berkas dokumen Word">
                         <div class="studio-inline-actions">
                             <button class="btn btn-glass btn-sm" type="button" id="importDocx">Impor ke editor</button>
                         </div>
@@ -279,7 +284,7 @@
                         <span>atau klik untuk memilih · JPG, PNG, WebP maks. 2 MB</span>
                     </label>
                     <div class="studio-focal" id="imagePreview" hidden>
-                        <img alt="">
+                        <img alt="Pratinjau gambar utama" width="800" height="450">
                         <span class="studio-focal-dot" id="focalDot" aria-hidden="true"></span>
                         <span class="studio-focal-hint">Klik atau seret untuk atur titik fokus</span>
                     </div>
@@ -308,7 +313,7 @@
                 <h2>Pratinjau kartu</h2>
                 <div class="studio-card-preview">
                     <div class="studio-card-thumb">
-                        <img id="cardThumb" alt="" hidden>
+                        <img id="cardThumb" alt="Pratinjau kartu artikel" width="800" height="450" hidden>
                         <span id="cardBadge">Artikel</span>
                     </div>
                     <div class="studio-card-body">
@@ -337,7 +342,6 @@
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hugerte@1.0.15/skins/ui/oxide/skin.min.css">
 <script src="https://cdn.jsdelivr.net/npm/hugerte@1.0.15/hugerte.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
 <script>
 (() => {
     const A = window.Admin;
@@ -356,9 +360,6 @@
     const el = (id) => document.getElementById(id);
     const imageUrl = (path) => !path ? '' : (/^https?:\/\//.test(path) ? path : (String(path).startsWith('images/') ? '/' + path : storageUrl(path)));
     const pad = (n) => String(n).padStart(2, '0');
-    const reduceMotion = () => {
-        try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
-    };
     // Server mengirim datetime sebagai ISO UTC; input datetime-local memakai waktu lokal browser.
     function toLocalInput(value) {
         if (!value) return '';
@@ -412,7 +413,7 @@
             ? 'Ringkasan masih pendek. Tambahkan beberapa kalimat agar kartu artikel tidak kosong.'
             : (tooLong
                 ? 'Ringkasan cukup panjang; sebagian akan terpotong di kartu artikel.'
-                : 'Idealnya 120–160 karakter agar ringkasan tampil utuh di kartu dan hasil pencarian.');
+                : 'Idealnya 120-160 karakter agar ringkasan tampil utuh di kartu dan hasil pencarian.');
     }
 
     /* ---------- Titik fokus & pratinjau gambar ---------- */
@@ -629,7 +630,7 @@
                 return;
             }
         } catch (error) {
-            setState('dirty', 'Gagal menyimpan — coba lagi');
+            setState('dirty', 'Gagal menyimpan, coba lagi');
             A.showFormErrors('studioErrors', error.fields, error.message);
             const box = el('studioErrors');
             if (box) box.focus();
@@ -704,7 +705,7 @@
             // Lapisan kedua: meski ada konten lolos, CSP melarang skrip berjalan di jendela pratinjau.
             + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src \'self\' data: blob:; style-src \'unsafe-inline\'; font-src \'self\'">'
             + '<meta name="referrer" content="no-referrer">'
-            + '<title>Pratinjau — ' + esc(title) + '</title>'
+            + '<title>Pratinjau: ' + esc(title) + '</title>'
             + '<style>body{margin:0;background:#f7fbfe;color:#101418;font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.75}'
             + 'main{max-width:760px;margin:0 auto;padding:36px 22px 72px;background:#fff}'
             + '.badge{display:inline-block;margin:0 0 10px;padding:4px 11px;border-radius:999px;background:rgba(0,168,232,.14);color:#0077B6;font-size:12px;font-weight:800;letter-spacing:.02em}'
@@ -715,7 +716,7 @@
             + 'img{max-width:100%;height:auto;border-radius:14px}h2,h3{line-height:1.3}'
             + '.empty{color:#4b5563;font-style:italic}' + close('style') + close('head')
             + '<body><main>'
-            + '<p class="badge">Pratinjau ' + (published ? 'artikel terbit' : 'draf — belum diterbitkan') + '</p>'
+            + '<p class="badge">Pratinjau ' + (published ? 'artikel terbit' : 'draf, belum diterbitkan') + '</p>'
             + '<h1>' + esc(title) + '</h1>'
             + (excerpt ? '<p class="lead">' + esc(excerpt) + '</p>' : '')
             + '<p class="meta">' + esc(category) + (schedule ? ' • jadwal ' + esc(schedule.replace('T', ' ')) : '') + '</p>'
@@ -747,26 +748,6 @@
         const bar = document.querySelector('.topbar');
         const height = bar ? Math.round(bar.getBoundingClientRect().height) : 0;
         document.documentElement.style.setProperty('--studio-top', height + 'px');
-    }
-
-    /* ---------- Animasi masuk (anime.js, hormati reduced-motion) ---------- */
-    function playEntrance() {
-        if (!window.anime || reduceMotion()) return;
-        const targets = ['.studio-bar', '.studio-canvas > .studio-sheet', '.studio-side > .studio-panel'];
-        try {
-            window.anime({
-                targets: targets.join(','),
-                opacity: [0, 1],
-                translateY: [10, 0],
-                duration: 420,
-                delay: window.anime.stagger(55),
-                easing: 'easeOutQuad'
-            });
-            // Jaring aman: bila animasi terhenti (tab disembunyikan, dsb.), pastikan elemen tetap terlihat.
-            window.setTimeout(() => {
-                document.querySelectorAll(targets.join(',')).forEach(node => { node.style.opacity = ''; node.style.transform = ''; });
-            }, 1400);
-        } catch (e) {}
     }
 
     /* ---------- Boot ---------- */
@@ -855,7 +836,6 @@
             updateCounters();
             updateStats();
             updateCardPreview();
-            playEntrance();
         } catch (error) {
             el('studioErrors').innerHTML = `<p class="form-err">${esc(error.message)}</p>`;
         }

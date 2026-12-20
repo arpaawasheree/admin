@@ -44,12 +44,12 @@
             document.getElementById('articleRows').innerHTML = rows.map((article) => {
                 const src = imageUrl(article.featured_image);
                 const author = article.user?.name || 'Author tidak tersedia';
-                return `<tr><td>${src ? `<img src="${esc(src)}" alt="${esc(article.image_alt || '')}" width="72" height="48" style="object-fit:cover;object-position:${Number(article.focal_x ?? 50)}% ${Number(article.focal_y ?? 50)}%;border-radius:8px" loading="lazy">` : '<span class="muted">—</span>'}</td>`
+                return `<tr><td>${src ? `<img src="${esc(src)}" alt="${esc(article.image_alt || '')}" width="72" height="48" style="object-fit:cover;object-position:${Number(article.focal_x ?? 50)}% ${Number(article.focal_y ?? 50)}%;border-radius:8px" loading="lazy">` : '<span class="muted">-</span>'}</td>`
                     + `<td><strong>${esc(article.title)}</strong><br><small class="muted">${esc(article.slug)}</small></td>`
                     + `<td>${esc(article.category || 'artikel')}</td><td>${esc(author)}</td>`
                     + `<td><span class="tag ${article.status === 'published' ? 'ok' : ''}">${article.status === 'published' ? 'terbit' : 'draf'}</span></td>`
-                    + `<td><small>${article.published_at ? esc(new Date(String(article.published_at).replace(' ', 'T')).toLocaleDateString('id-ID')) : '—'}</small></td>`
-                    + `<td>${CAN_WRITE ? `<a class="btn btn-glass btn-sm" href="{{ url('dashboard/articles') }}/${article.id}/edit">Ubah</a> <button class="btn btn-danger btn-sm" type="button" data-delete="${article.id}">Hapus</button>` : '<span class="muted">—</span>'}</td></tr>`;
+                    + `<td><small>${article.published_at ? esc(new Date(String(article.published_at).replace(' ', 'T')).toLocaleDateString('id-ID')) : '-'}</small></td>`
+                    + `<td>${CAN_WRITE ? `<a class="btn btn-glass btn-sm" href="{{ url('dashboard/articles') }}/${article.id}/edit">Ubah</a> <button class="btn btn-danger btn-sm" type="button" data-delete="${article.id}">Hapus</button>` : '<span class="muted">-</span>'}</td></tr>`;
             }).join('') || '<tr><td colspan="7" class="muted">Belum ada artikel.</td></tr>';
             const pagination = response.data;
             document.getElementById('articlePager').innerHTML =

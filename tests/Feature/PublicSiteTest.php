@@ -114,11 +114,17 @@ test('pengguna tanpa izin pengaturan tidak dapat menonaktifkan maintenance', fun
 test('featured work opens from its full card and keeps preview metadata available', function () {
     $this->get('/karya')
         ->assertOk()
-        ->assertSee('data-featured-preview', false)
-        ->assertSee('role="button"', false)
+        ->assertSee('data-portfolio-kind="work"', false)
+        ->assertSee('class="portfolio-project glass reveal is-featured"', false)
+        ->assertSee('class="project-visual', false)
         ->assertSee('data-project-index="01"', false)
         ->assertSee('data-label=', false)
         ->assertSee('id="projectPreviewEyebrow"', false)
+        ->assertSee('id="portfolioSort"', false)
+        ->assertSee('<option value="date-desc"', false)
+        ->assertSee('<option value="date-asc"', false)
+        ->assertSee('<option value="title-asc"', false)
+        ->assertSee('<option value="title-desc"', false)
         ->assertDontSee('class="portfolio-open"', false);
 });
 

@@ -39,7 +39,7 @@
 
 <script>
 (() => {
-    // Akses UI (modal/toast/confirm) WAJIB lewat A.* saat dipanggil — jangan didestruktur.
+    // Akses UI (modal/toast/confirm) WAJIB lewat A.* saat dipanggil; jangan didestruktur.
     const A = window.Admin;
     const { get, send, sendForm, esc, fmtTanggal } = A;
     let page = 1, roles = [];
@@ -99,7 +99,7 @@
             <label for="fName">Nama</label><input id="fName" value="${esc(u.name || '')}" required maxlength="120">
             <label for="fPass">Password ${id ? '(kosongkan bila tidak diganti)' : '(min 14 karakter)'}</label><input id="fPass" type="password" autocomplete="new-password" minlength="14" maxlength="100">
             <div class="grid2"><div><label for="fRole">Level</label><select id="fRole">${lvl.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select></div>
-            <div><label for="fDiv2">Divisi (label saja)</label><select id="fDiv2"><option value="">—</option><option>Jurnalistik</option><option>Desain Grafis</option><option>Programming</option></select></div></div>
+            <div><label for="fDiv2">Divisi (label saja)</label><select id="fDiv2"><option value="">Pilih divisi</option><option>Jurnalistik</option><option>Desain Grafis</option><option>Programming</option></select></div></div>
             <label class="checkline" style="margin-top:12px"><input type="checkbox" id="fAktif" ${u.is_active === false ? '' : 'checked'}> Akun aktif</label>
             <p class="muted" style="font-size:.8rem">Password bersifat per akun. Developer terakhir tidak boleh dinonaktifkan/diturunkan.</p>
             <div class="row"><button class="btn btn-glass" id="mCancel" type="button">Batal</button><button class="btn btn-primary" id="mSave" type="button">Simpan</button></div>`)) {
@@ -166,7 +166,7 @@
     A.action('next', async () => { page++; await load(); });
     A.action('import', async () => {
         if (!A.openModal('Impor CSV akun', `
-            <p class="muted" style="font-size:.85rem">Format: username,nama,level,divisi — maks 1 MB, 500 baris, UTF-8.</p>
+            <p class="muted" style="font-size:.85rem">Format: username,nama,level,divisi (maks 1 MB, 500 baris, UTF-8).</p>
             <label for="impFile">File CSV</label><input id="impFile" type="file" accept=".csv,text/csv">
             <div id="impPrev" style="margin-top:12px;max-height:300px;overflow:auto"></div>
             <div class="row"><button class="btn btn-glass" id="mCancel" type="button">Batal</button><button class="btn btn-glass" id="mPrev" type="button">Pratinjau</button><button class="btn btn-primary" id="mGo" type="button" disabled>Konfirmasi impor</button></div>`)) {
@@ -185,7 +185,7 @@
                 const r = await sendForm('{{ route('dashboard.users.import.preview') }}', 'POST', fd);
                 previewRows = r.data || [];
                 document.getElementById('impPrev').innerHTML = previewRows.map(x =>
-                    `<p style="font-size:.82rem;${x.valid ? '' : 'color:#b42318'}">${x.valid ? '✓' : '✕'} baris ${x.baris}: <strong>${esc(x.username)}</strong> — ${esc(x.masalah.join('; ') || 'siap')}</p>`).join('');
+                    `<p style="font-size:.82rem;${x.valid ? '' : 'color:#b42318'}">${x.valid ? '✓' : '✕'} baris ${x.baris}: <strong>${esc(x.username)}</strong> - ${esc(x.masalah.join('; ') || 'siap')}</p>`).join('');
                 document.getElementById('mGo').disabled = !previewRows.some(x => x.valid);
             } catch (e) { A.showToast('Gagal pratinjau: ' + e.message); }
             finally { btn.disabled = false; }

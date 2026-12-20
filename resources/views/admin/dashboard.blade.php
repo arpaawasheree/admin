@@ -42,7 +42,7 @@
 <?php include resource_path('views/flappybird.blade.php'); ?>
 <script>
 (async () => {
-    // Akses UI WAJIB lewat A.* saat dipanggil — jangan didestruktur.
+    // Akses UI WAJIB lewat A.* saat dipanggil; jangan didestruktur.
     const A = window.Admin;
     const { get, esc, fmtTanggal } = A;
     const hour = new Date().getHours();
@@ -69,7 +69,7 @@
         const s = d.stats || {};
         const cards = [];
         cards.push({ t: 'Anggota', v: s.anggota ?? 0, cls: '', icon: 'i-users', desc: 'profil aktif' });
-        cards.push({ t: 'Karya', v: s.karya ?? 0, cls: 'tosca', icon: 'i-star', desc: 'tayang publik' });
+        cards.push({ t: 'Karya', v: s.karya ?? 0, cls: 'tosca', icon: 'i-works', desc: 'tayang publik' });
         cards.push({ t: 'Galeri', v: s.galeri ?? 0, cls: 'lime', icon: 'i-img', desc: 'item tampil' });
         cards.push({ t: 'Aspirasi belum dibaca', v: s.aspirasi_belum_dibaca ?? 0, cls: 'amber', icon: 'i-inbox', desc: 'perlu dibaca' });
         document.getElementById('statCards').innerHTML = cards.slice(0, 4).map(c =>
@@ -103,7 +103,7 @@
 
         const shortcuts = [];
         if (can('members')) shortcuts.push([membersUrl, 'i-badge', 'Kelola anggota']);
-        if (can('works')) shortcuts.push([worksUrl, 'i-star', 'Kelola karya']);
+        if (can('works')) shortcuts.push([worksUrl, 'i-works', 'Kelola karya']);
         if (can('inbox')) shortcuts.push([inboxUrl, 'i-inbox', 'Buka inbox']);
         if (can('users')) shortcuts.push([usersUrl, 'i-users', 'Kelola akun']);
         if (can('media')) shortcuts.push([mediaUrl, 'i-img', 'Unggah media']);

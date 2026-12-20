@@ -3,7 +3,7 @@
 
 @section('content')
 <div class="panel">
-    <div class="toolbar" role="tablist" aria-label="Tab pengaturan">
+    <div class="toolbar" role="group" aria-label="Tab pengaturan">
         <button class="btn btn-glass btn-sm" type="button" data-action="tab" data-id="umum" id="tabUmum">Umum</button>
         <button class="btn btn-glass btn-sm" type="button" data-action="tab" data-id="pendaftaran" id="tabPendaftaran">Pendaftaran</button>
         <button class="btn btn-glass btn-sm" type="button" data-action="tab" data-id="keamanan" id="tabKeamanan">Keamanan (sesi aktif)</button>
@@ -42,7 +42,7 @@
 </div>
 
 <div class="panel" id="panelKeamanan" hidden>
-    <h2>Keamanan — sesi aktif</h2>
+    <h2>Keamanan: sesi aktif</h2>
     <p class="muted">Hanya sesi admin yang login. Sesi pengunjung publik tidak tercatat di sini.</p>
     <div id="sessList"><p class="muted">Memuat...</p></div>
     <button class="btn btn-danger" type="button" data-action="revoke" style="margin-top:14px">Cabut semua sesi lain</button>
@@ -50,7 +50,7 @@
 
 <script>
 (() => {
-    // Akses UI (modal/toast/confirm) WAJIB lewat A.* saat dipanggil — jangan didestruktur.
+    // Akses UI (modal/toast/confirm) WAJIB lewat A.* saat dipanggil; jangan didestruktur.
     const A = window.Admin;
     const { get, send, esc, fmtTanggal } = A;
     // Label Indonesia + bantuan per key. used=false = "Belum dipakai situs" (terlipat, tak dihapus).
@@ -76,9 +76,11 @@
         document.getElementById('panelUmum').hidden = tab !== 'umum';
         document.getElementById('panelPendaftaran').hidden = tab !== 'pendaftaran';
         document.getElementById('panelKeamanan').hidden = tab !== 'keamanan';
-        document.getElementById('tabUmum').classList.toggle('btn-primary', tab === 'umum');
-        document.getElementById('tabPendaftaran').classList.toggle('btn-primary', tab === 'pendaftaran');
-        document.getElementById('tabKeamanan').classList.toggle('btn-primary', tab === 'keamanan');
+        for (const id of ['tabUmum', 'tabPendaftaran', 'tabKeamanan']) {
+            const active = (id === 'tabUmum' && tab === 'umum') || (id === 'tabPendaftaran' && tab === 'pendaftaran') || (id === 'tabKeamanan' && tab === 'keamanan');
+            document.getElementById(id).classList.toggle('btn-primary', active);
+            document.getElementById(id).setAttribute('aria-pressed', String(active));
+        }
         document.getElementById('tabUmum').hidden = !CAN_SETTINGS;
         document.getElementById('tabKeamanan').hidden = !CAN_SETTINGS;
         document.getElementById('tabPendaftaran').hidden = !CAN_REC_VIEW;
@@ -111,7 +113,7 @@
     // ---- Tab Pendaftaran ----
     async function loadRecStatus() {
         try {
-            const st = (await get('{{ route('dashboard.recruitment.status') }}').catch(() => ({ data: {} }))).data || {};
+            const st = (await get('{{ route('dashboard.recruitment.status') }}')).data || {};
             const open = !!st.open;
             document.getElementById('recState').innerHTML = open
                 ? 'Pendaftaran: <span class="tag ok">DIBUKA</span>'
@@ -119,11 +121,14 @@
             document.getElementById('recOpen').checked = !!st.manual;
             document.getElementById('recStart').value = (st.starts_at || '').slice(0, 16);
             document.getElementById('recEnd').value = (st.ends_at || '').slice(0, 16);
-        } catch (e) {}
+        } catch (e) {
+            if (String(e.message) === 'auth') return;
+            document.getElementById('recState').innerHTML = `Gagal memuat status: ${esc(e.message)} ${retryBtn}`;
+        }
     }
     async function loadQuestions() {
         try {
-            const d = await get('{{ route('dashboard.recruitment.questions') }}').catch(() => ({ data: [] }));
+            const d = await get('{{ route('dashboard.recruitment.questions') }}');
             document.getElementById('qList').innerHTML = (d.data || []).map((q, i) =>
                 `<p><strong>#${i + 1} ${esc(q.label)}</strong> <span class="tag">${esc(q.type)}</span> ${q.required ? '<span class="tag warn">wajib</span>' : ''} ${q.is_active ? '' : '<span class="tag">nonaktif</span>'}<br>`
                 + `<button type="button" class="btn btn-glass btn-sm" data-action="q-up" data-id="${q.id}" aria-label="Naik">↑</button> `
@@ -131,12 +136,14 @@
                 + `<button type="button" class="btn btn-glass btn-sm" data-action="q-edit" data-id="${q.id}">Ubah</button> `
                 + `<button type="button" class="btn btn-danger btn-sm" data-action="q-del" data-id="${q.id}">Hapus</button></p>`
             ).join('') || '<p class="muted">Belum ada pertanyaan.</p>';
-        } catch (e) {}
+        } catch (e) {
+            if (String(e.message) === 'auth') return;
+            document.getElementById('qList').innerHTML = `<p class="muted">Gagal memuat pertanyaan: ${esc(e.message)} ${retryBtn}</p>`;
+        }
     }
     async function loadApps() {
         try {
-            const d = await get('{{ route('dashboard.recruitment.applications') }}?page=' + appPage).catch(() => null);
-            if (!d) return;
+            const d = await get('{{ route('dashboard.recruitment.applications') }}?page=' + appPage);
             const rows = d.data.data || [];
             document.getElementById('appCount').textContent = rows.filter(a => !a.read_at).length + ' baru di halaman ini';
             document.getElementById('appList').innerHTML = rows.map(a => {
@@ -149,7 +156,11 @@
             document.getElementById('appPager').innerHTML =
                 `<button type="button" class="btn btn-glass btn-sm" data-action="app-prev" ${p.current_page <= 1 ? 'disabled' : ''}>‹ Sebelumnya</button>`
                 + `<button type="button" class="btn btn-glass btn-sm" data-action="app-next" ${!p.next_page_url ? 'disabled' : ''}>Berikutnya ›</button>`;
-        } catch (e) {}
+        } catch (e) {
+            if (String(e.message) === 'auth') return;
+            document.getElementById('appList').innerHTML = `<p class="muted">Gagal memuat pendaftar: ${esc(e.message)} ${retryBtn}</p>`;
+            document.getElementById('appPager').innerHTML = '';
+        }
     }
     async function qForm(id) {
         let q = { label: '', type: 'text', options: [], required: false, help_text: '', max_length: '', order: 0, is_active: true };
@@ -205,9 +216,15 @@
             ).join('') || '<p class="muted">Tidak ada sesi.</p>';
         } catch (e) {
             if (String(e.message) === 'auth') return;
+            document.getElementById('sessList').innerHTML = `<p class="muted">Gagal memuat sesi: ${esc(e.message)} ${retryBtn}</p>`;
             A.showToast('Gagal memuat sesi: ' + e.message);
         }
     }
+    A.action('retry', async () => {
+        if (tab === 'pendaftaran' && CAN_REC_VIEW) { loadRecStatus(); loadQuestions(); loadApps(); }
+        else if (tab === 'keamanan' && CAN_SETTINGS) loadSessions();
+        else if (CAN_SETTINGS) loadSettings();
+    });
     A.action('tab', async (id) => {
         tab = id;
         paintTabs();

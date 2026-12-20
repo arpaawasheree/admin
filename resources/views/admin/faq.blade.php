@@ -21,7 +21,7 @@
         <span style="flex:1"></span>
         <button class="btn btn-primary btn-sm" type="button" data-action="new-ann">+ Pengumuman</button>
     </div>
-    <p class="muted" style="font-size:.84rem;margin:0 0 12px">Tampil di situs publik bila aktif dan kini berada dalam tanggal mulai–berakhir.</p>
+    <p class="muted" style="font-size:.84rem;margin:0 0 12px">Tampil di situs publik bila aktif dan kini berada dalam tanggal mulai-berakhir.</p>
     <div style="overflow:auto">
     <table class="tbl" aria-label="Daftar pengumuman">
         <thead><tr><th>Judul</th><th>Periode</th><th>Status</th><th>Aksi</th></tr></thead>
@@ -32,7 +32,7 @@
 
 <script>
 (() => {
-    // Akses UI (modal/toast/confirm) WAJIB lewat A.* saat dipanggil — jangan didestruktur.
+    // Akses UI (modal/toast/confirm) WAJIB lewat A.* saat dipanggil; jangan didestruktur.
     const A = window.Admin;
     const { get, send, esc, fmtTanggal } = A;
     const retryBtn = `<button type="button" class="btn btn-glass btn-sm" data-action="retry">Coba lagi</button>`;
@@ -97,7 +97,7 @@
             const rows = d.data.data || d.data || [];
             document.getElementById('annRows').innerHTML = rows.map(a =>
                 `<tr><td><strong>${esc(a.title)}</strong>${a.message ? `<br><small class="muted">${esc(a.message.slice(0, 100))}</small>` : ''}</td>`
-                + `<td><small>${a.starts_at ? esc(fmtTanggal(a.starts_at)) : '-'} → ${a.ends_at ? esc(fmtTanggal(a.ends_at)) : '-'}</small></td>`
+                + `<td><small>${a.starts_at ? esc(fmtTanggal(a.starts_at)) : '-'} sampai ${a.ends_at ? esc(fmtTanggal(a.ends_at)) : '-'}</small></td>`
                 + `<td><span class="tag ${a.is_active ? 'ok' : ''}">${a.is_active ? 'aktif' : 'nonaktif'}</span></td>`
                 + `<td><button type="button" class="btn btn-glass btn-sm" data-action="edit-ann" data-id="${a.id}">Ubah</button> <button type="button" class="btn btn-danger btn-sm" data-action="del-ann" data-id="${a.id}">Hapus</button></td></tr>`
             ).join('') || '<tr><td colspan="4" class="muted">Tidak ada pengumuman.</td></tr>';
