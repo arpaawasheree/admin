@@ -29,6 +29,9 @@
 </div>
 
 ---
+![ADMIN SMAGA Banner](./data/banner.svg)
+
+
 
 ## Tentang Proyek
 
@@ -422,6 +425,6 @@ Hingga lisensi resmi ditambahkan, jangan menganggap source code ini sebagai pera
 
 <div align="center">
   <p><strong>Administrator SMAGA</strong></p>
-  <p>Building a better digital administration experience.</p>
-  <sub>Developed for SMA Negeri 3 Surakarta.</sub>
+
+  
 </div>
