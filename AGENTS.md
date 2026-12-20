@@ -1,0 +1,494 @@
+# AGENTS.md - Instruksi Kerja untuk AI Berikutnya
+
+Dokumen ini adalah panduan operasional untuk AI yang melanjutkan project Administrator Smaga. Baca ini sebelum mengubah apa pun.
+
+---
+
+## 0. Urutan membaca yang disarankan
+
+1. `PROJECT_OVERVIEW.md` - apa project ini dan fitur apa saja yang ada.
+2. `PROJECT_CONTEXT.md` - keinginan user, keputusan dari percakapan, hal yang tidak boleh diubah.
+3. `TECHNICAL_DECISIONS.md` - arsitektur, database, dependensi, alasan teknis.
+4. `DEVELOPMENT_LOG.md` - apa yang sudah dikerjakan dan bug apa yang pernah ada.
+5. `TODO.md` - pekerjaan yang masih terbuka dan prioritasnya.
+6. `docs/DEPLOYMENT-AAPANEL.md` - prosedur deploy produksi.
+
+Jika waktu terbatas, minimal baca `PROJECT_CONTEXT.md` bagian 5 dan `TODO.md` bagian 2.
+
+---
+
+## 1. Fakta project yang harus selalu diingat
+
+- Lokasi lokal: `C:\xampp\htdocs\admin` (Windows, PowerShell).
+- Produksi: `https://administrator.sman3-slo.sch.id/` (Linux, aaPanel).
+- Path produksi: `/www/wwwroot/administrator.sman3-slo.sch.id`.
+- Document root produksi: `public/`.
+- Stack: PHP 8.2+, Laravel 12, MySQL/MariaDB produksi, SQLite `:memory:` untuk test, Blade, Vite 7, Tailwind 4, Pest 3.
+- Project **bukan repo Git**. Tidak ada commit/diff. Hati-hati saat menimpa file.
+- `.env` lokal berisi nilai mirip produksi (`APP_ENV=production`, `APP_URL` produksi, DB produksi). **Jangan pernah mengunggah `.env` lokal ke produksi.**
+- `CACHE_STORE=database`, `SESSION_DRIVER=database`, `QUEUE_CONNECTION=database`.
+- Cron produksi menjalankan `php artisan schedule:run` tiap menit; scheduler menjalankan `sessions:prune-anonymous` tiap 15 menit.
+- Tidak ada API publik terpisah. Admin memakai JSON endpoint di route yang sama.
+- `resources/views/welcome.blade.php` adalah view publik raksasa yang menangani beranda, visi-misi, anggota, FAQ, karya, dan pendaftaran.
+
+---
+
+## 2. Aturan emas (jangan dilanggar)
+
+1. **Jangan mengganti `APP_KEY` produksi.**
+2. **Jangan menjalankan `migrate:fresh`, drop database, atau truncate tabel tanpa backup dan persetujuan eksplisit.**
+3. **Jangan menimpa `.env` produksi.**
+4. **Jangan menghapus/menimpa `storage/`, `public/storage`, atau `public/.user.ini`.**
+5. **Jangan menambahkan upload server-side ke alat kompres/jernih media.** Semua harus tetap client-side.
+6. **Jangan mengklaim fitur "Jernih" sebagai AI.** Ini hanya peningkatan warna/kontras/ketajaman.
+7. **Jangan mengubah tampilan desktop halaman Karya saat memperbaiki mobile.** Uji keduanya.
+8. **Jangan menambahkan pencatatan IP/identitas ke data aspirasi.**
+9. **Jangan membuka akses user/role/backup ke selain Developer.**
+10. **Jangan mengaktifkan `CSP_ENFORCE=true`** tanpa menangani inline script/gaya.
+11. **Jangan menghapus aset eksperimental** (`burung.js`, `gbemu.html`, `flappybird.blade.php`, `data/splash.txt`) tanpa bertanya.
+12. **Jangan menaruh kredensial/password di kode atau dokumentasi.**
+
+Jika permintaan user bertentangan dengan aturan di atas, jelaskan risikonya dan minta konfirmasi sebelum melanjutkan.
+
+---
+
+## 3. Alur kerja yang diharapkan
+
+### 3.1 Sebelum mengubah
+
+1. Baca file yang relevan, jangan menebak.
+2. Cari referensi dengan `grep`/`Select-String` sebelum mengedit.
+3. Tentukan apakah perubahan menyentuh:
+   - route,
+   - controller,
+   - model/migration,
+   - view publik,
+   - view admin,
+   - aset build,
+   - konfigurasi produksi.
+4. Jika menyentuh database: rencanakan backup dan migration baru (jangan edit migration lama yang sudah jalan di produksi).
+5. Jika menyentuh UI: tentukan breakpoint dan pastikan desktop tidak berubah.
+
+### 3.2 Saat mengubah
+
+- Lakukan perubahan **minimal** dan terfokus.
+- Pertahankan gaya kode dan bahasa komentar yang ada (Indonesia).
+- Jangan merapikan file besar sekaligus tanpa diminta; risiko konflik tinggi.
+- Jangan mengubah nama route/kolom/format JSON tanpa alasan dan tanpa memperbarui semua pemakai.
+- Jangan menambahkan dependency baru tanpa persetujuan; produksi memakai `composer install --no-dev`.
+
+### 3.3 Setelah mengubah
+
+- `php -l` untuk file PHP yang diubah.
+- Jalankan test terkait.
+- Jika mengubah view/build: `npm run build` (hati-hati: saat ini `app.js` bermasalah, lihat TODO).
+- Perbarui `DEVELOPMENT_LOG.md` dan `TODO.md`.
+- Laporkan file yang diubah dan hasil verifikasi.
+
+---
+
+## 4. Konvensi kode
+
+### 4.1 PHP / Laravel
+
+- PSR-4, namespace `App\`.
+- Controller di `app/Http/Controllers`.
+- Form request di `app/Http/Requests` bila validasi kompleks.
+- Model di `app/Models`.
+- Support/helper di `app/Support`, service di `app/Services`.
+- Middleware di `app/Http/Middleware`.
+- Gunakan `declare(strict_types=1)` hanya jika file di sekitarnya sudah memakainya; saat ini tidak konsisten. Ikuti file yang diedit.
+- Gunakan tipe return dan parameter bila memungkinkan.
+- Komentar dan pesan validasi berbahasa Indonesia.
+- Nama variabel/kolom `snake_case`; nama class `PascalCase`; method `camelCase`.
+- Query Eloquent langsung boleh, tetapi jangan menambah query baru di Blade; pindahkan ke controller/service jika memungkinkan.
+- Gunakan `Hash::make`/`Hash::check`, jangan hash manual.
+- Gunakan `Str::random`/`Str::uuid` untuk nama file.
+- Jangan memakai `env()` di luar `config/`; gunakan `config()`.
+- Jangan menaruh logika otorisasi hanya di UI; pasang middleware permission di route.
+
+### 4.2 Route
+
+- Semua route web di `routes/web.php`.
+- Beri nama route yang konsisten: `dashboard.<modul>.<aksi>`.
+- Gunakan `Route::view` hanya untuk halaman statis tanpa data.
+- Route publik yang boleh diakses saat maintenance harus di luar group `PublicMaintenance`.
+- Endpoint mutasi harus memakai method yang tepat dan CSRF (kecuali endpoint publik yang memang JSON + throttle).
+- Tambahkan throttle untuk endpoint sensitif (login, form publik, ekspor, impor, unggah).
+
+### 4.3 Response JSON admin
+
+Format umum:
+
+```json
+{ "ok": true, "data": {} }
+```
+
+atau
+
+```json
+{ "ok": false, "message": "Pesan untuk pengguna" }
+```
+
+Gunakan status HTTP yang tepat: 200, 201, 403, 404, 422, 429.
+
+### 4.4 Blade / UI
+
+- Bahasa UI: Indonesia.
+- Escape output: `{{ }}` atau `smaga_e()` di view publik yang memakai PHP mentah.
+- Jangan menambahkan `{!! !!}` untuk konten pengguna kecuali sudah disanitasi.
+- Pertahankan palet dan gaya: biru/cyan, glass, rounded, shadow halus.
+- Scrollbar tetap tipis dan menyatu.
+- Hormati `prefers-reduced-motion`.
+- Jangan mengubah layout desktop saat memperbaiki mobile.
+- Gunakan `asset()`/`route()` daripada URL hardcoded (kecuali fallback yang sudah ada).
+- Untuk gambar, gunakan `PublicImageDerivative::url()` atau helper yang sudah ada agar turunan WebP tetap dipakai.
+
+### 4.5 JavaScript
+
+- Sebagian besar JS ada inline di Blade. Jika menambah, ikuti pola file tersebut.
+- Jangan mengimpor file HTML sebagai module.
+- Jangan menambah dependency tanpa persetujuan.
+- Untuk alat media, jaga fallback (WebGL -> 2D canvas).
+- Selalu bebaskan resource (`URL.revokeObjectURL`, `canvas` cleanup) setelah dipakai.
+
+### 4.6 CSS
+
+- Tailwind tersedia, tetapi banyak styling kustom. Ikuti file yang diedit.
+- Jangan mengganti seluruh stylesheet global.
+- Untuk perubahan mobile, gunakan media query yang tidak memengaruhi desktop.
+- Jangan memakai `!important` baru tanpa alasan.
+
+---
+
+## 5. Aturan modifikasi file
+
+### 5.1 File yang aman diubah (dengan test)
+
+- `app/Http/Controllers/*`
+- `app/Http/Requests/*`
+- `app/Models/*`
+- `app/Support/*`, `app/Services/*`, `app/Traits/*`
+- `resources/views/**/*.blade.php`
+- `routes/web.php`
+- `resources/js/*`, `resources/css/*`
+- `tests/*`
+- dokumentasi `*.md`
+
+### 5.2 File yang harus sangat hati-hati
+
+- `bootstrap/app.php` - middleware global, redirect, trust proxy.
+- `config/security.php`, `config/trustedproxy.php`, `config/admin.php`.
+- `public/.htaccess`, `public/.user.ini`, `public/index.php`.
+- `resources/views/welcome.blade.php` - file besar, banyak logika.
+- `resources/views/admin/media-compressor.blade.php` - JS kompleks.
+- `app/Support/PublicImageDerivative.php` - pernah menyebabkan 500 produksi.
+- `.env.example` - jangan masukkan rahasia.
+
+### 5.3 File yang jangan diubah tanpa izin eksplisit
+
+- `.env` (lokal maupun produksi).
+- `storage/**` (data pengguna).
+- `public/storage` (symlink).
+- `public/.user.ini`.
+- `database/database.sqlite` (jika ada).
+- `public/build/**` (hasil generate; ubah source lalu build).
+- `vendor/**`, `node_modules/**`.
+
+### 5.4 Migration
+
+- Jangan mengedit migration yang sudah dijalankan di produksi.
+- Buat migration baru dengan tanggal/nama yang jelas.
+- Migration harus idempotent bila menyentuh tabel yang mungkin sudah ada (`Schema::hasTable`, `Schema::hasColumn`).
+- Untuk MySQL, hindari `->change()` tanpa DBAL; gunakan `DB::statement` bila perlu.
+- Selalu sediakan `down()` yang aman, kecuali penghapusan final yang disengaja.
+- Uji di SQLite dan, bila memungkinkan, MySQL.
+
+---
+
+## 6. Database
+
+- Produksi: MySQL/MariaDB.
+- Test: SQLite `:memory:`.
+- Jangan mengandalkan perilaku collation SQLite untuk produksi.
+- Username case-sensitive di MySQL memakai `utf8mb4_bin`.
+- Tabel aktif dan dormant dijelaskan di `TECHNICAL_DECISIONS.md` bagian 10.
+- Tabel `aspirations` tidak boleh ditambah kolom identitas.
+- Tabel `recruitment_applications` tidak menyimpan IP/UA.
+- `settings` menyimpan key-value; `website_copy.*` untuk teks publik.
+- `roles.password_hash` adalah warisan; login memakai `users.password`.
+
+Perintah aman untuk inspeksi:
+
+```bash
+php artisan migrate:status
+php artisan db:show
+php artisan db:table users
+```
+
+Jangan menjalankan `db:wipe`, `migrate:fresh`, atau `migrate:reset` di produksi.
+
+---
+
+## 7. Media: aturan khusus
+
+### 7.1 Unggahan gambar server-side
+
+- Gunakan `PublicImageUpload`.
+- Jangan menyimpan file mentah tanpa re-encode.
+- Jangan mengizinkan SVG.
+- Batas: 2 MB per request gambar, 4096x4096, 16 MP.
+- Gunakan disk `public`.
+- Hapus file lama saat mengganti gambar (controller sudah melakukannya; pastikan tidak ada orphan).
+
+### 7.2 Turunan gambar
+
+- Gunakan `PublicImageDerivative::url()` untuk gambar publik.
+- Jangan menambah pemrosesan gambar berat di request utama tanpa fallback.
+- Hormati budget memori; jangan menghapus try/catch yang ada.
+
+### 7.3 Kompresor client-side
+
+- Jangan menambahkan endpoint upload.
+- Jangan mengubah berkas asli.
+- Hasil harus diunduh sebagai berkas baru.
+- Pertahankan suffix `-jernih`.
+- Pertahankan label "bukan AI".
+- Pertahankan sharpening default 0.
+- Pertahankan panduan klip pendek.
+- Uji di Chrome/Edge; sebutkan batasan Firefox/Safari bila relevan.
+
+---
+
+## 8. Keamanan
+
+- Gunakan middleware `HasPermission` dan `RequireDeveloper`.
+- Jangan menambahkan bypass permission di controller tanpa alasan.
+- Validasi semua input; gunakan FormRequest bila kompleks.
+- Sanitasi HTML artikel dengan `ArticleHtmlSanitizer`.
+- Jangan menonaktifkan CSRF untuk route web.
+- Jangan menambahkan `TRUSTED_PROXIES=*`.
+- Jangan menaikkan `CSP_ENFORCE` tanpa audit.
+- Jangan mencatat password/token/body sensitif di log.
+- Jangan menambahkan data pribadi ke aspirasi.
+- Rate limit endpoint baru yang bisa disalahgunakan.
+- Gunakan `hash_equals` untuk perbandingan rahasia (contoh: `AdminBasicAuth`).
+- Jangan menaruh kredensial di kode; gunakan `.env`/config.
+
+Jika menemukan kerentanan, jangan mengeksploitasi data produksi. Dokumentasikan dan usulkan perbaikan.
+
+---
+
+## 9. Testing
+
+### 9.1 Perintah
+
+```bash
+php artisan test
+php artisan test --filter=SecurityTest
+php artisan test --filter=PublicSiteTest
+php artisan test --filter=SitemapTest
+php artisan test --no-coverage
+```
+
+### 9.2 Kondisi saat ini
+
+- 117 test, 1178 assertions.
+- 2 gagal karena `APP_URL` HTTPS di `.env` lokal.
+- Perbaikan yang disarankan ada di `TODO.md` 3.1.
+- Jangan "memperbaiki" test dengan melonggarkan assertion; perbaiki konfigurasi test.
+
+### 9.3 Saat menambah test
+
+- Gunakan Pest.
+- Gunakan `RefreshDatabase` bila menyentuh database.
+- Gunakan `Storage::fake('public')` untuk upload.
+- Jangan bergantung pada data produksi.
+- Test harus deterministik dan tidak bergantung pada waktu nyata kecuali memakai `now()` yang bisa dibekukan.
+- Tambahkan test untuk bug yang diperbaiki.
+
+---
+
+## 10. Deployment
+
+Ikuti `docs/DEPLOYMENT-AAPANEL.md`.
+
+### 10.1 Paket rilis
+
+Sertakan:
+
+- `app/`
+- `bootstrap/app.php`
+- `config/`
+- `database/migrations/`, `database/seeders/`
+- `public/` (termasuk `public/build`, favicon, robots, `.htaccess`)
+- `resources/`
+- `routes/`
+- `composer.json`, `composer.lock`
+- `package.json`, `package-lock.json` (untuk build di lingkungan build)
+- `artisan`
+
+Jangan sertakan:
+
+- `.env`
+- `vendor/`
+- `node_modules/`
+- `storage/`
+- `public/storage`
+- `public/.user.ini`
+- `database/database.sqlite`
+- `tests/`
+- file backup/rahasia
+
+### 10.2 Langkah produksi
+
+1. Backup database dan `.env`.
+2. Ekstrak ZIP menimpa project lama (jangan hapus folder).
+3. `composer install --no-dev --optimize-autoloader` bila dependency berubah.
+4. `php artisan migrate --force` bila ada migration baru.
+5. `php artisan storage:link` bila link belum ada/rusak.
+6. `php artisan optimize`.
+7. Cek `/up`, login, gambar, sitemap, halaman error.
+8. Catat perubahan.
+
+### 10.3 Jangan
+
+- Jangan menimpa `.env`.
+- Jangan menghapus `storage/`.
+- Jangan mengunggah `vendor/`/`node_modules/`.
+- Jangan menjalankan `migrate:fresh`.
+- Jangan `chmod -R 777`.
+- Jangan mengganti `APP_KEY`.
+
+---
+
+## 11. Aturan UI/UX khusus
+
+1. **Scrollbar minimalis**: tipis, membulat, biru transparan, menyatu dengan latar.
+2. **Halaman artikel**: kaya di atas (metadata, gambar, ringkasan, TOC) dan bawah (share, terkait, prev/next).
+3. **Mobile Karya**: perubahan hanya di breakpoint mobile; desktop harus identik.
+4. **Kartu karya**: fokus X/Y + zoom harus dihormati; jangan memotong wajah.
+5. **Aksesibilitas**: pertahankan `aria-label`, `role`, `alt`, focus ring, dan `prefers-reduced-motion`.
+6. **Kontras**: jangan mengubah warna teks menjadi terlalu pudar.
+7. **Favicon**: harus ada di semua layout, termasuk error/maintenance.
+8. **Tema admin**: terang/gelap harus tetap berfungsi.
+9. **Sidebar admin**: desktop bisa diciutkan; mobile memakai laci.
+10. **Jangan menambah animasi berat** yang mengganggu.
+
+---
+
+## 12. SEO
+
+- Pertahankan title/description/canonical/OG/Twitter.
+- Pertahankan meta verifikasi Google.
+- Sitemap harus tetap 200 saat maintenance.
+- Sitemap hanya memuat artikel `published` dengan `published_at` null/<= sekarang.
+- Jangan menambahkan halaman publik baru tanpa memasukkan ke sitemap.
+- Jangan mengubah URL publik tanpa redirect 301.
+- Favicon Google butuh waktu; jangan panik jika belum berubah.
+
+---
+
+## 13. Gaya komunikasi dengan user
+
+- Gunakan bahasa Indonesia.
+- Ringkas, langsung ke solusi.
+- Jika user meminta perbaikan: berikan **potongan kode + lokasi penempatan yang tepat**.
+- Jika user meminta deploy: berikan langkah operasional yang aman, bukan teori.
+- Bedakan:
+  - fakta yang dicek di source,
+  - info dari percakapan,
+  - asumsi.
+- Jika informasi tidak diketahui, katakan tidak diketahui. Jangan mengarang.
+- Jika ada risiko produksi, hentikan dan minta konfirmasi.
+- Jangan menampilkan kredensial.
+
+---
+
+## 14. Kondisi terbuka saat handover
+
+Lihat `TODO.md` untuk detail. Ringkas:
+
+- Login produksi `arpaa` belum beres.
+- Banyak gambar produksi hilang/rusak.
+- Favicon belum di layout error/maintenance.
+- 2 test gagal karena `APP_URL` test.
+- `resources/js/app.js` mengimpor modul Flappy Bird yang tidak ada.
+- `errors/404.blade.php` punya teks artefak.
+- Lorem ipsum sementara di kartu karya.
+- `public/build` mungkin stale.
+- Symlink `public/storage` produksi belum diverifikasi.
+
+Jangan menganggap kondisi produksi sama dengan lokal.
+
+---
+
+## 15. Checklist 10 menit pertama
+
+1. `Get-ChildItem` di root; pastikan struktur sesuai.
+2. Baca `PROJECT_CONTEXT.md` bagian 5 (larangan).
+3. Baca `TODO.md` bagian 2 (P0).
+4. Cek `git status` -> tidak ada repo; jangan berasumsi ada Git.
+5. Cek `php -v`, `php artisan about`.
+6. Jalankan `php artisan test --filter=SitemapTest` untuk memastikan environment dasar.
+7. Sebelum mengedit view publik, buka halaman terkait di browser dan catat baseline desktop/mobile.
+8. Sebelum mengedit database, backup.
+9. Setelah mengedit, perbarui dokumentasi.
+
+---
+
+## 16. Perintah cepat
+
+```bash
+# Info aplikasi
+php artisan about
+php artisan route:list
+php artisan schedule:list
+php artisan migrate:status
+
+# Test
+php artisan test
+php artisan test --filter=PublicSiteTest
+
+# Cache (hati-hati: CACHE_STORE=database)
+php artisan optimize
+php artisan optimize:clear
+
+# Build asset
+npm run build
+
+# Cek sintaks
+php -l path/to/file.php
+```
+
+Catatan: `php artisan cache:clear` dan `optimize:clear` membutuhkan koneksi database yang benar karena cache memakai database.
+
+---
+
+## 17. Memperbarui dokumentasi
+
+Setiap perubahan penting harus memperbarui:
+
+- `DEVELOPMENT_LOG.md` - apa yang berubah, bug, penyelesaian.
+- `TODO.md` - tandai selesai, tambah item baru.
+- `TECHNICAL_DECISIONS.md` - jika ada keputusan arsitektur/database baru.
+- `PROJECT_CONTEXT.md` - jika ada preferensi/permintaan user baru.
+- `PROJECT_OVERVIEW.md` - jika ada fitur/teknologi baru.
+
+Dokumentasi ini adalah pengganti riwayat Git. Jaga tetap akurat.
+
+<!-- antislop:start -->
+## antislop
+For UI, copy, people, mobile layout, code comments, or a pixel clone from a reference, read these installed skill files directly (use these paths even if a same-named global skill exists):
+- Core filter, UI, copy, or code comments: `antislop`: `.agents/skills/antislop/SKILL.md`
+- UI / visual: `antislop-ui`: `.agents/skills/antislop-ui/SKILL.md`
+- Copy & text: `antislop-copywriting`: `.agents/skills/antislop-copywriting/SKILL.md`
+- People: `antislop-human`: `.agents/skills/antislop-human/SKILL.md`
+- Mobile / responsive: `antislop-layoutmobile`: `.agents/skills/antislop-layoutmobile/SKILL.md`
+- Code comments: `antislop-code`: `.agents/skills/antislop-code/SKILL.md`
+- Pixel clone or measured design spec: `antislop-pixel`: `.agents/skills/antislop-pixel/SKILL.md`
+Before starting UI, web, copy, or code comment work, follow the core's "Two Usage Modes" section in strict order: explicit session instruction first, then global preference, then ask. A session instruction always wins. For a resolved mode, say `antislop active: <mode> (session override).` or `antislop active: <mode> (global preference).` once before presenting findings or making edits, using the actual mode and source. Acknowledging the user's request without naming the source does not replace this notice. For a task with no UI, copy, interface, or comment surface, do not load or apply antislop and do not ask the mode question.
+Only an explicit choice of antislop during or after selects a session mode. A request to review, audit, or avoid file edits does not select a mode; read the global preference in that case. Another skill's mode does not select antislop's mode.
+If the mode is unresolved, ask during/after and end the response; wait for the answer before any UI review, planning, or concept. For read-only tasks, put the active-mode notice only at the start of the final answer, never in progress messages. For editing tasks, announce before the first edit and omit it from the final answer.
+To update antislop later: `npx antislop-ai --update`, or run `npx antislop-ai` and pick Overwrite them.
+<!-- antislop:end -->

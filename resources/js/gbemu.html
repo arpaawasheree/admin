@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Boy Emulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f1115;
+  --panel:#171a21;
+  --panel-2:#1d2129;
+  --border:#262b35;
+  --accent:#5b8def;
+  --accent-soft:rgba(91,141,239,0.14);
+  --text:#e5e7eb;
+  --muted:#8b93a1;
+  --danger:#e35d6a;
+  --success:#4caf7d;
+  --radius:10px;
+  --radius-sm:7px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Inter',system-ui,-apple-system,sans-serif;
+  line-height:1.5;
+  -webkit-tap-highlight-color:transparent;
+}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;}
+
+/* ===== HEADER ===== */
+header{
+  border-bottom:1px solid var(--border);
+  padding:20px clamp(16px,4vw,32px);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.brand{display:flex; flex-direction:column; gap:4px;}
+.brand h1{
+  font-size:clamp(18px,2.4vw,22px);
+  font-weight:700;
+  letter-spacing:-0.02em;
+}
+.brand p{
+  font-size:13px;
+  color:var(--muted);
+}
+.badge{
+  font-size:11px;
+  font-weight:500;
+  padding:5px 10px;
+  border-radius:999px;
+  background:var(--accent-soft);
+  color:var(--accent);
+  border:1px solid rgba(91,141,239,0.3);
+  white-space:nowrap;
+}
+
+/* ===== LAYOUT ===== */
+main{
+  max-width:1280px;
+  margin:0 auto;
+  padding:clamp(16px,4vw,28px);
+  display:grid;
+  gap:20px;
+  grid-template-columns:1fr;
+}
+@media(max-width:640px){
+  main{padding:10px;}
+}
+@media(min-width:900px){
+  main{grid-template-columns: 320px 1fr;}
+}
+.col{display:flex; flex-direction:column; gap:16px;}
+
+.card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:18px;
+}
+.card h2{
+  font-size:13px;
+  font-weight:600;
+  color:var(--text);
+  margin-bottom:14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.card h2 .hint{font-size:11px; font-weight:400; color:var(--muted);}
+
+/* ===== BUTTONS (general UI) ===== */
+button{
+  font-family:inherit;
+  font-size:13px;
+  font-weight:500;
+  padding:10px 14px;
+  background:var(--panel-2);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  cursor:pointer;
+  transition:background .12s ease, border-color .12s ease, transform .06s ease;
+}
+button:hover{background:#242833; border-color:#31384a;}
+button:active{transform:scale(0.97);}
+button.primary{background:var(--accent); border-color:var(--accent); color:#fff;}
+button.primary:hover{background:#4a7ce0;}
+button.danger:hover{background:var(--danger); border-color:var(--danger); color:#fff;}
+button:disabled{opacity:0.35; cursor:not-allowed; pointer-events:none;}
+.btn-row{display:flex; gap:8px; flex-wrap:wrap;}
+.btn-row button{flex:1; min-width:100px;}
+
+/* ===== FILE INPUT ===== */
+.file-drop{
+  border:1.5px dashed var(--border);
+  border-radius:var(--radius-sm);
+  padding:22px 12px;
+  text-align:center;
+  font-size:13px;
+  color:var(--muted);
+  cursor:pointer;
+  transition:border-color .15s ease, background .15s ease;
+}
+.file-drop:hover, .file-drop.drag{
+  border-color:var(--accent);
+  background:var(--accent-soft);
+  color:var(--text);
+}
+.file-drop input{display:none;}
+.file-drop .icon{font-size:20px; margin-bottom:6px;}
+.rom-name{
+  margin-top:10px;
+  font-size:12px;
+  color:var(--accent);
+  word-break:break-all;
+}
+
+/* ===== SLIDER ===== */
+.field{display:flex; flex-direction:column; gap:6px; margin-top:12px;}
+.field label{font-size:12px; color:var(--muted); display:flex; justify-content:space-between;}
+input[type=range]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  height:4px;
+  border-radius:4px;
+  background:var(--border);
+  outline:none;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:16px; height:16px;
+  border-radius:50%;
+  background:var(--accent);
+  cursor:pointer;
+  border:2px solid #fff;
+}
+input[type=range]::-moz-range-thumb{
+  width:16px; height:16px;
+  border-radius:50%;
+  background:var(--accent);
+  cursor:pointer;
+  border:2px solid #fff;
+}
+
+/* ===== SCREEN ===== */
+.screen-wrap{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:22px;
+}
+.screen-frame{
+  background:#000;
+  padding:10px;
+  border-radius:12px;
+  border:1px solid var(--border);
+}
+@media(max-width:640px){
+  .card-display{padding:12px 8px;}
+  .screen-frame{padding:5px;}
+}
+#screen{
+  image-rendering:pixelated;
+  image-rendering:crisp-edges;
+  background:#9bbc0f;
+  display:block;
+  width:100%;
+  max-width:720px;
+  aspect-ratio:160/144;
+  border-radius:4px;
+}
+
+/* ===== GAMEPAD (ergonomic) ===== */
+.gamepad{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(24px,8vw,64px);
+  flex-wrap:wrap;
+  width:100%;
+  user-select:none;
+}
+.dpad{
+  display:grid;
+  grid-template-columns:repeat(3,52px);
+  grid-template-rows:repeat(3,52px);
+  gap:3px;
+}
+.dpad button{
+  padding:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:16px;
+  border-radius:8px;
+  touch-action:manipulation;
+}
+.dpad .up{grid-column:2; grid-row:1; border-radius:8px 8px 4px 4px;}
+.dpad .left{grid-column:1; grid-row:2; border-radius:8px 4px 4px 8px;}
+.dpad .center{grid-column:2; grid-row:2; background:var(--panel-2); border-color:var(--border); pointer-events:none; border-radius:4px;}
+.dpad .right{grid-column:3; grid-row:2; border-radius:4px 8px 8px 4px;}
+.dpad .down{grid-column:2; grid-row:3; border-radius:4px 4px 8px 8px;}
+
+.ab-block{display:flex; flex-direction:column; align-items:center; gap:16px;}
+.ab-cluster{
+  position:relative;
+  width:130px;
+  height:96px;
+}
+.ab-cluster button{
+  position:absolute;
+  width:58px; height:58px;
+  border-radius:50%;
+  padding:0;
+  font-size:15px;
+  font-weight:700;
+  touch-action:manipulation;
+}
+.btn-b{left:0; bottom:0; background:#2a3448; border-color:#3a4a68;}
+.btn-a{right:0; top:0; background:var(--accent); border-color:var(--accent); color:#fff;}
+.btn-b:hover{background:#33405c;}
+.btn-a:hover{background:#4a7ce0;}
+
+.meta-row{display:flex; gap:10px;}
+.meta-row button{
+  font-size:11px;
+  padding:8px 16px;
+  border-radius:999px;
+  touch-action:manipulation;
+}
+
+/* ===== STATUS ===== */
+.status-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.status-grid .item{
+  background:var(--panel-2);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:10px 12px;
+}
+.status-grid .label{font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em;}
+.status-grid .value{font-size:14px; margin-top:4px; font-weight:600;}
+
+/* ===== LOG ===== */
+#log{
+  height:130px;
+  overflow-y:auto;
+  font-size:12px;
+  color:var(--muted);
+  background:var(--panel-2);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:10px 12px;
+}
+#log div{padding:2px 0; border-bottom:1px solid rgba(255,255,255,0.04);}
+#log div:last-child{border-bottom:none;}
+
+footer{
+  text-align:center;
+  padding:24px 16px 48px;
+  font-size:12px;
+  color:var(--muted);
+}
+footer kbd{
+  background:var(--panel-2);
+  border:1px solid var(--border);
+  border-radius:4px;
+  padding:1px 6px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Game Boy Emulator</h1>
+    <p>Single-file browser build · CPU + PPU + APU</p>
+  </div>
+  <span class="badge">Experimental — not cycle-accurate</span>
+</header>
+
+<main>
+  <!-- LEFT COLUMN -->
+  <div class="col">
+    <div class="card">
+      <h2>Load Cartridge</h2>
+      <div class="file-drop" id="dropZone">
+        <input type="file" id="romInput" accept=".gb,.gbc">
+        <div class="icon">📁</div>
+        Tap to choose a .gb ROM<br>or drop it here
+        <div class="rom-name" id="romName">No ROM loaded</div>
+      </div>
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="primary" id="btnStart" disabled>Start</button>
+        <button id="btnPause" disabled>Pause</button>
+        <button class="danger" id="btnReset" disabled>Reset</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Audio</h2>
+      <div class="btn-row">
+        <button id="btnMute" disabled>Mute</button>
+      </div>
+      <div class="field">
+        <label><span>Volume</span><span id="volLabel">70%</span></label>
+        <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.7">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Save Data</h2>
+      <div class="btn-row">
+        <button id="btnSaveState" disabled>Save state</button>
+        <button id="btnLoadState" disabled>Load state</button>
+      </div>
+      <div class="btn-row" style="margin-top:8px;">
+        <button id="btnExportState" disabled>Export .state</button>
+        <button id="btnExportSav" disabled>Export .sav</button>
+      </div>
+      <div class="file-drop" id="loadFileDrop" style="margin-top:12px; padding:14px;">
+        <input type="file" id="loadFileInput" accept=".state,.sav,.json">
+        <span style="font-size:12px;">Import .state / .sav file</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>System Status</h2>
+      <div class="status-grid">
+        <div class="item"><div class="label">PC</div><div class="value mono" id="statPC">0000</div></div>
+        <div class="item"><div class="label">FPS</div><div class="value mono" id="statFPS">0</div></div>
+        <div class="item"><div class="label">Cartridge</div><div class="value" id="statMBC">—</div></div>
+        <div class="item"><div class="label">Mode</div><div class="value" id="statMode">Idle</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div class="col">
+    <div class="card card-display">
+      <h2>Display</h2>
+      <div class="screen-wrap">
+        <div class="screen-frame">
+          <canvas id="screen" width="160" height="144"></canvas>
+        </div>
+
+        <div class="gamepad">
+          <div class="dpad">
+            <button class="dp up" data-btn="up">▲</button>
+            <button class="dp left" data-btn="left">◀</button>
+            <button class="center"></button>
+            <button class="dp right" data-btn="right">▶</button>
+            <button class="dp down" data-btn="down">▼</button>
+          </div>
+          <div class="ab-block">
+            <div class="ab-cluster">
+              <button class="dp btn-b" data-btn="b">B</button>
+              <button class="dp btn-a" data-btn="a">A</button>
+            </div>
+            <div class="meta-row">
+              <button class="dp" data-btn="select">Select</button>
+              <button class="dp" data-btn="start">Start</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Debug Log</h2>
+      <div id="log"></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  Keyboard: <kbd>↑↓←→</kbd> d-pad · <kbd>Z</kbd> A · <kbd>X</kbd> B · <kbd>Enter</kbd> Start · <kbd>Shift</kbd> Select<br>
+  Built as a single dependency-free HTML file · no ROMs included or hosted
+</footer>
+
+<script>
+/* =========================================================================
+   GB EMULATOR — LR35902 CPU + PPU + APU + basic MBC0/1/3 + Timer + Joypad
+   Learning/experimental build. Scanline-based PPU (not cycle-exact).
+   ========================================================================= */
+
+(function(){
+"use strict";
+
+const log = (msg)=>{
+  const el = document.getElementById('log');
+  const line = document.createElement('div');
+  line.textContent = msg;
+  el.appendChild(line);
+  el.scrollTop = el.scrollHeight;
+  while(el.children.length > 200) el.removeChild(el.firstChild);
+};
+
+/* ---------------------------------------------------------------------
+   MEMORY BUS + MBC
+--------------------------------------------------------------------- */
+class Bus {
+  constructor(gb){
+    this.gb = gb;
+    this.rom = new Uint8Array(0);
+    this.cartRam = new Uint8Array(0);
+    this.wram = new Uint8Array(0x2000);
+    this.hram = new Uint8Array(0x7F);
+    this.vram = new Uint8Array(0x2000);
+    this.oam  = new Uint8Array(0xA0);
+
+    this.mbcType = 0;
+    this.romBank = 1;
+    this.ramBank = 0;
+    this.ramEnabled = false;
+    this.mbc1Mode = 0;
+    this.romBankCount = 2;
+    this.ramBankCount = 0;
+
+    this.rtc = {s:0,m:0,h:0,dl:0,dh:0};
+    this.rtcSelect = -1;
+
+    this.io = new Uint8Array(0x80);
+    this.ie = 0;
+    this.ifReg = 0xE1;
+
+    this.joyp = 0xFF;
+    this.buttons = {up:false,down:false,left:false,right:false,a:false,b:false,start:false,select:false};
+  }
+
+  loadRom(bytes){
+    this.rom = bytes;
+    const cartType = bytes[0x147];
+    const romSizeCode = bytes[0x148];
+    const ramSizeCode = bytes[0x149];
+
+    this.romBankCount = 2 << romSizeCode;
+    const ramSizes = {0:0,1:1,2:1,3:4,4:16,5:8};
+    this.ramBankCount = ramSizes[ramSizeCode] || 0;
+    this.cartRam = new Uint8Array(Math.max(this.ramBankCount,1) * 0x2000);
+
+    if([0x00].includes(cartType)) this.mbcType = 0;
+    else if([0x01,0x02,0x03].includes(cartType)) this.mbcType = 1;
+    else if([0x0F,0x10,0x11,0x12,0x13].includes(cartType)) this.mbcType = 3;
+    else if([0x05,0x06].includes(cartType)) this.mbcType = 2;
+    else this.mbcType = 1;
+
+    this.hasBattery = [0x03,0x06,0x09,0x0F,0x10,0x13,0x1B,0x1E].includes(cartType);
+    this.romBank = 1; this.ramBank = 0; this.ramEnabled = false; this.mbc1Mode = 0;
+  }
+
+  reset(){
+    this.wram.fill(0); this.hram.fill(0); this.vram.fill(0); this.oam.fill(0);
+    this.io.fill(0);
+    this.ie = 0; this.ifReg = 0xE1;
+    this.romBank=1; this.ramBank=0; this.ramEnabled=false; this.mbc1Mode=0;
+    this.write8(0xFF00,0xCF); this.write8(0xFF05,0x00); this.write8(0xFF06,0x00);
+    this.write8(0xFF07,0x00); this.write8(0xFF10,0x80); this.write8(0xFF11,0xBF);
+    this.write8(0xFF12,0xF3); this.write8(0xFF14,0xBF); this.write8(0xFF16,0x3F);
+    this.write8(0xFF17,0x00); this.write8(0xFF19,0xBF); this.write8(0xFF1A,0x7F);
+    this.write8(0xFF1B,0xFF); this.write8(0xFF1C,0x9F); this.write8(0xFF1E,0xBF);
+    this.write8(0xFF20,0xFF); this.write8(0xFF21,0x00); this.write8(0xFF22,0x00);
+    this.write8(0xFF23,0xBF); this.write8(0xFF24,0x77); this.write8(0xFF25,0xF3);
+    this.write8(0xFF26,0xF1); this.write8(0xFF40,0x91); this.write8(0xFF42,0x00);
+    this.write8(0xFF43,0x00); this.write8(0xFF45,0x00); this.write8(0xFF47,0xFC);
+    this.write8(0xFF48,0xFF); this.write8(0xFF49,0xFF); this.write8(0xFF4A,0x00);
+    this.write8(0xFF4B,0x00);
+  }
+
+  read8(addr){
+    addr &= 0xFFFF;
+    if(addr < 0x4000) return this.rom[addr] ?? 0xFF;
+    if(addr < 0x8000){
+      const bank = this.effectiveRomBank();
+      const off = bank*0x4000 + (addr-0x4000);
+      return this.rom[off] ?? 0xFF;
+    }
+    if(addr < 0xA000) return this.vram[addr-0x8000];
+    if(addr < 0xC000){
+      if(!this.ramEnabled || this.ramBankCount===0) return 0xFF;
+      if(this.mbcType===3 && this.rtcSelect>=0x08 && this.rtcSelect<=0x0C){
+        const map={0x08:'s',0x09:'m',0x0A:'h',0x0B:'dl',0x0C:'dh'};
+        return this.rtc[map[this.rtcSelect]] & 0xFF;
+      }
+      const off = this.ramBank*0x2000 + (addr-0xA000);
+      return this.cartRam[off] ?? 0xFF;
+    }
+    if(addr < 0xD000) return this.wram[addr-0xC000];
+    if(addr < 0xE000) return this.wram[addr-0xC000];
+    if(addr < 0xFE00) return this.wram[addr-0xE000];
+    if(addr < 0xFEA0) return this.oam[addr-0xFE00];
+    if(addr < 0xFF00) return 0xFF;
+    if(addr === 0xFF00) return this.readJoyp();
+    if(addr === 0xFF0F) return this.ifReg | 0xE0;
+    if(addr < 0xFF80) return this.io[addr-0xFF00];
+    if(addr < 0xFFFF) return this.hram[addr-0xFF80];
+    if(addr === 0xFFFF) return this.ie;
+    return 0xFF;
+  }
+
+  write8(addr, val){
+    addr &= 0xFFFF; val &= 0xFF;
+    if(addr < 0x8000){ this.mbcWrite(addr,val); return; }
+    if(addr < 0xA000){ this.vram[addr-0x8000] = val; return; }
+    if(addr < 0xC000){
+      if(this.mbcType===3 && this.rtcSelect>=0x08 && this.rtcSelect<=0x0C){
+        const map={0x08:'s',0x09:'m',0x0A:'h',0x0B:'dl',0x0C:'dh'};
+        this.rtc[map[this.rtcSelect]] = val; return;
+      }
+      if(!this.ramEnabled || this.ramBankCount===0) return;
+      const off = this.ramBank*0x2000 + (addr-0xA000);
+      if(off < this.cartRam.length) this.cartRam[off] = val;
+      return;
+    }
+    if(addr < 0xD000){ this.wram[addr-0xC000]=val; return; }
+    if(addr < 0xE000){ this.wram[addr-0xC000]=val; return; }
+    if(addr < 0xFE00){ this.wram[addr-0xE000]=val; return; }
+    if(addr < 0xFEA0){ this.oam[addr-0xFE00]=val; return; }
+    if(addr < 0xFF00) return;
+    if(addr === 0xFF00){ this.joyp = (val & 0x30) | (this.joyp & 0xCF); return; }
+    if(addr === 0xFF04){ this.io[4]=0; this.gb.timer.divCounter=0; return; }
+    if(addr === 0xFF0F){ this.ifReg = val & 0x1F; return; }
+    if(addr === 0xFF46){ this.dmaTransfer(val); return; }
+    if(addr>=0xFF10 && addr<=0xFF3F){
+      this.io[addr-0xFF00]=val;
+      if(this.gb.apu) this.gb.apu.writeRegister(addr,val);
+      return;
+    }
+    if(addr < 0xFF80){ this.io[addr-0xFF00]=val; return; }
+    if(addr < 0xFFFF){ this.hram[addr-0xFF80]=val; return; }
+    if(addr === 0xFFFF){ this.ie = val; return; }
+  }
+
+  dmaTransfer(val){
+    const src = (val & 0xFF) << 8;
+    for(let i=0;i<0xA0;i++) this.oam[i] = this.read8(src+i);
+  }
+
+  effectiveRomBank(){
+    let bank = this.romBank;
+    if(bank===0) bank=1;
+    return bank % this.romBankCount;
+  }
+
+  mbcWrite(addr, val){
+    if(this.mbcType===0) return;
+    if(this.mbcType===1){
+      if(addr < 0x2000){
+        this.ramEnabled = (val & 0x0F) === 0x0A;
+      } else if(addr < 0x4000){
+        let low = val & 0x1F; if(low===0) low=1;
+        this.romBank = (this.romBank & 0x60) | low;
+      } else if(addr < 0x6000){
+        if(this.mbc1Mode===0) this.romBank = (this.romBank & 0x1F) | ((val & 0x03) << 5);
+        else this.ramBank = val & 0x03;
+      } else {
+        this.mbc1Mode = val & 0x01;
+        if(this.mbc1Mode===1) this.romBank &= 0x1F;
+        else this.ramBank = 0;
+      }
+      return;
+    }
+    if(this.mbcType===2){
+      if(addr < 0x2000){ this.ramEnabled = (val & 0x0F)===0x0A; }
+      else if(addr < 0x4000){ let b = val & 0x0F; if(b===0)b=1; this.romBank=b; }
+      return;
+    }
+    if(this.mbcType===3){
+      if(addr < 0x2000){
+        this.ramEnabled = (val & 0x0F) === 0x0A;
+      } else if(addr < 0x4000){
+        let b = val & 0x7F; if(b===0) b=1;
+        this.romBank = b;
+      } else if(addr < 0x6000){
+        this.rtcSelect = val;
+        if(val <= 0x03) this.ramBank = val;
+      }
+      return;
+    }
+  }
+
+  readJoyp(){
+    let v = this.joyp | 0x0F;
+    const selectButtons = !(this.joyp & 0x20);
+    const selectDpad = !(this.joyp & 0x10);
+    let lower = 0x0F;
+    if(selectDpad){
+      if(this.buttons.right) lower &= ~0x01;
+      if(this.buttons.left)  lower &= ~0x02;
+      if(this.buttons.up)    lower &= ~0x04;
+      if(this.buttons.down)  lower &= ~0x08;
+    }
+    if(selectButtons){
+      if(this.buttons.a)      lower &= ~0x01;
+      if(this.buttons.b)      lower &= ~0x02;
+      if(this.buttons.select) lower &= ~0x04;
+      if(this.buttons.start)  lower &= ~0x08;
+    }
+    return (this.joyp & 0xF0) | lower;
+  }
+
+  requestInterrupt(bit){ this.ifReg |= (1<<bit); }
+}
+
+/* ---------------------------------------------------------------------
+   CPU — Sharp LR35902
+--------------------------------------------------------------------- */
+const FZ=0x80, FN=0x40, FH=0x20, FC=0x10;
+
+class CPU {
+  constructor(gb){ this.gb = gb; this.reset(); }
+  reset(){
+    this.A=0x01; this.F=0xB0; this.B=0x00; this.C=0x13;
+    this.D=0x00; this.E=0xD8; this.H=0x01; this.L=0x4D;
+    this.SP=0xFFFE; this.PC=0x0100;
+    this.IME=false; this.imeDelay=0;
+    this.halted=false; this.haltBug=false;
+    this.cycles=0;
+    this.stopped=false;
+  }
+  get BC(){return (this.B<<8)|this.C;} set BC(v){this.B=(v>>8)&0xFF; this.C=v&0xFF;}
+  get DE(){return (this.D<<8)|this.E;} set DE(v){this.D=(v>>8)&0xFF; this.E=v&0xFF;}
+  get HL(){return (this.H<<8)|this.L;} set HL(v){this.H=(v>>8)&0xFF; this.L=v&0xFF;}
+  get AF(){return (this.A<<8)|(this.F&0xF0);} set AF(v){this.A=(v>>8)&0xFF; this.F=v&0xF0;}
+
+  flag(mask,cond){ if(cond) this.F |= mask; else this.F &= ~mask; }
+  getFlag(mask){ return (this.F & mask)?1:0; }
+
+  read8(a){ return this.gb.bus.read8(a); }
+  write8(a,v){ this.gb.bus.write8(a,v); }
+  fetch8(){ const v=this.read8(this.PC); this.PC=(this.PC+1)&0xFFFF; return v; }
+  fetch16(){ const lo=this.fetch8(); const hi=this.fetch8(); return (hi<<8)|lo; }
+  push16(v){ this.SP=(this.SP-1)&0xFFFF; this.write8(this.SP,(v>>8)&0xFF); this.SP=(this.SP-1)&0xFFFF; this.write8(this.SP,v&0xFF); }
+  pop16(){ const lo=this.read8(this.SP); this.SP=(this.SP+1)&0xFFFF; const hi=this.read8(this.SP); this.SP=(this.SP+1)&0xFFFF; return (hi<<8)|lo; }
+
+  add8(a,b,carry){
+    const c = carry? this.getFlag(FC):0;
+    const r = a+b+c;
+    this.flag(FZ, (r&0xFF)===0); this.flag(FN,false);
+    this.flag(FH, ((a&0xF)+(b&0xF)+c) > 0xF);
+    this.flag(FC, r>0xFF);
+    return r & 0xFF;
+  }
+  sub8(a,b,carry){
+    const c = carry? this.getFlag(FC):0;
+    const r = a-b-c;
+    this.flag(FZ, (r&0xFF)===0); this.flag(FN,true);
+    this.flag(FH, ((a&0xF)-(b&0xF)-c) < 0);
+    this.flag(FC, r<0);
+    return r & 0xFF;
+  }
+  and8(a,b){ const r=a&b; this.flag(FZ,r===0); this.flag(FN,false); this.flag(FH,true); this.flag(FC,false); return r; }
+  or8(a,b){ const r=a|b; this.flag(FZ,r===0); this.flag(FN,false); this.flag(FH,false); this.flag(FC,false); return r; }
+  xor8(a,b){ const r=a^b; this.flag(FZ,r===0); this.flag(FN,false); this.flag(FH,false); this.flag(FC,false); return r; }
+  inc8(a){ const r=(a+1)&0xFF; this.flag(FZ,r===0); this.flag(FN,false); this.flag(FH,(a&0xF)===0xF); return r; }
+  dec8(a){ const r=(a-1)&0xFF; this.flag(FZ,r===0); this.flag(FN,true); this.flag(FH,(a&0xF)===0); return r; }
+  addHL(v){
+    const hl=this.HL; const r=hl+v;
+    this.flag(FN,false);
+    this.flag(FH, ((hl&0xFFF)+(v&0xFFF))>0xFFF);
+    this.flag(FC, r>0xFFFF);
+    this.HL = r & 0xFFFF;
+  }
+  addSPn(){
+    const n = this.signed8(this.fetch8());
+    const sp=this.SP;
+    const r = sp+n;
+    this.flag(FZ,false); this.flag(FN,false);
+    this.flag(FH, ((sp&0xF)+(n&0xF))>0xF);
+    this.flag(FC, ((sp&0xFF)+(n&0xFF))>0xFF);
+    return r & 0xFFFF;
+  }
+  signed8(v){ return v>127? v-256 : v; }
+
+  rlc(v){ const c=(v>>7)&1; const r=((v<<1)|c)&0xFF; this.flag(FC,c); this.flag(FZ,r===0); this.flag(FN,false); this.flag(FH,false); return r; }
+  rrc(v){ const c=v&1; const r=((v>>1)|(c<<7))&0xFF; this.flag(FC,c); this.flag(FZ,r===0); this.flag(FN,false); this.flag(FH,false); return r; }
+  rl(v){ const oldc=this.getFlag(FC); const c=(v>>7)&1; const r=((v<<1)|oldc)&0xFF; this.flag(FC,c); this.flag(FZ,r===0); this.flag(FN,false); this.flag(FH,false); return r; }
+  rr(v){ const oldc=this.getFlag(FC); const c=v&1; const r=((v>>1)|(oldc<<7))&0xFF; this.flag(FC,c); this.flag(FZ,r===0); this.flag(FN,false); this.flag(FH,false); return r; }
+  sla(v){ const c=(v>>7)&1; const r=(v<<1)&0xFF; this.flag(FC,c); this.flag(FZ,r===0); this.flag(FN,false); this.flag(FH,false); return r; }
+  sra(v){ const c=v&1; const r=((v>>1)|(v&0x80))&0xFF; this.flag(FC,c); this.flag(FZ,r===0); this.flag(FN,false); this.flag(FH,false); return r; }
+  srl(v){ const c=v&1; const r=(v>>1)&0xFF; this.flag(FC,c); this.flag(FZ,r===0); this.flag(FN,false); this.flag(FH,false); return r; }
+  swap(v){ const r=((v<<4)|(v>>4))&0xFF; this.flag(FZ,r===0); this.flag(FN,false); this.flag(FH,false); this.flag(FC,false); return r; }
+  bit(n,v){ this.flag(FZ, ((v>>n)&1)===0); this.flag(FN,false); this.flag(FH,true); }
+  res(n,v){ return v & ~(1<<n) & 0xFF; }
+  set(n,v){ return v | (1<<n); }
+
+  regGet(idx){
+    switch(idx){
+      case 0: return this.B; case 1: return this.C; case 2: return this.D; case 3: return this.E;
+      case 4: return this.H; case 5: return this.L; case 6: return this.read8(this.HL); case 7: return this.A;
+    }
+  }
+  regSet(idx,v){
+    switch(idx){
+      case 0: this.B=v; break; case 1: this.C=v; break; case 2: this.D=v; break; case 3: this.E=v; break;
+      case 4: this.H=v; break; case 5: this.L=v; break; case 6: this.write8(this.HL,v); break; case 7: this.A=v; break;
+    }
+  }
+
+  handleInterrupts(){
+    const bus=this.gb.bus;
+    const pending = bus.ie & bus.ifReg & 0x1F;
+    if(this.halted && pending) this.halted=false;
+    if(!this.IME) return 0;
+    if(!pending) return 0;
+    for(let bit=0; bit<5; bit++){
+      if(pending & (1<<bit)){
+        this.IME=false;
+        bus.ifReg &= ~(1<<bit);
+        this.push16(this.PC);
+        const vectors=[0x40,0x48,0x50,0x58,0x60];
+        this.PC = vectors[bit];
+        return 20;
+      }
+    }
+    return 0;
+  }
+
+  step(){
+    if(this.imeDelay>0){ this.imeDelay--; if(this.imeDelay===0) this.IME=true; }
+    const intCycles = this.handleInterrupts();
+    if(intCycles) return intCycles;
+    if(this.halted) return 4;
+    let opcode = this.fetch8();
+    if(this.haltBug){ this.haltBug=false; this.PC=(this.PC-1)&0xFFFF; }
+    return this.execute(opcode);
+  }
+
+  execute(op){
+    const c=this;
+    switch(op){
+      case 0x00: return 4;
+      case 0x10: c.fetch8(); c.stopped=true; return 4;
+      case 0x76:
+        if(!c.IME && (c.gb.bus.ie & c.gb.bus.ifReg & 0x1F)) c.haltBug=true;
+        else c.halted=true;
+        return 4;
+      case 0xF3: c.IME=false; return 4;
+      case 0xFB: c.imeDelay=2; return 4;
+      case 0x27: {
+        let a=c.A; let adj=0; let carry=false;
+        if(c.getFlag(FH) || (!c.getFlag(FN) && (a&0xF)>9)) adj|=0x06;
+        if(c.getFlag(FC) || (!c.getFlag(FN) && a>0x99)) { adj|=0x60; carry=true; }
+        a = c.getFlag(FN) ? (a-adj)&0xFF : (a+adj)&0xFF;
+        c.flag(FZ,a===0); c.flag(FH,false); c.flag(FC,carry);
+        c.A=a; return 4;
+      }
+      case 0x2F: c.A = (~c.A)&0xFF; c.flag(FN,true); c.flag(FH,true); return 4;
+      case 0x37: c.flag(FN,false); c.flag(FH,false); c.flag(FC,true); return 4;
+      case 0x3F: c.flag(FN,false); c.flag(FH,false); c.flag(FC, !c.getFlag(FC)); return 4;
+
+      case 0x40: case 0x41: case 0x42: case 0x43: case 0x44: case 0x45: case 0x46: case 0x47:
+      case 0x48: case 0x49: case 0x4A: case 0x4B: case 0x4C: case 0x4D: case 0x4E: case 0x4F:
+      case 0x50: case 0x51: case 0x52: case 0x53: case 0x54: case 0x55: case 0x56: case 0x57:
+      case 0x58: case 0x59: case 0x5A: case 0x5B: case 0x5C: case 0x5D: case 0x5E: case 0x5F:
+      case 0x60: case 0x61: case 0x62: case 0x63: case 0x64: case 0x65: case 0x66: case 0x67:
+      case 0x68: case 0x69: case 0x6A: case 0x6B: case 0x6C: case 0x6D: case 0x6E: case 0x6F:
+      case 0x70: case 0x71: case 0x72: case 0x73: case 0x74: case 0x75:
+      case 0x77: case 0x78: case 0x79: case 0x7A: case 0x7B: case 0x7C: case 0x7D: case 0x7E: case 0x7F: {
+        const dst=(op>>3)&7, src=op&7;
+        c.regSet(dst,c.regGet(src));
+        return (dst===6||src===6)?8:4;
+      }
+
+      case 0x06: c.B=c.fetch8(); return 8;
+      case 0x0E: c.C=c.fetch8(); return 8;
+      case 0x16: c.D=c.fetch8(); return 8;
+      case 0x1E: c.E=c.fetch8(); return 8;
+      case 0x26: c.H=c.fetch8(); return 8;
+      case 0x2E: c.L=c.fetch8(); return 8;
+      case 0x36: c.write8(c.HL,c.fetch8()); return 12;
+      case 0x3E: c.A=c.fetch8(); return 8;
+
+      case 0x01: c.BC=c.fetch16(); return 12;
+      case 0x11: c.DE=c.fetch16(); return 12;
+      case 0x21: c.HL=c.fetch16(); return 12;
+      case 0x31: c.SP=c.fetch16(); return 12;
+
+      case 0x02: c.write8(c.BC,c.A); return 8;
+      case 0x12: c.write8(c.DE,c.A); return 8;
+      case 0x22: c.write8(c.HL,c.A); c.HL=(c.HL+1)&0xFFFF; return 8;
+      case 0x32: c.write8(c.HL,c.A); c.HL=(c.HL-1)&0xFFFF; return 8;
+      case 0x0A: c.A=c.read8(c.BC); return 8;
+      case 0x1A: c.A=c.read8(c.DE); return 8;
+      case 0x2A: c.A=c.read8(c.HL); c.HL=(c.HL+1)&0xFFFF; return 8;
+      case 0x3A: c.A=c.read8(c.HL); c.HL=(c.HL-1)&0xFFFF; return 8;
+
+      case 0x08: { const addr=c.fetch16(); c.write8(addr,c.SP&0xFF); c.write8((addr+1)&0xFFFF,(c.SP>>8)&0xFF); return 20; }
+      case 0xF9: c.SP=c.HL; return 8;
+      case 0xF8: { const r=c.addSPn(); c.HL=r; return 12; }
+
+      case 0xE0: { const a=0xFF00+c.fetch8(); c.write8(a,c.A); return 12; }
+      case 0xF0: { const a=0xFF00+c.fetch8(); c.A=c.read8(a); return 12; }
+      case 0xE2: c.write8(0xFF00+c.C,c.A); return 8;
+      case 0xF2: c.A=c.read8(0xFF00+c.C); return 8;
+      case 0xEA: { const a=c.fetch16(); c.write8(a,c.A); return 16; }
+      case 0xFA: { const a=c.fetch16(); c.A=c.read8(a); return 16; }
+
+      case 0x04: c.B=c.inc8(c.B); return 4;
+      case 0x0C: c.C=c.inc8(c.C); return 4;
+      case 0x14: c.D=c.inc8(c.D); return 4;
+      case 0x1C: c.E=c.inc8(c.E); return 4;
+      case 0x24: c.H=c.inc8(c.H); return 4;
+      case 0x2C: c.L=c.inc8(c.L); return 4;
+      case 0x34: c.write8(c.HL,c.inc8(c.read8(c.HL))); return 12;
+      case 0x3C: c.A=c.inc8(c.A); return 4;
+      case 0x05: c.B=c.dec8(c.B); return 4;
+      case 0x0D: c.C=c.dec8(c.C); return 4;
+      case 0x15: c.D=c.dec8(c.D); return 4;
+      case 0x1D: c.E=c.dec8(c.E); return 4;
+      case 0x25: c.H=c.dec8(c.H); return 4;
+      case 0x2D: c.L=c.dec8(c.L); return 4;
+      case 0x35: c.write8(c.HL,c.dec8(c.read8(c.HL))); return 12;
+      case 0x3D: c.A=c.dec8(c.A); return 4;
+
+      case 0x03: c.BC=(c.BC+1)&0xFFFF; return 8;
+      case 0x13: c.DE=(c.DE+1)&0xFFFF; return 8;
+      case 0x23: c.HL=(c.HL+1)&0xFFFF; return 8;
+      case 0x33: c.SP=(c.SP+1)&0xFFFF; return 8;
+      case 0x0B: c.BC=(c.BC-1)&0xFFFF; return 8;
+      case 0x1B: c.DE=(c.DE-1)&0xFFFF; return 8;
+      case 0x2B: c.HL=(c.HL-1)&0xFFFF; return 8;
+      case 0x3B: c.SP=(c.SP-1)&0xFFFF; return 8;
+
+      case 0x09: c.addHL(c.BC); return 8;
+      case 0x19: c.addHL(c.DE); return 8;
+      case 0x29: c.addHL(c.HL); return 8;
+      case 0x39: c.addHL(c.SP); return 8;
+
+      case 0x07: c.A=c.rlc(c.A); c.flag(FZ,false); return 4;
+      case 0x0F: c.A=c.rrc(c.A); c.flag(FZ,false); return 4;
+      case 0x17: c.A=c.rl(c.A); c.flag(FZ,false); return 4;
+      case 0x1F: c.A=c.rr(c.A); c.flag(FZ,false); return 4;
+
+      case 0xC3: c.PC=c.fetch16(); return 16;
+      case 0xE9: c.PC=c.HL; return 4;
+      case 0xC2: { const a=c.fetch16(); if(!c.getFlag(FZ)){c.PC=a; return 16;} return 12; }
+      case 0xCA: { const a=c.fetch16(); if(c.getFlag(FZ)){c.PC=a; return 16;} return 12; }
+      case 0xD2: { const a=c.fetch16(); if(!c.getFlag(FC)){c.PC=a; return 16;} return 12; }
+      case 0xDA: { const a=c.fetch16(); if(c.getFlag(FC)){c.PC=a; return 16;} return 12; }
+      case 0x18: { const n=c.signed8(c.fetch8()); c.PC=(c.PC+n)&0xFFFF; return 12; }
+      case 0x20: { const n=c.signed8(c.fetch8()); if(!c.getFlag(FZ)){c.PC=(c.PC+n)&0xFFFF; return 12;} return 8; }
+      case 0x28: { const n=c.signed8(c.fetch8()); if(c.getFlag(FZ)){c.PC=(c.PC+n)&0xFFFF; return 12;} return 8; }
+      case 0x30: { const n=c.signed8(c.fetch8()); if(!c.getFlag(FC)){c.PC=(c.PC+n)&0xFFFF; return 12;} return 8; }
+      case 0x38: { const n=c.signed8(c.fetch8()); if(c.getFlag(FC)){c.PC=(c.PC+n)&0xFFFF; return 12;} return 8; }
+
+      case 0xCD: { const a=c.fetch16(); c.push16(c.PC); c.PC=a; return 24; }
+      case 0xC4: { const a=c.fetch16(); if(!c.getFlag(FZ)){c.push16(c.PC); c.PC=a; return 24;} return 12; }
+      case 0xCC: { const a=c.fetch16(); if(c.getFlag(FZ)){c.push16(c.PC); c.PC=a; return 24;} return 12; }
+      case 0xD4: { const a=c.fetch16(); if(!c.getFlag(FC)){c.push16(c.PC); c.PC=a; return 24;} return 12; }
+      case 0xDC: { const a=c.fetch16(); if(c.getFlag(FC)){c.push16(c.PC); c.PC=a; return 24;} return 12; }
+      case 0xC9: c.PC=c.pop16(); return 16;
+      case 0xD9: c.PC=c.pop16(); c.IME=true; return 16;
+      case 0xC0: if(!c.getFlag(FZ)){c.PC=c.pop16(); return 20;} return 8;
+      case 0xC8: if(c.getFlag(FZ)){c.PC=c.pop16(); return 20;} return 8;
+      case 0xD0: if(!c.getFlag(FC)){c.PC=c.pop16(); return 20;} return 8;
+      case 0xD8: if(c.getFlag(FC)){c.PC=c.pop16(); return 20;} return 8;
+
+      case 0xC7: c.push16(c.PC); c.PC=0x00; return 16;
+      case 0xCF: c.push16(c.PC); c.PC=0x08; return 16;
+      case 0xD7: c.push16(c.PC); c.PC=0x10; return 16;
+      case 0xDF: c.push16(c.PC); c.PC=0x18; return 16;
+      case 0xE7: c.push16(c.PC); c.PC=0x20; return 16;
+      case 0xEF: c.push16(c.PC); c.PC=0x28; return 16;
+      case 0xF7: c.push16(c.PC); c.PC=0x30; return 16;
+      case 0xFF: c.push16(c.PC); c.PC=0x38; return 16;
+
+      case 0xC5: c.push16(c.BC); return 16;
+      case 0xD5: c.push16(c.DE); return 16;
+      case 0xE5: c.push16(c.HL); return 16;
+      case 0xF5: c.push16(c.AF); return 16;
+      case 0xC1: c.BC=c.pop16(); return 12;
+      case 0xD1: c.DE=c.pop16(); return 12;
+      case 0xE1: c.HL=c.pop16(); return 12;
+      case 0xF1: c.AF=c.pop16(); return 12;
+
+      case 0x80: case 0x81: case 0x82: case 0x83: case 0x84: case 0x85: case 0x86: case 0x87:
+        c.A=c.add8(c.A,c.regGet(op&7),false); return (op&7)===6?8:4;
+      case 0x88: case 0x89: case 0x8A: case 0x8B: case 0x8C: case 0x8D: case 0x8E: case 0x8F:
+        c.A=c.add8(c.A,c.regGet(op&7),true); return (op&7)===6?8:4;
+      case 0x90: case 0x91: case 0x92: case 0x93: case 0x94: case 0x95: case 0x96: case 0x97:
+        c.A=c.sub8(c.A,c.regGet(op&7),false); return (op&7)===6?8:4;
+      case 0x98: case 0x99: case 0x9A: case 0x9B: case 0x9C: case 0x9D: case 0x9E: case 0x9F:
+        c.A=c.sub8(c.A,c.regGet(op&7),true); return (op&7)===6?8:4;
+      case 0xA0: case 0xA1: case 0xA2: case 0xA3: case 0xA4: case 0xA5: case 0xA6: case 0xA7:
+        c.A=c.and8(c.A,c.regGet(op&7)); return (op&7)===6?8:4;
+      case 0xA8: case 0xA9: case 0xAA: case 0xAB: case 0xAC: case 0xAD: case 0xAE: case 0xAF:
+        c.A=c.xor8(c.A,c.regGet(op&7)); return (op&7)===6?8:4;
+      case 0xB0: case 0xB1: case 0xB2: case 0xB3: case 0xB4: case 0xB5: case 0xB6: case 0xB7:
+        c.A=c.or8(c.A,c.regGet(op&7)); return (op&7)===6?8:4;
+      case 0xB8: case 0xB9: case 0xBA: case 0xBB: case 0xBC: case 0xBD: case 0xBE: case 0xBF:
+        c.sub8(c.A,c.regGet(op&7),false); return (op&7)===6?8:4;
+
+      case 0xC6: c.A=c.add8(c.A,c.fetch8(),false); return 8;
+      case 0xCE: c.A=c.add8(c.A,c.fetch8(),true); return 8;
+      case 0xD6: c.A=c.sub8(c.A,c.fetch8(),false); return 8;
+      case 0xDE: c.A=c.sub8(c.A,c.fetch8(),true); return 8;
+      case 0xE6: c.A=c.and8(c.A,c.fetch8()); return 8;
+      case 0xEE: c.A=c.xor8(c.A,c.fetch8()); return 8;
+      case 0xF6: c.A=c.or8(c.A,c.fetch8()); return 8;
+      case 0xFE: c.sub8(c.A,c.fetch8(),false); return 8;
+
+      case 0xE8: { const r=c.addSPn(); c.SP=r; return 16; }
+
+      case 0xCB: return c.executeCB(c.fetch8());
+
+      default:
+        log('⚠ Unknown opcode 0x'+op.toString(16).padStart(2,'0')+' at PC 0x'+((c.PC-1)&0xFFFF).toString(16));
+        return 4;
+    }
+  }
+
+  executeCB(op){
+    const c=this;
+    const idx = op & 7;
+    const group = op >> 6;
+    const bitNum = (op>>3)&7;
+    const isHL = idx===6;
+    const cycles = isHL ? 16 : 8;
+    const bitCycles = isHL ? 12 : 8;
+
+    if(group===0){
+      const sub=(op>>3)&7;
+      let v=c.regGet(idx);
+      switch(sub){
+        case 0: v=c.rlc(v); break;
+        case 1: v=c.rrc(v); break;
+        case 2: v=c.rl(v); break;
+        case 3: v=c.rr(v); break;
+        case 4: v=c.sla(v); break;
+        case 5: v=c.sra(v); break;
+        case 6: v=c.swap(v); break;
+        case 7: v=c.srl(v); break;
+      }
+      c.regSet(idx,v);
+      return cycles;
+    } else if(group===1){
+      c.bit(bitNum,c.regGet(idx));
+      return isHL?bitCycles:8;
+    } else if(group===2){
+      c.regSet(idx,c.res(bitNum,c.regGet(idx)));
+      return cycles;
+    } else {
+      c.regSet(idx,c.set(bitNum,c.regGet(idx)));
+      return cycles;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------
+   PPU — scanline-based
+--------------------------------------------------------------------- */
+const COLORS = [ [155,188,15], [139,172,15], [48,98,48], [15,56,15] ];
+
+class PPU {
+  constructor(gb){
+    this.gb=gb;
+    this.modeClock=0;
+    this.mode=2;
+    this.framebuffer = new Uint8Array(160*144);
+    this.frameReady=false;
+  }
+  reset(){ this.modeClock=0; this.mode=2; this.framebuffer.fill(0); }
+
+  get LCDC(){ return this.gb.bus.io[0x40]; }
+  get STAT(){ return this.gb.bus.io[0x41]; }
+  set STAT(v){ this.gb.bus.io[0x41]=v; }
+  get SCY(){ return this.gb.bus.io[0x42]; }
+  get SCX(){ return this.gb.bus.io[0x43]; }
+  get LY(){ return this.gb.bus.io[0x44]; }
+  set LY(v){ this.gb.bus.io[0x44]=v & 0xFF; }
+  get LYC(){ return this.gb.bus.io[0x45]; }
+  get BGP(){ return this.gb.bus.io[0x47]; }
+  get OBP0(){ return this.gb.bus.io[0x48]; }
+  get OBP1(){ return this.gb.bus.io[0x49]; }
+  get WY(){ return this.gb.bus.io[0x4A]; }
+  get WX(){ return this.gb.bus.io[0x4B]; }
+
+  step(cycles){
+    if(!(this.LCDC & 0x80)){ this.modeClock=0; this.LY=0; this.mode=0; return; }
+    this.modeClock += cycles;
+    switch(this.mode){
+      case 2:
+        if(this.modeClock>=80){ this.modeClock-=80; this.mode=3; this.updateSTAT(); }
+        break;
+      case 3:
+        if(this.modeClock>=172){ this.modeClock-=172; this.mode=0; this.renderScanline(); this.updateSTAT(); }
+        break;
+      case 0:
+        if(this.modeClock>=204){
+          this.modeClock-=204; this.LY++;
+          if(this.LY===144){ this.mode=1; this.gb.bus.requestInterrupt(0); this.frameReady=true; }
+          else this.mode=2;
+          this.checkLYC(); this.updateSTAT();
+        }
+        break;
+      case 1:
+        if(this.modeClock>=456){
+          this.modeClock-=456; this.LY++;
+          if(this.LY>153){ this.LY=0; this.mode=2; this.checkLYC(); this.updateSTAT(); }
+          else this.checkLYC();
+        }
+        break;
+    }
+  }
+
+  checkLYC(){
+    let stat=this.STAT;
+    if(this.LY===this.LYC){ stat |= 0x04; if(stat & 0x40) this.gb.bus.requestInterrupt(1); }
+    else stat &= ~0x04;
+    this.STAT=stat;
+  }
+
+  updateSTAT(){
+    let stat = this.STAT & 0xFC;
+    stat |= (this.mode & 0x03);
+    this.STAT = stat;
+    const bit = {0:3,1:4,2:5}[this.mode];
+    if(bit!==undefined && (this.STAT & (1<<bit))) this.gb.bus.requestInterrupt(1);
+  }
+
+  renderScanline(){
+    const ly=this.LY;
+    if(ly>=144) return;
+    const bus=this.gb.bus;
+    const lcdc=this.LCDC;
+    const bgEnabled = lcdc & 0x01;
+    const objEnabled = lcdc & 0x02;
+    const winEnabled = lcdc & 0x20;
+    const bgTileData = lcdc & 0x10;
+    const bgMap = (lcdc & 0x08) ? 0x9C00 : 0x9800;
+    const winMap = (lcdc & 0x40) ? 0x9C00 : 0x9800;
+    const objSize = (lcdc & 0x04) ? 16 : 8;
+
+    const lineColorIdx = new Uint8Array(160);
+
+    if(bgEnabled){
+      const scy=this.SCY, scx=this.SCX;
+      const y = (ly+scy)&0xFF;
+      const tileRow = Math.floor(y/8);
+      for(let x=0;x<160;x++){
+        const xx = (x+scx)&0xFF;
+        const tileCol = Math.floor(xx/8);
+        const mapAddr = bgMap + tileRow*32 + tileCol;
+        let tileNum = bus.vram[mapAddr-0x8000];
+        let tileAddr;
+        if(bgTileData){ tileAddr = 0x8000 + tileNum*16; }
+        else { tileAddr = 0x9000 + this.toSigned(tileNum)*16; }
+        const py = y%8;
+        const lo = bus.vram[(tileAddr + py*2)-0x8000];
+        const hi = bus.vram[(tileAddr + py*2 + 1)-0x8000];
+        const bitIdx = 7-(xx%8);
+        const colorNum = (((hi>>bitIdx)&1)<<1) | ((lo>>bitIdx)&1);
+        lineColorIdx[x]=colorNum;
+        this.framebuffer[ly*160+x]=this.applyPalette(colorNum, this.BGP);
+      }
+    } else {
+      for(let x=0;x<160;x++) this.framebuffer[ly*160+x]=0;
+    }
+
+    if(winEnabled && ly>=this.WY){
+      const wx0 = this.WX-7;
+      const winY = ly - this.WY;
+      const tileRow = Math.floor(winY/8);
+      for(let x=Math.max(wx0,0); x<160; x++){
+        const wxpix = x - wx0;
+        if(wxpix<0) continue;
+        const tileCol = Math.floor(wxpix/8);
+        const mapAddr = winMap + tileRow*32 + tileCol;
+        let tileNum = bus.vram[mapAddr-0x8000];
+        let tileAddr;
+        if(bgTileData){ tileAddr = 0x8000 + tileNum*16; }
+        else { tileAddr = 0x9000 + this.toSigned(tileNum)*16; }
+        const py = winY%8;
+        const lo = bus.vram[(tileAddr+py*2)-0x8000];
+        const hi = bus.vram[(tileAddr+py*2+1)-0x8000];
+        const bitIdx = 7-(wxpix%8);
+        const colorNum = (((hi>>bitIdx)&1)<<1) | ((lo>>bitIdx)&1);
+        lineColorIdx[x]=colorNum;
+        this.framebuffer[ly*160+x]=this.applyPalette(colorNum, this.BGP);
+      }
+    }
+
+    if(objEnabled){
+      const sprites=[];
+      for(let i=0;i<40;i++){
+        const base=i*4;
+        const sy = bus.oam[base]-16;
+        const sx = bus.oam[base+1]-8;
+        const tile = bus.oam[base+2];
+        const attr = bus.oam[base+3];
+        if(ly>=sy && ly<sy+objSize) sprites.push({sy,sx,tile,attr,idx:i});
+      }
+      sprites.sort((a,b)=> a.sx-b.sx || a.idx-b.idx);
+      const visible = sprites.slice(0,10).reverse();
+      for(const spr of visible){
+        const yFlip = spr.attr & 0x40;
+        const xFlip = spr.attr & 0x20;
+        const behindBG = spr.attr & 0x80;
+        const palette = (spr.attr & 0x10) ? this.OBP1 : this.OBP0;
+        let tileNum = spr.tile;
+        if(objSize===16) tileNum &= 0xFE;
+        let row = ly - spr.sy;
+        if(yFlip) row = objSize-1-row;
+        const tileAddr = 0x8000 + tileNum*16 + row*2;
+        const lo=bus.vram[tileAddr-0x8000];
+        const hi=bus.vram[tileAddr+1-0x8000];
+        for(let px=0;px<8;px++){
+          const sxpix = spr.sx+px;
+          if(sxpix<0||sxpix>=160) continue;
+          const bitIdx = xFlip? px : 7-px;
+          const colorNum = (((hi>>bitIdx)&1)<<1) | ((lo>>bitIdx)&1);
+          if(colorNum===0) continue;
+          if(behindBG && lineColorIdx[sxpix]!==0) continue;
+          this.framebuffer[ly*160+sxpix]=this.applyPalette(colorNum,palette);
+        }
+      }
+    }
+  }
+
+  toSigned(v){ return v>127? v-256 : v; }
+  applyPalette(colorNum, palette){ return (palette >> (colorNum*2)) & 0x03; }
+
+  blit(ctx){
+    const img = ctx.createImageData(160,144);
+    for(let i=0;i<160*144;i++){
+      const shade = this.framebuffer[i];
+      const [r,g,b] = COLORS[shade];
+      img.data[i*4]=r; img.data[i*4+1]=g; img.data[i*4+2]=b; img.data[i*4+3]=255;
+    }
+    ctx.putImageData(img,0,0);
+  }
+}
+
+/* ---------------------------------------------------------------------
+   TIMER
+--------------------------------------------------------------------- */
+class Timer {
+  constructor(gb){ this.gb=gb; this.divCounter=0; this.timaCounter=0; }
+  reset(){ this.divCounter=0; this.timaCounter=0; }
+  step(cycles){
+    const bus=this.gb.bus;
+    this.divCounter += cycles;
+    while(this.divCounter>=256){ this.divCounter-=256; bus.io[4]=(bus.io[4]+1)&0xFF; }
+    const tac = bus.io[7];
+    if(!(tac & 0x04)) return;
+    const speeds = {0:1024,1:16,2:64,3:256};
+    const threshold = speeds[tac & 0x03];
+    this.timaCounter += cycles;
+    while(this.timaCounter>=threshold){
+      this.timaCounter -= threshold;
+      let tima = bus.io[5]+1;
+      if(tima>0xFF){ bus.io[5]=bus.io[6]; bus.requestInterrupt(2); }
+      else bus.io[5]=tima;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------
+   APU — 4 channel sound (square x2, wave, noise)
+--------------------------------------------------------------------- */
+const DUTY_TABLE = [
+  [0,0,0,0,0,0,0,1],
+  [1,0,0,0,0,0,0,1],
+  [1,0,0,0,0,1,1,1],
+  [0,1,1,1,1,1,1,0],
+];
+const NOISE_DIVISORS = [8,16,32,48,64,80,96,112];
+
+class APU {
+  constructor(gb){
+    this.gb = gb;
+    this.sampleRate = 44100;
+    this.cyclesPerSample = 4194304/this.sampleRate;
+    this.sampleAcc = 0;
+    this.bufL = [];
+    this.bufR = [];
+    this.hpL=0; this.hpR=0; this.hpOutL=0; this.hpOutR=0;
+    this.reset();
+  }
+  reset(){
+    this.powerOn = true;
+    this.frameSeqCounter = 0;
+    this.frameSeqStep = 0;
+    this.ch1 = {enabled:false, dacEnabled:false, duty:0, dutyPos:0, freqTimer:4,
+      lengthCounter:0, lengthEnable:false,
+      envVolume:0, envInit:0, envDir:0, envPeriod:0, envTimer:0,
+      sweepPeriod:0, sweepDir:0, sweepShift:0, sweepTimer:0, sweepEnabled:false, shadowFreq:0};
+    this.ch2 = {enabled:false, dacEnabled:false, duty:0, dutyPos:0, freqTimer:4,
+      lengthCounter:0, lengthEnable:false,
+      envVolume:0, envInit:0, envDir:0, envPeriod:0, envTimer:0};
+    this.ch3 = {enabled:false, dacEnabled:false, posPos:0, freqTimer:2,
+      lengthCounter:0, lengthEnable:false, volCode:0};
+    this.ch4 = {enabled:false, dacEnabled:false, lfsr:0x7FFF, freqTimer:8,
+      lengthCounter:0, lengthEnable:false,
+      envVolume:0, envInit:0, envDir:0, envPeriod:0, envTimer:0};
+    this.bufL.length=0; this.bufR.length=0;
+    this.sampleAcc=0;
+  }
+
+  writeRegister(addr, val){
+    const io=this.gb.bus.io;
+    switch(addr){
+      case 0xFF10:
+        this.ch1.sweepPeriod=(val>>4)&7; this.ch1.sweepDir=(val>>3)&1; this.ch1.sweepShift=val&7;
+        break;
+      case 0xFF11:
+        this.ch1.duty=(val>>6)&3; this.ch1.lengthCounter=64-(val&0x3F);
+        break;
+      case 0xFF12:
+        this.ch1.envInit=(val>>4)&0xF; this.ch1.envDir=(val>>3)&1; this.ch1.envPeriod=val&7;
+        this.ch1.dacEnabled=(val&0xF8)!==0;
+        if(!this.ch1.dacEnabled) this.ch1.enabled=false;
+        break;
+      case 0xFF14:
+        this.ch1.lengthEnable=!!(val&0x40);
+        if(val&0x80) this.triggerCh1();
+        break;
+      case 0xFF16:
+        this.ch2.duty=(val>>6)&3; this.ch2.lengthCounter=64-(val&0x3F);
+        break;
+      case 0xFF17:
+        this.ch2.envInit=(val>>4)&0xF; this.ch2.envDir=(val>>3)&1; this.ch2.envPeriod=val&7;
+        this.ch2.dacEnabled=(val&0xF8)!==0;
+        if(!this.ch2.dacEnabled) this.ch2.enabled=false;
+        break;
+      case 0xFF19:
+        this.ch2.lengthEnable=!!(val&0x40);
+        if(val&0x80) this.triggerCh2();
+        break;
+      case 0xFF1A:
+        this.ch3.dacEnabled=!!(val&0x80);
+        if(!this.ch3.dacEnabled) this.ch3.enabled=false;
+        break;
+      case 0xFF1B:
+        this.ch3.lengthCounter=256-val;
+        break;
+      case 0xFF1C:
+        this.ch3.volCode=(val>>5)&3;
+        break;
+      case 0xFF1E:
+        this.ch3.lengthEnable=!!(val&0x40);
+        if(val&0x80) this.triggerCh3();
+        break;
+      case 0xFF20:
+        this.ch4.lengthCounter=64-(val&0x3F);
+        break;
+      case 0xFF21:
+        this.ch4.envInit=(val>>4)&0xF; this.ch4.envDir=(val>>3)&1; this.ch4.envPeriod=val&7;
+        this.ch4.dacEnabled=(val&0xF8)!==0;
+        if(!this.ch4.dacEnabled) this.ch4.enabled=false;
+        break;
+      case 0xFF23:
+        this.ch4.lengthEnable=!!(val&0x40);
+        if(val&0x80) this.triggerCh4();
+        break;
+      case 0xFF26:
+        this.powerOn = !!(val&0x80);
+        if(!this.powerOn){
+          for(let a=0xFF10;a<=0xFF25;a++) io[a-0xFF00]=0;
+          this.ch1.enabled=this.ch2.enabled=this.ch3.enabled=this.ch4.enabled=false;
+        }
+        break;
+    }
+    this.syncStatus();
+  }
+
+  syncStatus(){
+    const io=this.gb.bus.io;
+    let v = io[0x26] & 0x70;
+    v |= this.powerOn?0x80:0;
+    v |= this.ch1.enabled?1:0;
+    v |= this.ch2.enabled?2:0;
+    v |= this.ch3.enabled?4:0;
+    v |= this.ch4.enabled?8:0;
+    io[0x26]=v;
+  }
+
+  getFreq11(loAddr,hiAddr){
+    const io=this.gb.bus.io;
+    return io[loAddr-0xFF00] | ((io[hiAddr-0xFF00]&7)<<8);
+  }
+  setFreq11(loAddr,hiAddr,freq){
+    const io=this.gb.bus.io;
+    io[loAddr-0xFF00]=freq&0xFF;
+    io[hiAddr-0xFF00]=(io[hiAddr-0xFF00]&0xF8)|((freq>>8)&7);
+  }
+
+  triggerCh1(){
+    const ch=this.ch1;
+    ch.enabled = ch.dacEnabled;
+    if(ch.lengthCounter===0) ch.lengthCounter=64;
+    const freq=this.getFreq11(0xFF13,0xFF14);
+    ch.freqTimer=(2048-freq)*4;
+    ch.envVolume=ch.envInit; ch.envTimer=ch.envPeriod||8;
+    ch.shadowFreq=freq;
+    ch.sweepTimer=ch.sweepPeriod||8;
+    ch.sweepEnabled = ch.sweepPeriod>0 || ch.sweepShift>0;
+    if(ch.sweepShift>0) this.sweepCalc();
+  }
+  triggerCh2(){
+    const ch=this.ch2;
+    ch.enabled = ch.dacEnabled;
+    if(ch.lengthCounter===0) ch.lengthCounter=64;
+    const freq=this.getFreq11(0xFF18,0xFF19);
+    ch.freqTimer=(2048-freq)*4;
+    ch.envVolume=ch.envInit; ch.envTimer=ch.envPeriod||8;
+  }
+  triggerCh3(){
+    const ch=this.ch3;
+    ch.enabled = ch.dacEnabled;
+    if(ch.lengthCounter===0) ch.lengthCounter=256;
+    const freq=this.getFreq11(0xFF1D,0xFF1E);
+    ch.freqTimer=(2048-freq)*2;
+    ch.posPos=0;
+  }
+  triggerCh4(){
+    const ch=this.ch4;
+    ch.enabled = ch.dacEnabled;
+    if(ch.lengthCounter===0) ch.lengthCounter=64;
+    ch.lfsr=0x7FFF;
+    const io=this.gb.bus.io;
+    const nr43=io[0x22];
+    const shift=(nr43>>4)&0xF; const divCode=nr43&7;
+    ch.freqTimer = NOISE_DIVISORS[divCode] << shift;
+    ch.envVolume=ch.envInit; ch.envTimer=ch.envPeriod||8;
+  }
+
+  sweepCalc(){
+    const ch=this.ch1;
+    const delta = ch.shadowFreq >> ch.sweepShift;
+    let newFreq = ch.sweepDir ? ch.shadowFreq-delta : ch.shadowFreq+delta;
+    if(newFreq>2047){ ch.enabled=false; return null; }
+    return newFreq;
+  }
+
+  clockFrameSequencer(step){
+    if(step%2===0) this.clockLength();
+    if(step===2||step===6) this.clockSweep();
+    if(step===7) this.clockEnvelope();
+    this.syncStatus();
+  }
+  clockLength(){
+    for(const ch of [this.ch1,this.ch2,this.ch3,this.ch4]){
+      if(ch.lengthEnable && ch.lengthCounter>0){
+        ch.lengthCounter--;
+        if(ch.lengthCounter===0) ch.enabled=false;
+      }
+    }
+  }
+  clockSweep(){
+    const ch=this.ch1;
+    if(ch.sweepTimer>0){
+      ch.sweepTimer--;
+      if(ch.sweepTimer===0){
+        ch.sweepTimer = ch.sweepPeriod||8;
+        if(ch.sweepEnabled && ch.sweepPeriod>0){
+          const nf = this.sweepCalc();
+          if(nf!==null && ch.sweepShift>0){
+            ch.shadowFreq=nf;
+            this.setFreq11(0xFF13,0xFF14,nf);
+            this.sweepCalc();
+          }
+        }
+      }
+    }
+  }
+  clockEnvelope(){
+    for(const ch of [this.ch1,this.ch2,this.ch4]){
+      if(ch.envPeriod>0 && ch.envTimer>0){
+        ch.envTimer--;
+        if(ch.envTimer===0){
+          ch.envTimer=ch.envPeriod;
+          if(ch.envDir && ch.envVolume<15) ch.envVolume++;
+          else if(!ch.envDir && ch.envVolume>0) ch.envVolume--;
+        }
+      }
+    }
+  }
+
+  step(cycles){
+    this.frameSeqCounter += cycles;
+    while(this.frameSeqCounter>=8192){
+      this.frameSeqCounter-=8192;
+      this.frameSeqStep=(this.frameSeqStep+1)&7;
+      this.clockFrameSequencer(this.frameSeqStep);
+    }
+
+    { const ch=this.ch1; ch.freqTimer -= cycles;
+      while(ch.freqTimer<=0){ const f=this.getFreq11(0xFF13,0xFF14); ch.freqTimer += ((2048-f)*4)||4; ch.dutyPos=(ch.dutyPos+1)&7; } }
+    { const ch=this.ch2; ch.freqTimer -= cycles;
+      while(ch.freqTimer<=0){ const f=this.getFreq11(0xFF18,0xFF19); ch.freqTimer += ((2048-f)*4)||4; ch.dutyPos=(ch.dutyPos+1)&7; } }
+    { const ch=this.ch3; ch.freqTimer -= cycles;
+      while(ch.freqTimer<=0){ const f=this.getFreq11(0xFF1D,0xFF1E); ch.freqTimer += ((2048-f)*2)||2; ch.posPos=(ch.posPos+1)&31; } }
+    { const ch=this.ch4; ch.freqTimer -= cycles;
+      while(ch.freqTimer<=0){
+        const io=this.gb.bus.io; const nr43=io[0x22];
+        const shift=(nr43>>4)&0xF, divCode=nr43&7, width=(nr43>>3)&1;
+        ch.freqTimer += (NOISE_DIVISORS[divCode]<<shift)||8;
+        const xorRes=(ch.lfsr^(ch.lfsr>>1))&1;
+        ch.lfsr = (ch.lfsr>>1) | (xorRes<<14);
+        if(width){ ch.lfsr = (ch.lfsr & ~0x40) | (xorRes<<6); }
+      } }
+
+    this.sampleAcc += cycles;
+    while(this.sampleAcc >= this.cyclesPerSample){
+      this.sampleAcc -= this.cyclesPerSample;
+      this.generateSample();
+    }
+  }
+
+  generateSample(){
+    const io=this.gb.bus.io;
+    let d1=0,d2=0,d3=0,d4=0;
+    if(this.powerOn){
+      if(this.ch1.enabled && this.ch1.dacEnabled) d1 = DUTY_TABLE[this.ch1.duty][this.ch1.dutyPos]*this.ch1.envVolume;
+      if(this.ch2.enabled && this.ch2.dacEnabled) d2 = DUTY_TABLE[this.ch2.duty][this.ch2.dutyPos]*this.ch2.envVolume;
+      if(this.ch3.enabled && this.ch3.dacEnabled){
+        const byteIdx=this.ch3.posPos>>1;
+        const raw=io[0x30+byteIdx];
+        const nibble=(this.ch3.posPos&1)===0 ? (raw>>4)&0xF : raw&0xF;
+        const shift=[4,0,1,2][this.ch3.volCode];
+        d3 = shift===4 ? 0 : (nibble>>shift);
+      }
+      if(this.ch4.enabled && this.ch4.dacEnabled){
+        const bit=(~this.ch4.lfsr)&1;
+        d4 = bit*this.ch4.envVolume;
+      }
+    }
+
+    const nr51=io[0x25], nr50=io[0x24];
+    const leftVol=((nr50>>4)&7)+1, rightVol=(nr50&7)+1;
+    let left=0,right=0;
+    if(nr51&0x10) left+=d1; if(nr51&0x01) right+=d1;
+    if(nr51&0x20) left+=d2; if(nr51&0x02) right+=d2;
+    if(nr51&0x40) left+=d3; if(nr51&0x04) right+=d3;
+    if(nr51&0x80) left+=d4; if(nr51&0x08) right+=d4;
+
+    const sampleL = (left/30) * (leftVol/8);
+    const sampleR = (right/30) * (rightVol/8);
+
+    const alpha=0.999;
+    const outL = sampleL - this.hpL + alpha*this.hpOutL;
+    this.hpL=sampleL; this.hpOutL=outL;
+    const outR = sampleR - this.hpR + alpha*this.hpOutR;
+    this.hpR=sampleR; this.hpOutR=outR;
+
+    this.bufL.push(Math.max(-1,Math.min(1,outL)));
+    this.bufR.push(Math.max(-1,Math.min(1,outR)));
+  }
+
+  flush(){
+    const l=this.bufL, r=this.bufR;
+    this.bufL=[]; this.bufR=[];
+    return {l,r};
+  }
+}
+
+/* ---------------------------------------------------------------------
+   GAMEBOY container
+--------------------------------------------------------------------- */
+class GameBoy {
+  constructor(){
+    this.bus = new Bus(this);
+    this.cpu = new CPU(this);
+    this.ppu = new PPU(this);
+    this.timer = new Timer(this);
+    this.apu = new APU(this);
+    this.running=false;
+    this.romLoaded=false;
+  }
+  loadRom(bytes){
+    this.bus.loadRom(bytes);
+    this.reset();
+    this.romLoaded=true;
+  }
+  reset(){
+    this.bus.reset();
+    this.cpu.reset();
+    this.ppu.reset();
+    this.timer.reset();
+    this.apu.reset();
+  }
+  runFrame(maxCycles=70224){
+    let total=0;
+    this.ppu.frameReady=false;
+    while(total<maxCycles && !this.ppu.frameReady){
+      const cyc = this.cpu.step();
+      this.ppu.step(cyc);
+      this.timer.step(cyc);
+      this.apu.step(cyc);
+      total+=cyc;
+    }
+    return total;
+  }
+
+  serialize(){
+    const b=this.bus, c=this.cpu, p=this.ppu, t=this.timer;
+    return {
+      v:1,
+      cpu:{A:c.A,F:c.F,B:c.B,C:c.C,D:c.D,E:c.E,H:c.H,L:c.L,SP:c.SP,PC:c.PC,IME:c.IME,halted:c.halted},
+      bus:{
+        romBank:b.romBank, ramBank:b.ramBank, ramEnabled:b.ramEnabled, mbc1Mode:b.mbc1Mode,
+        ie:b.ie, ifReg:b.ifReg, joyp:b.joyp,
+        wram: Array.from(b.wram), hram: Array.from(b.hram), vram: Array.from(b.vram), oam: Array.from(b.oam),
+        io: Array.from(b.io), cartRam: Array.from(b.cartRam)
+      },
+      ppu:{mode:p.mode, modeClock:p.modeClock},
+      timer:{divCounter:t.divCounter, timaCounter:t.timaCounter}
+    };
+  }
+  deserialize(state){
+    const b=this.bus, c=this.cpu, p=this.ppu, t=this.timer;
+    Object.assign(c, state.cpu);
+    b.romBank=state.bus.romBank; b.ramBank=state.bus.ramBank; b.ramEnabled=state.bus.ramEnabled; b.mbc1Mode=state.bus.mbc1Mode;
+    b.ie=state.bus.ie; b.ifReg=state.bus.ifReg; b.joyp=state.bus.joyp;
+    b.wram=Uint8Array.from(state.bus.wram); b.hram=Uint8Array.from(state.bus.hram);
+    b.vram=Uint8Array.from(state.bus.vram); b.oam=Uint8Array.from(state.bus.oam);
+    b.io=Uint8Array.from(state.bus.io); b.cartRam=Uint8Array.from(state.bus.cartRam);
+    p.mode=state.ppu.mode; p.modeClock=state.ppu.modeClock;
+    t.divCounter=state.timer.divCounter; t.timaCounter=state.timer.timaCounter;
+    this.apu.reset();
+  }
+}
+
+/* ---------------------------------------------------------------------
+   UI WIRING
+--------------------------------------------------------------------- */
+const gb = new GameBoy();
+const canvas = document.getElementById('screen');
+const ctx = canvas.getContext('2d');
+ctx.imageSmoothingEnabled=false;
+
+let quickState=null;
+let lastFpsTime=performance.now();
+let frameCount=0;
+let currentRomName='rom';
+
+let audioCtx=null;
+let masterGain=null;
+let nextAudioTime=0;
+let audioMuted=false;
+let userVolume=0.7;
+
+const els = {
+  romInput: document.getElementById('romInput'),
+  dropZone: document.getElementById('dropZone'),
+  romName: document.getElementById('romName'),
+  btnStart: document.getElementById('btnStart'),
+  btnPause: document.getElementById('btnPause'),
+  btnReset: document.getElementById('btnReset'),
+  btnMute: document.getElementById('btnMute'),
+  volumeSlider: document.getElementById('volumeSlider'),
+  volLabel: document.getElementById('volLabel'),
+  btnSaveState: document.getElementById('btnSaveState'),
+  btnLoadState: document.getElementById('btnLoadState'),
+  btnExportState: document.getElementById('btnExportState'),
+  btnExportSav: document.getElementById('btnExportSav'),
+  loadFileInput: document.getElementById('loadFileInput'),
+  statPC: document.getElementById('statPC'),
+  statFPS: document.getElementById('statFPS'),
+  statMBC: document.getElementById('statMBC'),
+  statMode: document.getElementById('statMode'),
+};
+
+function setButtonsEnabled(loaded){
+  els.btnStart.disabled=!loaded;
+  els.btnReset.disabled=!loaded;
+  els.btnMute.disabled=!loaded;
+  els.btnSaveState.disabled=!loaded;
+  els.btnLoadState.disabled=!loaded || !quickState;
+  els.btnExportState.disabled=!loaded;
+  els.btnExportSav.disabled=!loaded || !gb.bus.hasBattery;
+}
+
+els.dropZone.addEventListener('click', ()=> els.romInput.click());
+els.dropZone.addEventListener('dragover', e=>{ e.preventDefault(); els.dropZone.classList.add('drag'); });
+els.dropZone.addEventListener('dragleave', ()=> els.dropZone.classList.remove('drag'));
+els.dropZone.addEventListener('drop', e=>{
+  e.preventDefault(); els.dropZone.classList.remove('drag');
+  if(e.dataTransfer.files.length) handleRomFile(e.dataTransfer.files[0]);
+});
+els.romInput.addEventListener('change', e=>{
+  if(e.target.files.length) handleRomFile(e.target.files[0]);
+});
+
+function handleRomFile(file){
+  currentRomName = file.name.replace(/\.(gb|gbc)$/i,'');
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    const bytes = new Uint8Array(reader.result);
+    try{
+      gb.loadRom(bytes);
+      els.romName.textContent = file.name+' — '+(bytes.length/1024)+' KB';
+      const mbcNames={0:'ROM ONLY',1:'MBC1',2:'MBC2',3:'MBC3'};
+      els.statMBC.textContent = mbcNames[gb.bus.mbcType]||'MBC?';
+      log('ROM loaded: '+file.name+' ('+mbcNames[gb.bus.mbcType]+(gb.bus.hasBattery?' +BATT':'')+')');
+      quickState=null;
+      setButtonsEnabled(true);
+      draw();
+    }catch(err){
+      log('⚠ Failed to load ROM: '+err.message);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function draw(){ gb.ppu.blit(ctx); }
+
+function ensureAudio(){
+  if(!audioCtx){
+    audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = audioMuted?0:userVolume;
+    masterGain.connect(audioCtx.destination);
+    nextAudioTime = audioCtx.currentTime + 0.08;
+  }
+  if(audioCtx.state==='suspended') audioCtx.resume();
+}
+
+function pushAudio(){
+  const {l,r} = gb.apu.flush();
+  if(!audioCtx || l.length===0) return;
+  const buffer = audioCtx.createBuffer(2, l.length, gb.apu.sampleRate);
+  buffer.copyToChannel(Float32Array.from(l), 0);
+  buffer.copyToChannel(Float32Array.from(r), 1);
+  const src = audioCtx.createBufferSource();
+  src.buffer = buffer;
+  src.connect(masterGain);
+  const now = audioCtx.currentTime;
+  if(nextAudioTime < now) nextAudioTime = now + 0.05;
+  src.start(nextAudioTime);
+  nextAudioTime += buffer.duration;
+}
+
+function loop(){
+  if(!gb.running) return;
+  try{
+    gb.runFrame();
+  }catch(err){
+    log('⚠ Emulation error: '+err.message);
+    gb.running=false;
+    updateModeLabel();
+    return;
+  }
+  draw();
+  pushAudio();
+  frameCount++;
+  const now=performance.now();
+  if(now-lastFpsTime>=1000){
+    els.statFPS.textContent = frameCount;
+    frameCount=0; lastFpsTime=now;
+  }
+  els.statPC.textContent = gb.cpu.PC.toString(16).padStart(4,'0').toUpperCase();
+  requestAnimationFrame(loop);
+}
+
+function updateModeLabel(){
+  els.statMode.textContent = gb.running? 'Running' : (gb.romLoaded? 'Paused':'Idle');
+}
+
+els.btnStart.addEventListener('click', ()=>{
+  if(!gb.romLoaded) return;
+  ensureAudio();
+  gb.running=true;
+  els.btnStart.disabled=true;
+  els.btnPause.disabled=false;
+  updateModeLabel();
+  log('Emulation started');
+  loop();
+});
+els.btnPause.addEventListener('click', ()=>{
+  gb.running=false;
+  els.btnStart.disabled=false;
+  els.btnPause.disabled=true;
+  updateModeLabel();
+  log('Paused');
+});
+els.btnReset.addEventListener('click', ()=>{
+  gb.running=false;
+  gb.reset();
+  els.btnStart.disabled=false;
+  els.btnPause.disabled=true;
+  updateModeLabel();
+  draw();
+  log('Reset');
+});
+
+els.btnMute.addEventListener('click', ()=>{
+  audioMuted = !audioMuted;
+  if(masterGain) masterGain.gain.value = audioMuted?0:userVolume;
+  els.btnMute.textContent = audioMuted?'Unmute':'Mute';
+});
+els.volumeSlider.addEventListener('input', e=>{
+  userVolume = parseFloat(e.target.value);
+  els.volLabel.textContent = Math.round(userVolume*100)+'%';
+  if(masterGain && !audioMuted) masterGain.gain.value = userVolume;
+});
+
+els.btnSaveState.addEventListener('click', ()=>{
+  quickState = gb.serialize();
+  els.btnLoadState.disabled=false;
+  log('Quick save state captured (in-memory)');
+});
+els.btnLoadState.addEventListener('click', ()=>{
+  if(!quickState) return;
+  gb.deserialize(quickState);
+  draw();
+  log('Quick save state loaded');
+});
+els.btnExportState.addEventListener('click', ()=>{
+  const state = gb.serialize();
+  const blob = new Blob([JSON.stringify(state)], {type:'application/json'});
+  downloadBlob(blob, currentRomName+'.state.json');
+  log('Exported .state.json');
+});
+els.btnExportSav.addEventListener('click', ()=>{
+  const blob = new Blob([gb.bus.cartRam], {type:'application/octet-stream'});
+  downloadBlob(blob, currentRomName+'.sav');
+  log('Exported .sav (battery RAM)');
+});
+
+els.loadFileInput.addEventListener('change', e=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  if(file.name.endsWith('.sav')){
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const bytes=new Uint8Array(reader.result);
+      if(!gb.romLoaded){ log('⚠ Load a ROM first before importing .sav'); return; }
+      const len=Math.min(bytes.length, gb.bus.cartRam.length);
+      gb.bus.cartRam.set(bytes.subarray(0,len));
+      log('Imported .sav battery RAM');
+    };
+    reader.readAsArrayBuffer(file);
+  } else {
+    const reader=new FileReader();
+    reader.onload=()=>{
+      try{
+        const state=JSON.parse(reader.result);
+        gb.deserialize(state);
+        draw();
+        log('Imported .state.json');
+      }catch(err){ log('⚠ Failed to parse state file: '+err.message); }
+    };
+    reader.readAsText(file);
+  }
+});
+
+function downloadBlob(blob, filename){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 2000);
+}
+
+const keyMap = {
+  'ArrowUp':'up','ArrowDown':'down','ArrowLeft':'left','ArrowRight':'right',
+  'z':'a','Z':'a','x':'b','X':'b','Enter':'start','Shift':'select'
+};
+window.addEventListener('keydown', e=>{
+  const btn=keyMap[e.key];
+  if(btn){ gb.bus.buttons[btn]=true; e.preventDefault(); }
+});
+window.addEventListener('keyup', e=>{
+  const btn=keyMap[e.key];
+  if(btn){ gb.bus.buttons[btn]=false; e.preventDefault(); }
+});
+
+document.querySelectorAll('.dp').forEach(btn=>{
+  const b = btn.dataset.btn;
+  const on = (e)=>{ e.preventDefault(); gb.bus.buttons[b]=true; };
+  const off = (e)=>{ e.preventDefault(); gb.bus.buttons[b]=false; };
+  btn.addEventListener('touchstart', on, {passive:false});
+  btn.addEventListener('touchend', off, {passive:false});
+  btn.addEventListener('mousedown', on);
+  btn.addEventListener('mouseup', off);
+  btn.addEventListener('mouseleave', off);
+});
+
+(function initScreen(){
+  const img=ctx.createImageData(160,144);
+  for(let i=0;i<160*144;i++){
+    img.data[i*4]=155; img.data[i*4+1]=188; img.data[i*4+2]=15; img.data[i*4+3]=255;
+  }
+  ctx.putImageData(img,0,0);
+})();
+
+log('System ready. Load a .gb ROM to begin.');
+log('Tip: try Blargg cpu_instrs test ROM to sanity-check the CPU core.');
+
+})();
+</script>
+</body>
+</html>
