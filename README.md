@@ -8,7 +8,8 @@
 </p>
 
 <div align="center">
-  <h1>Administrator SMAGA</h1>
+  <p align="center"><a href="okey" target="_blank"><img src="./data/gif.gif" width="400" alt="Laravel Logo"></a></p>
+
   <p><strong>Website Resmi dan Platform Administrasi Digital SMA Negeri 3 Surakarta</strong></p>
   <p>
     <a href="https://administrator.sman3-slo.sch.id/">Website</a>
