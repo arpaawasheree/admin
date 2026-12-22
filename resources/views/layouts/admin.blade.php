@@ -304,6 +304,7 @@
         <div class="nav-sec">Kelola</div>
         <nav>
             @if(auth()->user()?->hasPermission('dashboard.view'))<a href="{{ route('dashboard.index') }}" data-nav="dashboard"><svg class="ic"><use href="#i-grid"/></svg><span class="lbl">Dashboard</span></a>@endif
+            @if(auth()->user()?->hasPermission('dashboard.view'))<a href="{{ route('dashboard.miscellaneous.index') }}" data-nav="miscellaneous"><svg class="ic"><use href="#i-grid"/></svg><span class="lbl">Miscellaneous</span></a>@endif
             @if(auth()->user()?->hasPermission('members.view'))<a href="{{ route('dashboard.members.index') }}" data-nav="members"><svg class="ic"><use href="#i-badge"/></svg><span class="lbl">Anggota</span></a>@endif
             @if(auth()->user()?->hasPermission('users.view'))<a href="{{ route('dashboard.users.index') }}" data-nav="users"><svg class="ic"><use href="#i-users"/></svg><span class="lbl">Akun &amp; Level</span></a>@endif
             @if(auth()->user()?->hasPermission('roles.view'))<a href="{{ route('dashboard.roles.index') }}" data-nav="roles"><svg class="ic"><use href="#i-shield"/></svg><span class="lbl">Hak Akses</span></a>@endif

@@ -436,6 +436,14 @@ Banyak halaman memakai `<script>` inline dan `style` inline. Karena itu CSP defa
 - Admin hanya bisa melihat pesan dan status baca.
 - Activity log tidak dipakai untuk aspirasi.
 
+### 9.6 Aplikasi mini Miscellaneous
+
+- Paket aplikasi disimpan pada disk privat di `storage/app/private/miscellaneous`, bukan di document root.
+- HTML statis hanya disajikan melalui route viewer yang memeriksa status aktif, allowlist ekstensi, dan canonical path. Konten dimuat dalam iframe dengan sandbox tanpa `allow-same-origin`; CSP viewer membatasi sumber dan tipe konten.
+- URL deployment hanya menerima HTTPS dan dibuka dalam iframe sandbox; tautan tab baru tersedia sebagai fallback.
+- PHP lokal tidak dieksekusi. Aktivasi dan penyajian aplikasi PHP ditolak sampai runtime terisolasi tersedia.
+- Semua pengguna dengan permission dashboard dapat membuka aplikasi aktif. Unggah, persetujuan, penonaktifan, dan penghapusan dibatasi ke Developer.
+
 ---
 
 ## 10. Struktur database
@@ -542,6 +550,10 @@ Pivot `role_id`, `permission_id`.
 
 `id`, `q`, `a`, `order`, `visible`, timestamps.
 
+#### `miscellaneous_apps`
+
+`id`, `name`, `slug`, `source_type` (`static`/`php`/`url`), `status`, `storage_path`, `entrypoint`, `target_url`, timestamps. Catatan: PHP tersimpan tetapi tidak dijalankan tanpa runtime terisolasi.
+
 #### `gallery_items`
 
 `id`, `title`, `category`, `date_label`, `description`, `image`, `tone`, `order`, `visible`, timestamps. Dipakai untuk hitungan dashboard dan seeder; rendering galeri publik memakai `site_media`.
@@ -595,6 +607,7 @@ Penghapusan bersifat final; pemulihan hanya lewat backup database.
 ### 11.3 NPM
 
 - `@tailwindcss/vite`, `tailwindcss`
+- `@react95/core`, `98.css`, `react`, `react-dom`, `@vitejs/plugin-react` untuk desktop Miscellaneous.
 - `axios`
 - `concurrently`
 - `laravel-vite-plugin`
@@ -646,6 +659,7 @@ Ringkasan keputusan:
 13. **WebGL + fallback** untuk menjaga kompatibilitas perangkat.
 14. **Database session/cache/queue** agar tidak bergantung Redis.
 15. **Backup via aplikasi** (CSV/JSON/ZIP) di samping backup hosting.
+16. **Mini-app di disk privat** dengan iframe sandbox; PHP lokal tetap nonaktif sampai runtime terisolasi tersedia.
 
 ---
 
@@ -664,5 +678,6 @@ Ringkasan keputusan:
 | Favicon tidak konsisten antar layout | Favicon hilang di error/maintenance | `errors/smaga-layout.blade.php` |
 | Tidak ada repo Git | Tidak ada diff/rollback resmi | root project |
 | `public/build` bisa stale | UI tidak sesuai source | `public/build` |
+| Eksekusi PHP mini-app belum memiliki runtime terisolasi | Aplikasi PHP tersimpan privat tetapi belum bisa dijalankan | Miscellaneous |
 | Lorem ipsum sementara di kartu karya | Konten terlihat belum final | `welcome.blade.php` baris 46-49 |
 | Teks ` ;..` di 404 | Artefak tampil | `errors/404.blade.php` |

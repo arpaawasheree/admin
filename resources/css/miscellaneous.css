@@ -1,0 +1,428 @@
+@import "98.css";
+@import "@react95/core/themes/win95.css";
+
+body {
+    color: #101418;
+    font-family: "Plus Jakarta Sans", Arial, sans-serif;
+    font-size: 1rem;
+}
+
+.misc-app {
+    --misc-teal: #0077b6;
+    --misc-navy: #000080;
+    --misc-surface: #c0c0c0;
+    color: #101418;
+    font-family: "Pixelated MS Sans Serif", Arial, sans-serif;
+    font-size: 14px;
+}
+
+.misc-app h1,
+.misc-app h2,
+.misc-app h3 {
+    color: #101418;
+    font-family: "Pixelated MS Sans Serif", Arial, sans-serif;
+    letter-spacing: normal;
+    line-height: 1.25;
+    margin: 0;
+}
+
+.misc-app h1 {
+    font-size: clamp(1.35rem, 3vw, 1.8rem);
+}
+
+.misc-app h2 {
+    font-size: 1.15rem;
+}
+
+.misc-app h3 {
+    font-size: 1rem;
+}
+
+.misc-app :is(button, a, input, select, textarea) {
+    cursor: pointer;
+}
+
+.misc-app :is(button, a, input, select, textarea):disabled {
+    cursor: not-allowed;
+}
+
+.misc-app :is(button, a, input, select, textarea):focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 2px;
+}
+
+.misc-heading {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.misc-heading p {
+    margin: 5px 0 0;
+}
+
+.misc-system-label {
+    border: 1px solid #555;
+    padding: 5px 9px;
+}
+
+.misc-message {
+    margin: 0 0 12px;
+    padding: 9px 11px;
+}
+
+.misc-error {
+    background: #fff0f0;
+    border: 1px solid #8a0000;
+    color: #5a0000;
+}
+
+.misc-notice {
+    background: #e8f4e8;
+    border: 1px solid #245b24;
+    color: #173d17;
+}
+
+.misc-desktop {
+    background: #007c83;
+    border: 1px solid #333;
+    display: flex;
+    flex-direction: column;
+    min-height: 490px;
+    overflow: hidden;
+    position: relative;
+}
+
+.misc-icons {
+    align-content: start;
+    display: grid;
+    gap: 8px;
+    grid-auto-columns: 90px;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(3, minmax(88px, auto));
+    justify-content: start;
+    min-height: 100px;
+    padding: 14px;
+}
+
+.misc-app-icon {
+    align-items: center;
+    background: transparent;
+    border: 1px solid transparent;
+    box-shadow: none;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    line-height: 1.2;
+    min-height: 76px;
+    min-width: 76px;
+    overflow-wrap: anywhere;
+    padding: 5px;
+    text-align: center;
+    text-shadow: 1px 1px #000;
+    width: 90px;
+}
+
+.misc-app-icon:hover,
+.misc-app-icon:focus-visible {
+    background: #000080;
+    border: 1px dotted #fff;
+}
+
+.misc-icon-glyph {
+    align-items: center;
+    background: #fff;
+    border: 1px solid #111;
+    box-shadow: inset -2px -2px #999, inset 2px 2px #fff;
+    color: #000080;
+    display: flex;
+    font-size: 10px;
+    font-weight: 700;
+    height: 38px;
+    justify-content: center;
+    text-shadow: none;
+    width: 38px;
+}
+
+.misc-desktop-message {
+    color: #fff;
+    grid-column: 1 / -1;
+    margin: 0;
+    text-shadow: 1px 1px #000;
+}
+
+.misc-window-layer {
+    flex: 1;
+    min-height: 320px;
+    position: relative;
+}
+
+.misc-window {
+    display: flex;
+    flex-direction: column;
+    height: min(68vh, 590px);
+    max-height: calc(100% - 12px);
+    min-height: 240px;
+    min-width: 280px;
+    position: absolute;
+    left: var(--window-left);
+    top: var(--window-top);
+    width: min(850px, calc(100% - 30px));
+}
+
+.misc-window.is-maximized {
+    height: calc(100% - 16px);
+    left: 8px;
+    max-height: none;
+    top: 8px;
+    width: calc(100% - 16px);
+}
+
+.misc-titlebar {
+    cursor: move;
+    flex: none;
+    min-height: 30px;
+    touch-action: none;
+}
+
+.misc-window-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.misc-window-body iframe {
+    background: #fff;
+    border: 1px solid #555;
+    flex: 1;
+    height: 100%;
+    min-height: 0;
+    width: 100%;
+}
+
+.misc-open-tab {
+    display: inline-block;
+    margin-top: 6px;
+}
+
+.misc-taskbar {
+    align-items: center;
+    background: #c0c0c0;
+    border-top: 2px solid #fff;
+    box-shadow: inset 0 1px #dfdfdf;
+    display: flex;
+    gap: 7px;
+    min-height: 44px;
+    padding: 4px 6px;
+}
+
+.misc-taskbar button {
+    font-family: "Pixelated MS Sans Serif", Arial, sans-serif;
+    font-size: 12px;
+    min-height: 34px;
+    min-width: 44px;
+}
+
+.misc-start-button {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.misc-task-list {
+    align-items: center;
+    display: flex;
+    flex: 1;
+    gap: 6px;
+    min-width: 0;
+    overflow-x: auto;
+}
+
+.misc-task-button {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.misc-task-button.is-active {
+    box-shadow: inset 1px 1px #111, inset -1px -1px #fff;
+    font-weight: 700;
+}
+
+.misc-clock {
+    border: 1px inset #fff;
+    flex: none;
+    padding: 6px;
+}
+
+.misc-manager {
+    margin-top: 16px;
+}
+
+.misc-manager .window-body {
+    display: grid;
+    gap: 12px;
+}
+
+.misc-manager-note {
+    margin: 0;
+}
+
+.misc-forms {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.misc-forms form {
+    border: 1px solid #777;
+    display: grid;
+    gap: 7px;
+    min-width: 0;
+    padding: 10px;
+}
+
+.misc-forms input {
+    max-width: 100%;
+    min-height: 36px;
+    min-width: 0;
+    padding: 6px;
+}
+
+.misc-forms input[type="file"] {
+    height: auto;
+}
+
+.misc-forms small,
+.misc-review-list span,
+.misc-review-list small {
+    display: block;
+}
+
+.misc-forms button,
+.misc-review-actions button {
+    min-height: 44px;
+    white-space: normal;
+}
+
+.misc-review-list {
+    display: grid;
+    gap: 8px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.misc-review-list li {
+    align-items: center;
+    border: 1px solid #777;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+    min-width: 0;
+    padding: 8px;
+}
+
+.misc-review-list li > div:first-child {
+    min-width: 150px;
+    overflow-wrap: anywhere;
+}
+
+.misc-review-list span,
+.misc-review-list small {
+    margin-top: 3px;
+}
+
+.misc-review-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+@media (max-width: 700px) {
+    .misc-desktop {
+        min-height: 390px;
+    }
+
+    .misc-icons {
+        grid-auto-columns: minmax(70px, 1fr);
+        grid-auto-flow: row;
+        grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+        grid-template-rows: none;
+        min-height: 110px;
+    }
+
+    .misc-app-icon {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .misc-window-layer {
+        min-height: calc(min(56vh, 470px) + 12px);
+    }
+
+    .misc-window,
+    .misc-window.is-maximized {
+        height: min(56vh, 470px);
+        left: 8px;
+        max-height: none;
+        min-height: 220px;
+        min-width: 0;
+        top: 6px;
+        width: calc(100% - 16px);
+    }
+
+    .misc-titlebar {
+        cursor: default;
+        min-height: 48px;
+    }
+
+    .misc-titlebar button,
+    .misc-taskbar button {
+        min-height: 44px;
+        min-width: 44px;
+    }
+
+    .misc-taskbar {
+        flex-wrap: wrap;
+        position: relative;
+        z-index: 20;
+    }
+
+    .misc-task-list {
+        flex-basis: calc(100% - 130px);
+    }
+
+    .misc-clock {
+        margin-left: auto;
+    }
+
+    .misc-forms {
+        grid-template-columns: 1fr;
+    }
+
+    .misc-review-actions {
+        width: 100%;
+    }
+
+    .misc-review-actions button {
+        flex: 1 1 120px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .misc-app *,
+    .misc-app *::before,
+    .misc-app *::after {
+        scroll-behavior: auto;
+        transition: none;
+        animation: none;
+    }
+}

@@ -407,3 +407,12 @@ Dibanding `administrator.sman3-slo.sch.id_20261207_223447.zip` (tanpa vendor/nod
   - Browser: halaman maintenance tampil dengan navbar + CSS + favicon, tanpa gambar rusak/tidak ada error JS (console hanya mencatat status 503 dokumen).
   - Setelah revert ke `0`: seluruh halaman publik kembali 200.
   - Catatan kecil: URL yang tidak terdaftar (mis. `/tidak-ada`) tetap menghasilkan 404 biasa saat maintenance aktif; navbar pada halaman 503 masih menampilkan tautan publik yang juga mengembalikan 503; `/health` bukan route lokal (yang tersedia `/up`). Verifikasi di belakang Apache/produksi tetap `[BELUM VERIFIKASI]`.
+
+### 8.8 Menu Miscellaneous (22 Desember 2026)
+
+- Menu dashboard **Miscellaneous** menyediakan katalog mini-app privat, unggahan HTML/PHP/ZIP, pendaftaran deployment HTTPS, dan approval Developer. Aplikasi aktif dapat dibuka pengguna dashboard dalam workspace bergaya Windows 95/98 dengan taskbar.
+- Konten statis hanya dilayani melalui viewer dengan allowlist file, pemeriksaan path, CSP terarah, serta iframe sandbox. PHP disimpan privat tetapi tidak dieksekusi atau dapat diaktifkan sebelum runtime terisolasi tersedia.
+- Dibuat tabel `miscellaneous_apps` dan migrasi `2026_12_22_000001_create_miscellaneous_apps_table`. Manajemen aplikasi hanya Developer; akses aplikasi aktif mengikuti permission dashboard.
+- Build `npm run build` berhasil. Feature suite Miscellaneous: 6 test, 57 assertions, tanpa kegagalan; Pest menampilkan warning di lingkungan tanpa `.env`. PHP syntax check lulus.
+- Uji browser pada 390px: tidak ada horizontal overflow, jendela tidak menutupi taskbar, kontrol jendela dan taskbar memenuhi target sentuh 44px. Click-through: daftar URL, approval, buka, minimize, pulihkan dari taskbar, maximize, restore, close, dan toggle tema terang/gelap; palet workspace Windows 95 tetap konsisten.
+- Batas verifikasi: ekstensi PHP `ZipArchive` tidak tersedia, sehingga ekstraksi ZIP valid dan penolakan traversal/symlink belum dijalankan di lingkungan ini. Pada browser, akses DNS ke Google Fonts dan situs contoh eksternal tidak tersedia; tidak ditemukan error JavaScript khusus Miscellaneous.
