@@ -64,6 +64,7 @@ Prefix `/dashboard`, memakai session login dan permission.
 |---|---|---|
 | Login/logout | Username + password per akun, rate limit, activity log. | `[SELESAI]` |
 | Dashboard | Statistik anggota/karya/galeri, aspirasi & pendaftar belum dibaca, grafik aktivitas 30 hari, pencarian. | `[SELESAI]` |
+| Miscellaneous | Katalog mini-app privat, unggahan HTML/ZIP/PHP nonaktif, deployment HTTPS, approval Developer, jendela/taskbar bergaya Windows 95/98. | `[SELESAI]` (eksekusi PHP menunggu runtime terisolasi) |
 | Anggota | CRUD anggota, foto, bio, fokus gambar, status tampil. | `[SELESAI]` |
 | Karya | CRUD karya, kategori/divisi, gambar, fokus + zoom, tautan, visibilitas. | `[SELESAI]` |
 | Artikel | CRUD artikel, editor HTML, unggah gambar, impor `.docx`, sanitasi HTML, soft delete. | `[SELESAI]` |
@@ -131,6 +132,7 @@ Prinsip yang tidak boleh dilanggar:
 | Tailwind CSS | `^4.0.0` + `@tailwindcss/vite` | `package.json` |
 | `laravel-vite-plugin` | `^2.0.0` | `package.json` |
 | `motion` | `^13.4.0` | `package.json` |
+| React95 + 98.css | `@react95/core`, `98.css`, React 19 | `package.json` |
 | Axios | `^1.11.0` | `package.json` |
 | Database produksi | MySQL/MariaDB | `.env`, `config/database.php`, docs deploy |
 | Database test | SQLite `:memory:` | `phpunit.xml` |
@@ -217,6 +219,7 @@ tests/Feature/                                  # 17 file test feature
 Semua di prefix `/dashboard`, middleware `auth` + `throttle:dashboard`, lalu permission per route:
 
 - Dashboard: `/dashboard`, `/dashboard/search`, `/dashboard/sessions`
+- Miscellaneous: `/dashboard/miscellaneous` (katalog, upload, approval, dan viewer tersandbox)
 - Media: `/dashboard/media`, `/dashboard/site-media`, `/dashboard/media-compressor`
 - Artikel: `/dashboard/articles` (+ impor docx, unggah gambar)
 - Anggota: `/dashboard/members`
@@ -244,6 +247,7 @@ Semua di prefix `/dashboard`, middleware `auth` + `throttle:dashboard`, lalu per
 - Rekrutmen dinamis.
 - Aspirasi anonim.
 - Media compressor + Jernih gambar + Jernih video (client-side).
+- Menu Miscellaneous untuk mini-app HTML dan URL HTTPS dalam jendela desktop; PHP lokal tidak dieksekusi tanpa runtime terisolasi.
 - SEO dasar: meta, Open Graph, canonical, sitemap, robots.
 - Google Search Console sudah terverifikasi dan sitemap berstatus "Sukses" (7 halaman ditemukan) menurut riwayat percakapan. `[BELUM VERIFIKASI]` untuk status terbaru.
 - Perbaikan memory limit produksi dan pipeline gambar.
@@ -255,11 +259,10 @@ Semua di prefix `/dashboard`, middleware `auth` + `throttle:dashboard`, lalu per
 - Banyak gambar produksi dilaporkan hilang/rusak.
 - Favicon belum muncul di halaman error/maintenance; favicon produksi sempat 0 byte.
 - 2 test keamanan gagal secara lokal (penyebab: `APP_URL` HTTPS di `.env`, lihat `TODO.md`).
-- `resources/js/app.js` mengimpor modul Flappy Bird yang tidak ada, sehingga build Vite berpotensi gagal (lihat `TODO.md`).
+- Eksekusi PHP mini-app menunggu runtime terisolasi; ZIP belum teruji dengan ekstensi `ZipArchive` di lingkungan ini.
 
 ### Direncanakan / belum ada implementasi
 
-- Tidak ada permintaan fitur baru yang tercatat resmi setelah handover ini.
 - Ide-ide di `TODO.md` bagian "Usulan" berstatus usulan, bukan komitmen.
 
 ---

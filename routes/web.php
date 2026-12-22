@@ -10,6 +10,7 @@ use App\Http\Controllers\FaqController;
 use App\Http\Controllers\InboxController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\MemberController;
+use App\Http\Controllers\MiscellaneousController;
 use App\Http\Controllers\PublicArticleController;
 use App\Http\Controllers\PublicWorksController;
 use App\Http\Controllers\RecruitmentController;
@@ -81,6 +82,15 @@ Route::middleware(['auth', 'throttle:dashboard'])->prefix('dashboard')->name('da
     Route::get('/search', [DashboardController::class, 'search'])->middleware(HasPermission::class.':dashboard.view')->name('search');
     Route::get('/sessions', [DashboardController::class, 'sessions'])->middleware([HasPermission::class.':settings.manage', RequireDeveloper::class])->name('sessions');
     Route::delete('/sessions', [DashboardController::class, 'revokeSessions'])->middleware([HasPermission::class.':settings.manage', RequireDeveloper::class, 'throttle:10,1'])->name('sessions.revoke');
+
+    Route::get('miscellaneous', [MiscellaneousController::class, 'index'])->middleware(HasPermission::class.':dashboard.view')->name('miscellaneous.index');
+    Route::post('miscellaneous/apps', [MiscellaneousController::class, 'store'])->middleware([HasPermission::class.':dashboard.view', RequireDeveloper::class, 'throttle:10,1'])->name('miscellaneous.store');
+    Route::patch('miscellaneous/apps/{app}/status', [MiscellaneousController::class, 'updateStatus'])->middleware([HasPermission::class.':dashboard.view', RequireDeveloper::class])->name('miscellaneous.status');
+    Route::delete('miscellaneous/apps/{app}', [MiscellaneousController::class, 'destroy'])->middleware([HasPermission::class.':dashboard.view', RequireDeveloper::class, 'throttle:10,1'])->name('miscellaneous.destroy');
+    Route::get('miscellaneous/apps/{app}/content/{path?}', [MiscellaneousController::class, 'content'])
+        ->middleware(HasPermission::class.':dashboard.view')
+        ->where('path', '.*')
+        ->name('miscellaneous.content');
 
     Route::get('media', [MediaController::class, 'index'])->middleware(HasPermission::class.':gallery.view')->name('media.index');
     Route::post('media', [MediaController::class, 'store'])->middleware(HasPermission::class.':gallery.manage')->name('media.store');

@@ -44,13 +44,14 @@ Project lokal sudah berjalan di `http://127.0.0.1:8000` dengan database lokal `a
 | P0 | Favicon tidak muncul di halaman error/maintenance | `[SEBAGIAN]` (link sudah ada di layout error; verifikasi produksi tersisa) |
 | P1 | Gambar body HugeRTE kehilangan `src` saat disimpan (URL absolut vs sanitizer) | `[TERBUKA]` |
 | P1 | `Ctrl+S` di Article Studio selalu menyimpan sebagai draf | `[TERBUKA]` |
+| P1 | Runtime PHP terisolasi untuk aplikasi Miscellaneous | `[TERBUKA]` (PHP tersimpan privat, eksekusi tetap dinonaktifkan sampai runtime terisolasi tersedia) |
 | P2 | 2 test gagal karena ekspektasi lama (`ArticleTest`, `PublicSiteTest`) | `[TERBUKA]` |
 | P1 | `resources/js/app.js` mengimpor modul Flappy Bird yang tidak ada | `[SELESAI]` (16 Des 2026: impor sudah dihapus, build sukses) |
 | P1 | Teks ` ;..` muncul di halaman 404 | `[SELESAI]` (16 Des 2026: source & render bersih) |
 | P1 | Lorem ipsum sementara di kartu karya | `[TERBUKA]` |
 | P2 | Panel penulis artikel baru menampilkan “Penulis artikel” sampai reload | `[TERBUKA]` |
 | P2 | Pratinjau artikel belum disanitasi; HugeRTE/anime.js bergantung CDN | `[TERBUKA]` |
-| P2 | `public/build` tidak sinkron dengan source (JS cocok, CSS berbeda) dan tidak direferensikan view | `[TERBUKA]` |
+| P2 | `public/build` tidak sinkron dengan source | `[SELESAI LOKAL]` (22 Des 2026: build Vite sukses dan entrypoint Miscellaneous direferensikan dengan `@vite`) |
 | P2 | Verifikasi symlink `public/storage` produksi | `[TERBUKA]` |
 | P2 | Dokumentasikan kredensial/nama database final | `[TERBUKA]` |
 | P2 | Pastikan `memory_limit=512M` bertahan setelah restart | `[TERBUKA]` |
@@ -407,14 +408,12 @@ $smagaDesc = fn (string $desc) => trim($desc) !== '' ? $desc : $smagaSementaraDe
 
 ## 4. P2 - Kualitas dan operasional
 
-### 4.1 Sinkronkan `public/build`
+### 4.1 Sinkronkan `public/build` `[SELESAI LOKAL 22 Des 2026]`
 
-**Temuan 16 Des 2026:** build percobaan ke folder sementara sukses. JS `app-DMsN-rLE.js` identik dengan manifest, tetapi CSS build baru (`app-AsxB7lmd.css`, 48.23 kB) berbeda dari manifest saat ini (`app-DffL178V.css`, 62.7 kB). Tidak ditemukan `@vite`/referensi `build/assets` di view; semua halaman yang diperiksa memakai CSS/JS inline + CDN. File CSS lama (`app-BF5zDjFK.css`, `app-D6nK6-_h.css`) masih tertinggal di `public/build/assets`. Perlu keputusan user: sinkronkan build, hapus bundle yang tidak dipakai, atau biarkan.
-
-- Setelah memperbaiki `app.js`, build ulang.
-- Pastikan `public/build/manifest.json` ada.
-- Deploy folder `public/build` bersama kode.
-- Jangan mengunggah `node_modules/`.
+- `npm run build` berhasil setelah entrypoint React Miscellaneous ditambahkan.
+- `resources/views/admin/miscellaneous.blade.php` memakai `@vite('resources/js/miscellaneous.jsx')`; halaman memakai manifest dan aset hasil build.
+- `public/build` tetap harus disertakan dalam paket rilis setelah build. Folder ini diabaikan Git, jadi pastikan proses packaging mengambil aset hasil build dari workspace.
+- Jangan mengunggah `node_modules/` atau mengedit file hasil build secara manual.
 
 ### 4.2 Verifikasi symlink `public/storage` produksi
 
@@ -492,10 +491,19 @@ Putuskan: hapus, arsipkan, atau integrasikan dengan benar.
 - **Pratinjau:** `buildPreviewHtml()` memakai HTML editor tanpa sanitasi di Blob tab baru. Pertimbangkan sanitasi server-side (mis. endpoint preview) atau sandbox iframe, dan tambahkan fallback/pesan yang jelas bila CDN HugeRTE gagal dimuat.
 - **Autosave/working copy:** belum ada; pertimbangkan draft lokal atau revisi bila disetujui user.
 
-### 4.10 Konsistensi build dan aset (P2, temuan 16 Des 2026)
+### 4.10 Konsistensi build dan aset `[SELESAI LOKAL 22 Des 2026]`
 
-- Putuskan apakah `public/build` masih diperlukan; saat ini tidak ada referensi `@vite`/`build/assets` di view.
-- Bila dipertahankan: sinkronkan ulang dengan `npm run build`, hapus file CSS lama yang tidak direferensikan, dan tambahkan pengecekan build di checklist rilis.
+Entrypoint Miscellaneous menggunakan Vite dan build lokal sudah sinkron. Pertahankan `npm run build` serta sertakan `public/build` pada paket rilis.
+
+### 4.11 Verifikasi ZIP dengan ekstensi `ZipArchive`
+
+PHP CLI pada lingkungan ini tidak memiliki ekstensi ZIP. Jalur yang menolak ZIP dengan pesan yang jelas sudah tercakup test; ekstraksi ZIP valid serta kasus path traversal/symlink tetap perlu dijalankan pada lingkungan yang memiliki `ZipArchive`.
+
+### 4.12 Runtime PHP terisolasi untuk Miscellaneous
+
+- File PHP diunggah ke penyimpanan privat, tetapi tidak dieksekusi dan tidak dapat diaktifkan.
+- Jangan menjalankan file tersebut melalui Laravel/PHP-FPM.
+- Implementasi hanya dapat dilanjutkan setelah runtime/container terisolasi tersedia dan endpoint integrasinya disepakati.
 
 ---
 
