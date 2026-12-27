@@ -579,9 +579,8 @@ Dokumen berikut tersedia di repository untuk kebutuhan pengembangan dan pemeliha
 
 README ini ditujukan sebagai titik masuk bagi developer baru. Untuk keputusan implementasi dan kondisi terbaru yang lebih rinci, rujuk dokumen terkait di atas.
 
-## Lisensi
-
-Lisensi proyek belum ditetapkan secara eksplisit pada metadata repository. Jangan menganggap kode ini berlisensi MIT atau lisensi open-source tertentu sebelum file `LICENSE` dan kebijakan pemilik repository ditentukan.
+## NOTE dari penganggung jawab
+ -
 
 ---
 
