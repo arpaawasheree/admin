@@ -562,6 +562,37 @@ Buat Pull Request ke branch utama setelah perubahan siap ditinjau.
 - [ ] Tampilan desktop dan mobile sudah diperiksa jika UI berubah.
 - [ ] Dokumentasi diperbarui jika perilaku atau setup aplikasi berubah.
 
+---
+Kontribusi
+Kontribusi dilakukan melalui koordinasi dengan tim pengembang.
+1. Periksa branch dan perubahan terbaru sebelum mulai bekerja.
+2. Pastikan pekerjaan tidak berbenturan dengan perubahan developer lain.
+3. Buat branch terpisah untuk fitur atau perbaikan yang cukup besar.
+4. Ikuti pola penulisan kode yang sudah digunakan proyek.
+5. Jalankan test dan periksa perubahan sebelum commit.
+6. Sertakan ringkasan perubahan saat membuat Pull Request.
+<details>
+  <summary><strong>Contoh format ringkasan Pull Request</strong></summary>
+    
+    
+```
+## Ringkasan
+Jelaskan perubahan yang dibuat.
+
+## Jenis perubahan
+- [ ] Feature
+- [ ] Bug fix
+- [ ] Refactor
+- [ ] Documentation
+
+## Pengujian
+Jelaskan test atau pemeriksaan yang sudah dijalankan.
+
+## Catatan tambahan
+Tambahkan informasi yang perlu diketahui reviewer.
+```
+</details>
+
 ## Dokumentasi Internal
 
 Dokumen berikut tersedia di repository untuk kebutuhan pengembangan dan pemeliharaan.
