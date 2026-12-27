@@ -2,12 +2,6 @@
 @section('title', 'Hak Akses')
 
 @section('content')
-<style>
-    .role-check{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;cursor:pointer;border-radius:10px}
-    .role-check input{width:20px;height:20px;accent-color:var(--ocean);cursor:pointer;margin:0}
-    .role-check input:disabled{cursor:not-allowed}
-    .role-check:focus-within{outline:3px solid var(--cyan);outline-offset:2px}
-</style>
 <div class="panel">
     <p class="muted">Developer memegang 21 izin penuh dan tidak dapat dikurangi. Matriks Penanggung Jawab dan Member di bawah tersimpan di DB dan berlaku nyata di server.</p>
     <div style="overflow:auto">
@@ -23,7 +17,7 @@
 
 <script>
 (() => {
-    // Akses UI (modal/toast/confirm) WAJIB lewat A.* saat dipanggil; jangan didestruktur.
+    // Akses UI (modal/toast/confirm) WAJIB lewat A.* saat dipanggil — jangan didestruktur.
     const A = window.Admin;
     const { get, send, esc } = A;
     // Kunci stabil berbasis slug agar ganti nama tampilan tidak merusak matriks.
@@ -40,9 +34,9 @@
             const has = (slug, perm) => new Set(((bySlug[slug] && bySlug[slug].permissions) || []).map(p => p.name)).has(perm);
             document.getElementById('rows').innerHTML = allPerms.map(p =>
                 `<tr><td><strong>${esc(p.name)}</strong><br><small class="muted">${esc(p.label || '')}</small></td>
-                <td><label class="role-check"><input type="checkbox" checked disabled aria-label="Developer ${esc(p.name)}"></label></td>`
+                <td><input type="checkbox" checked disabled aria-label="Developer ${esc(p.name)}"></td>`
                 + COLS.map(c =>
-                    `<td><label class="role-check"><input type="checkbox" data-role="${c.slug}" value="${p.id}" ${has(c.slug, p.name) ? 'checked' : ''} aria-label="${esc(c.label)} ${esc(p.name)}"></label></td>`
+                    `<td><input type="checkbox" data-role="${c.slug}" value="${p.id}" ${has(c.slug, p.name) ? 'checked' : ''} aria-label="${esc(c.label)} ${esc(p.name)}"></td>`
                 ).join('') + `</tr>`
             ).join('');
         } catch (e) {

@@ -47,7 +47,7 @@
 
 <style>
     .article-skel{position:fixed;inset:0;z-index:180;overflow-y:auto;padding:clamp(12px,2.4vw,26px) 1rem 2rem;
-    background:rgba(247,251,254,.97);
+    background:rgba(247,251,254,.52);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
     font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overscroll-behavior:contain}
     .article-skel[hidden]{display:none}
     .article-skel-status{display:flex;align-items:center;gap:8px;width:fit-content;margin:0 auto 12px;padding:6px 14px;
@@ -55,9 +55,10 @@
     font-size:.76rem;font-weight:800;letter-spacing:.03em;line-height:1.5;box-shadow:0 12px 30px -20px rgba(0,88,140,.55)}
     .article-skel-dot{width:8px;height:8px;border-radius:50%;background:#00A8E8;flex:none;animation:askelPulse 1s ease-in-out infinite}
     .article-skel-frame{max-width:1080px;margin:0 auto;padding:clamp(18px,3vw,42px);border-radius:clamp(22px,2.8vw,34px);
-    background:#fff;
-    border:1px solid rgba(0,119,182,.14);
-    box-shadow:0 28px 60px -48px rgba(0,88,140,.5);
+    background:linear-gradient(155deg,rgba(255,255,255,.8),rgba(255,255,255,.52));
+    border:1px solid rgba(255,255,255,.92);
+    box-shadow:0 0 0 1px rgba(0,119,182,.12),0 36px 80px -52px rgba(0,88,140,.55),inset 0 1px 0 rgba(255,255,255,.92);
+    -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
     animation:askelIn .22s ease-out}
     .askel-bar,.askel-circle,.askel-hero{position:relative;display:block;overflow:hidden;background:rgba(0,119,182,.11)}
     .askel-bar{height:12px;border-radius:999px}

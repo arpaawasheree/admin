@@ -29,7 +29,7 @@
 
 <script>
 (() => {
-    // Akses UI (modal/toast/confirm) WAJIB lewat A.* saat dipanggil; jangan didestruktur.
+    // Akses UI (modal/toast/confirm) WAJIB lewat A.* saat dipanggil — jangan didestruktur.
     const A = window.Admin;
     const { get, sendForm, esc, storageUrl } = A;
     let page = 1;
@@ -46,7 +46,7 @@
             const rows = d.data.data || [];
             document.getElementById('rows').innerHTML = rows.map(m => {
                 const img = photoUrl(m);
-                return `<tr><td>${img ? `<img src="${esc(img)}" alt="${esc(m.image_alt || '')}" width="48" height="48" style="object-fit:cover;object-position:${Number(m.focal_x ?? 50)}% ${Number(m.focal_y ?? 50)}%;border-radius:50%" loading="lazy" onerror="this.style.display='none'">` : '<span class="muted">-</span>'}</td>`
+                return `<tr><td>${img ? `<img src="${esc(img)}" alt="${esc(m.image_alt || '')}" width="48" height="48" style="object-fit:cover;object-position:${Number(m.focal_x ?? 50)}% ${Number(m.focal_y ?? 50)}%;border-radius:50%" loading="lazy" onerror="this.style.display='none'">` : '<span class="muted">—</span>'}</td>`
                     + `<td><strong>${esc(m.name)}</strong>${m.ig ? `<br><small class="muted">@${esc(m.ig)}</small>` : ''}</td>`
                     + `<td><small>${esc(m.division || '-')}</small></td><td><small>${esc(m.role || '-')}</small></td>`
                     + `<td><small>${esc(m.batch || '-')}</small></td>`
@@ -83,7 +83,7 @@
             <div class="grid2"><div><label for="fOrder">Urutan tampil</label><input id="fOrder" type="number" min="0" max="10000" value="${esc(m.order ?? 0)}"></div>
             <div><label for="fVis">Status</label><select id="fVis"><option value="1">Tampil publik</option><option value="0">Sembunyi</option></select></div></div>
             <label for="fPhoto">Foto (jpg/png/webp, maks 2 MB, portrait 3:4 ideal 960×1280)</label><input id="fPhoto" type="file" accept=".jpg,.jpeg,.png,.webp">
-            <div id="memberImagePreview">${m.image ? `<img src="${esc(photoUrl(m))}" alt="Pratinjau foto anggota" width="128" height="160" style="width:128px;height:160px;object-fit:cover;object-position:${Number(m.focal_x ?? 50)}% ${Number(m.focal_y ?? 50)}%;border-radius:12px">` : ''}</div>
+            <div id="memberImagePreview">${m.image ? `<img src="${esc(photoUrl(m))}" alt="" style="width:128px;height:160px;object-fit:cover;object-position:${Number(m.focal_x ?? 50)}% ${Number(m.focal_y ?? 50)}%;border-radius:12px">` : ''}</div>
             <label for="fImageAlt">Deskripsi foto (alt)</label><input id="fImageAlt" value="${esc(m.image_alt || '')}" maxlength="255">
             <div class="grid2"><div><label for="fFocalX">Fokus horizontal: <output id="fFocalXValue">${Number(m.focal_x ?? 50)}%</output></label><input id="fFocalX" type="range" min="0" max="100" value="${Number(m.focal_x ?? 50)}"></div>
             <div><label for="fFocalY">Fokus vertikal: <output id="fFocalYValue">${Number(m.focal_y ?? 50)}%</output></label><input id="fFocalY" type="range" min="0" max="100" value="${Number(m.focal_y ?? 50)}"></div></div>
@@ -108,7 +108,7 @@
             const file = event.target.files[0];
             if (!file) return;
             const url = URL.createObjectURL(file);
-            document.getElementById('memberImagePreview').innerHTML = `<img src="${url}" alt="Pratinjau foto anggota" width="128" height="160" style="width:128px;height:160px;object-fit:cover;border-radius:12px">`;
+            document.getElementById('memberImagePreview').innerHTML = `<img src="${url}" alt="" style="width:128px;height:160px;object-fit:cover;border-radius:12px">`;
         });
         document.getElementById('mCancel').onclick = () => A.closeModal();
         document.getElementById('mSave').onclick = async (ev) => {

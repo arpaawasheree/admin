@@ -20,7 +20,7 @@
 
 <script>
 (() => {
-    // Akses UI WAJIB lewat A.* saat dipanggil; jangan didestruktur.
+    // Akses UI WAJIB lewat A.* saat dipanggil — jangan didestruktur.
     const A = window.Admin;
     const { get, esc, fmtTanggal } = A;
     let page = 1;

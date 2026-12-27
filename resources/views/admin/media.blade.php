@@ -3,7 +3,7 @@
 
 @section('content')
 <div class="panel">
-    <div class="toolbar" role="group" aria-label="Jenis media">
+    <div class="toolbar" role="tablist" aria-label="Jenis media">
         <button class="btn btn-glass btn-sm" type="button" data-action="tab" data-id="hero" id="tabHero">Foto Hero</button>
         <button class="btn btn-glass btn-sm" type="button" data-action="tab" data-id="gallery" id="tabGallery">Galeri</button>
         <button class="btn btn-glass btn-sm" type="button" data-action="tab" data-id="spotlight" id="tabSpot">Sorotan</button>
@@ -45,7 +45,7 @@
 
 <script>
 (() => {
-    // Akses UI (modal/toast/confirm) WAJIB lewat A.* saat dipanggil; jangan didestruktur.
+    // Akses UI (modal/toast/confirm) WAJIB lewat A.* saat dipanggil — jangan didestruktur.
     const A = window.Admin;
     const { get, send, sendForm, esc, storageUrl } = A;
     const CAN_WRITE = @json(auth()->user()?->hasPermission('gallery.manage'));
@@ -66,9 +66,7 @@
         document.getElementById('panelSite').hidden = kind === 'files';
         document.getElementById('panelFiles').hidden = kind !== 'files';
         for (const [btn, k] of [['tabHero', 'hero'], ['tabGallery', 'gallery'], ['tabSpot', 'spotlight'], ['tabFiles', 'files']]) {
-            const active = kind === k;
-            document.getElementById(btn).classList.toggle('btn-primary', active);
-            document.getElementById(btn).setAttribute('aria-pressed', String(active));
+            document.getElementById(btn).classList.toggle('btn-primary', kind === k);
         }
         document.getElementById('siteHint').textContent = HINTS[kind] || '';
     }
@@ -84,10 +82,10 @@
                 const info = kind === 'hero'
                     ? `<strong>${esc(m.description || '(tanpa keterangan)')}</strong><br><small class="muted">${esc(m.label || '')}</small>`
                     : `<strong>${esc(m.title || '(tanpa judul)')}</strong><br><small class="muted">${esc(m.category || '')} · ${esc(m.label || '')}</small>`;
-                return `<tr><td>${src ? `<img src="${esc(src)}" alt="${esc(m.image_alt || 'Pratinjau gambar')}" width="72" height="48" style="object-fit:cover;object-position:${Number(m.focal_x ?? 50)}% ${Number(m.focal_y ?? 50)}%;border-radius:8px" loading="lazy" onerror="this.style.display='none'">` : '<span class="muted">-</span>'}</td>`
+                return `<tr><td>${src ? `<img src="${esc(src)}" alt="${esc(m.image_alt || '')}" width="72" height="48" style="object-fit:cover;object-position:${Number(m.focal_x ?? 50)}% ${Number(m.focal_y ?? 50)}%;border-radius:8px" loading="lazy" onerror="this.style.display='none'">` : '<span class="muted">—</span>'}</td>`
                     + `<td>${info}</td><td><small>#${esc(m.order ?? 0)}</small>${CAN_WRITE ? `<br><button type="button" class="btn btn-glass btn-sm" data-action="site-up" data-id="${m.id}" aria-label="Naik">↑</button> <button type="button" class="btn btn-glass btn-sm" data-action="site-down" data-id="${m.id}" aria-label="Turun">↓</button>` : ''}</td>`
                     + `<td><span class="tag ${m.visible ? 'ok' : ''}">${m.visible ? 'tampil' : 'sembunyi'}</span></td>`
-                    + `<td>${CAN_WRITE ? `<button type="button" class="btn btn-glass btn-sm" data-action="site-edit" data-id="${m.id}">Ubah</button> <button type="button" class="btn btn-danger btn-sm" data-action="site-del" data-id="${m.id}">Hapus</button>` : '<span class="muted">-</span>'}</td></tr>`;
+                    + `<td>${CAN_WRITE ? `<button type="button" class="btn btn-glass btn-sm" data-action="site-edit" data-id="${m.id}">Ubah</button> <button type="button" class="btn btn-danger btn-sm" data-action="site-del" data-id="${m.id}">Hapus</button>` : '<span class="muted">—</span>'}</td></tr>`;
             }).join('') || '<tr><td colspan="5" class="muted">Belum ada gambar.</td></tr>';
             const p = d.data;
             document.getElementById('sitePager').innerHTML =
@@ -113,7 +111,7 @@
         const isGallery = (m.kind || kind) === 'gallery';
         if (!A.openModal(id ? 'Ubah gambar' : 'Gambar baru (' + kind + ')', `
             <div id="mErrSite"></div>
-            <div id="sitePrev">${m.image && imgSrc(m.image) ? `<img src="${esc(imgSrc(m.image))}" alt="${esc(m.image_alt || 'Pratinjau gambar')}" width="800" height="600" style="width:100%;max-height:220px;object-fit:cover;object-position:${Number(m.focal_x ?? 50)}% ${Number(m.focal_y ?? 50)}%;border-radius:12px" onerror="this.style.display='none'">` : ''}</div>
+            <div id="sitePrev">${m.image && imgSrc(m.image) ? `<img src="${esc(imgSrc(m.image))}" alt="${esc(m.image_alt || '')}" style="width:100%;max-height:220px;object-fit:cover;object-position:${Number(m.focal_x ?? 50)}% ${Number(m.focal_y ?? 50)}%;border-radius:12px" onerror="this.style.display='none'">` : ''}</div>
             ${isHero ? `<label for="sDesc">Keterangan/caption</label><input id="sDesc" value="${esc(m.description || '')}" maxlength="200"><label for="sLabel">Lencana/badge</label><input id="sLabel" value="${esc(m.label || '')}" maxlength="100">` : ''}
             ${isGallery ? `<label for="sTitle">Judul</label><input id="sTitle" value="${esc(m.title || '')}" maxlength="200"><div class="grid2"><div><label for="sCat">Kategori</label><select id="sCat"><option>Jurnalistik</option><option>Desain Grafis</option><option>Programming</option><option>Kolaborasi</option></select></div><div><label for="sLabel2">Label (kolom tanggal lama)</label><input id="sLabel2" value="${esc(m.label || '')}" maxlength="100" placeholder="mis. Tech Lab"></div></div><label for="sDesc2">Deskripsi</label><textarea id="sDesc2" maxlength="1000">${esc(m.description || '')}</textarea>` : ''}
             ${(!isHero && !isGallery) ? `<label for="sTitle3">Judul</label><input id="sTitle3" value="${esc(m.title || '')}" maxlength="200"><label for="sLabel3">Label/meta</label><input id="sLabel3" value="${esc(m.label || '')}" maxlength="100">` : ''}
@@ -122,7 +120,7 @@
             <div><label for="sFocalY">Fokus vertikal: <output id="sFocalYValue">${Number(m.focal_y ?? 50)}%</output></label><input id="sFocalY" type="range" min="0" max="100" value="${Number(m.focal_y ?? 50)}"></div></div>
             <div class="grid2"><div><label for="sOrder">Urutan</label><input id="sOrder" type="number" min="0" value="${esc(m.order ?? 0)}"></div>
             <div><label for="sVis">Status</label><select id="sVis"><option value="1">Tampil</option><option value="0">Sembunyi</option></select></div></div>
-            <label for="sImg">Gambar (jpg/png/webp, maks 2 MB)${id ? ' (kosongkan bila tidak diganti)' : ''}</label><input id="sImg" type="file" accept=".jpg,.jpeg,.png,.webp">
+            <label for="sImg">Gambar (jpg/png/webp, maks 2 MB)${id ? ' — kosongkan bila tidak diganti' : ''}</label><input id="sImg" type="file" accept=".jpg,.jpeg,.png,.webp">
             <p class="muted" style="font-size:.78rem">${esc(HINTS[m.kind || kind] || '')}</p>
             <div class="row"><button class="btn btn-glass" id="mCancel" type="button">Batal</button><button class="btn btn-primary" id="mSave" type="button">Simpan</button></div>`)) {
             A.showToast('Form gagal dibuka. Refresh halaman lalu coba lagi.');
@@ -146,7 +144,7 @@
             if (!file) return;
             const preview = document.getElementById('sitePrev');
             const url = URL.createObjectURL(file);
-            preview.innerHTML = `<img src="${url}" alt="Pratinjau gambar" width="800" height="600" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px">`;
+            preview.innerHTML = `<img src="${url}" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px">`;
         });
         document.getElementById('mCancel').onclick = () => A.closeModal();
         document.getElementById('mSave').onclick = async (ev) => {
@@ -206,7 +204,7 @@
             document.getElementById('usage').textContent = 'Terpakai: ' + fmt(d.storage_bytes || 0);
             const rows = d.data.data || [];
             document.getElementById('rows').innerHTML = rows.map(m =>
-                `<tr><td><img src="${esc(storageUrl(m.path))}" alt="Pratinjau ${esc(m.filename || 'media')}" width="64" height="48" style="object-fit:cover;border-radius:8px" loading="lazy" onerror="this.style.display='none'"></td><td><strong>${esc(m.filename)}</strong><br><small class="muted">${esc(m.mime || '')}</small></td><td>${fmt(m.size || 0)}</td><td>${CAN_WRITE ? `<button type="button" class="btn btn-danger btn-sm" data-action="del" data-id="${m.id}">Hapus</button>` : '<span class="muted">-</span>'}</td></tr>`
+                `<tr><td><img src="${esc(storageUrl(m.path))}" alt="" width="64" height="48" style="object-fit:cover;border-radius:8px" loading="lazy" onerror="this.style.display='none'"></td><td><strong>${esc(m.filename)}</strong><br><small class="muted">${esc(m.mime || '')}</small></td><td>${fmt(m.size || 0)}</td><td>${CAN_WRITE ? `<button type="button" class="btn btn-danger btn-sm" data-action="del" data-id="${m.id}">Hapus</button>` : '<span class="muted">—</span>'}</td></tr>`
             ).join('') || '<tr><td colspan="4" class="muted">Belum ada media.</td></tr>';
             const p = d.data;
             document.getElementById('pager').innerHTML =

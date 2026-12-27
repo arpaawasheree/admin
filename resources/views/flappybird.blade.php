@@ -15,14 +15,7 @@ if (basename($_SERVER['PHP_SELF']) === basename(__FILE__)) {
             70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(243, 156, 18, 0); }
             100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(243, 156, 18, 0); }
         }
-        .flappy-fab { transition: transform 0.2s ease; }
-        .flappy-fab:hover { transform: scale(1.08); }
-        .flappy-fab:focus-visible, .flappy-close:focus-visible, .flappy-canvas:focus-visible { outline: 3px solid #fde047; outline-offset: 3px; }
-        .flappy-close:hover { background-color: #dc2626 !important; }
-        @media (prefers-reduced-motion: reduce) {
-            .flappy-fab { animation: none !important; }
-            .flappy-fab:hover { transform: none; }
-        }
+        .flappy-btn-hover:hover { transform: scale(1.1) !important; transition: transform 0.2s; }
     `;
     document.head.appendChild(style);
 
@@ -45,49 +38,38 @@ if (basename($_SERVER['PHP_SELF']) === basename(__FILE__)) {
         }
     }
 
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.innerHTML = '🎮';
-    btn.className = 'flappy-btn-hover flappy-fab';
-    btn.setAttribute('aria-label', 'Buka permainan Flappy Bird');
+    const btn = document.createElement('div');
+    btn.innerHTML = '🎮'; btn.className = 'flappy-btn-hover';
     Object.assign(btn.style, {
         position: 'fixed', bottom: '25px', right: '25px', width: '65px', height: '65px',
-        borderRadius: '18px', backgroundColor: '#025beb', color: 'white', display: 'flex',
-        justifyContent: 'center', alignItems: 'center', fontSize: '30px', cursor: 'pointer',
-        border: '2px solid rgba(255,255,255,.55)', zIndex: '2147483646',
-        animation: 'flappyPulse 2.4s ease-out 3'
+        borderRadius: '50%', backgroundColor: '#025beb', color: 'white', display: 'flex', 
+        justifyContent: 'center', alignItems: 'center', fontSize: '32px', cursor: 'pointer', 
+        zIndex: '2147483646', animation: 'flappyPulse 2s infinite'
     });
     document.body.appendChild(btn);
 
     const modal = document.createElement('div');
-    modal.setAttribute('role', 'dialog');
-    modal.setAttribute('aria-modal', 'true');
-    modal.setAttribute('aria-label', 'Permainan Flappy Bird');
     Object.assign(modal.style, {
         position: 'fixed', top: '0', left: '0', width: '100vw', height: '100vh',
-        backgroundColor: 'rgba(15, 23, 42, 0.86)', zIndex: '2147483647', display: 'none',
-        justifyContent: 'center', alignItems: 'center', flexDirection: 'column'
+        backgroundColor: 'rgba(15, 23, 42, 0.75)', zIndex: '2147483647', display: 'none', 
+        justifyContent: 'center', alignItems: 'center', flexDirection: 'column', backdropFilter: 'blur(8px)'
     });
     document.body.appendChild(modal);
 
     const canvas = document.createElement('canvas');
     canvas.width = 340; canvas.height = 500;
-    canvas.className = 'flappy-canvas';
-    canvas.tabIndex = 0;
-    canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', 'Layar permainan Flappy Bird. Tekan Spasi atau klik untuk terbang.');
     Object.assign(canvas.style, { backgroundColor: '#70c5ce', border: '5px solid #fff', borderRadius: '16px', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' });
     modal.appendChild(canvas);
 
     const closeBtn = document.createElement('button');
-    closeBtn.type = 'button';
-    closeBtn.className = 'flappy-close';
     closeBtn.innerText = 'Kembali ke Web';
     Object.assign(closeBtn.style, {
-        marginTop: '20px', padding: '0 24px', minHeight: '44px', cursor: 'pointer', backgroundColor: '#ef4444',
-        color: 'white', border: 'none', borderRadius: '14px', fontSize: '16px', fontWeight: 'bold',
+        marginTop: '20px', padding: '12px 24px', cursor: 'pointer', backgroundColor: '#ef4444', 
+        color: 'white', border: 'none', borderRadius: '25px', fontSize: '16px', fontWeight: 'bold', 
         boxShadow: '0 4px 6px rgba(0,0,0,0.3)', transition: 'background 0.2s'
     });
+    closeBtn.onmouseover = () => closeBtn.style.backgroundColor = '#dc2626';
+    closeBtn.onmouseout = () => closeBtn.style.backgroundColor = '#ef4444';
     modal.appendChild(closeBtn);
 
     const ctx = canvas.getContext('2d');
@@ -101,10 +83,10 @@ if (basename($_SERVER['PHP_SELF']) === basename(__FILE__)) {
 
     function drawBird() {
         ctx.save(); ctx.translate(bird.x, bird.y);
-        if(currentState === state.game || currentState === state.over) { bird.rotation = Math.min(Math.PI / 4, Math.max(-Math.PI / 4, (bird.speed * 0.1))); }
+        if(currentState === state.game || currentState === state.over) { bird.rotation = Math.min(Math.PI / 4, Math.max(-Math.PI / 4, (bird.speed * 0.1))); } 
         else { bird.rotation = 0; bird.y = 150 + Math.sin(frames * 0.1) * 5; }
         ctx.rotate(bird.rotation);
-
+        
         ctx.fillStyle = '#f1c40f'; ctx.beginPath(); ctx.ellipse(0, 0, 17, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.stroke();
         let wingY = (currentState === state.game && frames % 10 < 5) ? -5 : 0;
         ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(-5, wingY, 8, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -172,36 +154,13 @@ if (basename($_SERVER['PHP_SELF']) === basename(__FILE__)) {
 
     function loop() { update(); draw(); frames++; reqId = requestAnimationFrame(loop); }
     function flap() {
-        if (currentState === state.getReady || currentState === state.game) { currentState = state.game; playSound('flap'); bird.speed = -bird.jump; }
+        if (currentState === state.getReady || currentState === state.game) { currentState = state.game; playSound('flap'); bird.speed = -bird.jump; } 
         else if (currentState === state.over && bird.y >= canvas.height - 20) { pipes.position = []; score.value = 0; bird.speed = 0; bird.y = 150; bird.rotation = 0; currentState = state.getReady; }
     }
 
-    function openGame() {
-        modal.style.display = 'flex'; document.body.style.overflow = 'hidden';
-        if (!reqId) { currentState = state.getReady; loop(); }
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        canvas.focus();
-    }
-    function closeGame() {
-        modal.style.display = 'none'; document.body.style.overflow = 'auto';
-        cancelAnimationFrame(reqId); reqId = null; pipes.position = []; score.value = 0; bird.y = 150; bird.speed = 0;
-        btn.focus();
-    }
-
     canvas.addEventListener('click', flap);
-    btn.addEventListener('click', openGame);
-    closeBtn.addEventListener('click', closeGame);
-    window.addEventListener('keydown', (e) => {
-        if (modal.style.display !== 'flex') return;
-        if (e.code === 'Space') { e.preventDefault(); flap(); return; }
-        if (e.key === 'Escape') { e.preventDefault(); closeGame(); return; }
-        if (e.key === 'Tab') {
-            const focusables = [canvas, closeBtn];
-            const index = focusables.indexOf(document.activeElement);
-            e.preventDefault();
-            const next = e.shiftKey ? (index <= 0 ? focusables.length - 1 : index - 1) : (index < 0 || index >= focusables.length - 1 ? 0 : index + 1);
-            focusables[next].focus();
-        }
-    });
+    window.addEventListener('keydown', (e) => { if (e.code === 'Space' && modal.style.display === 'flex') { e.preventDefault(); flap(); } });
+    btn.addEventListener('click', () => { modal.style.display = 'flex'; document.body.style.overflow = 'hidden'; if (!reqId) { currentState = state.getReady; loop(); } if (audioCtx.state === 'suspended') audioCtx.resume(); });
+    closeBtn.addEventListener('click', () => { modal.style.display = 'none'; document.body.style.overflow = 'auto'; cancelAnimationFrame(reqId); reqId = null; pipes.position = []; score.value = 0; bird.y = 150; bird.speed = 0; });
 })();
 </script>

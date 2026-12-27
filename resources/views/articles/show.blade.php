@@ -75,7 +75,7 @@
 @section('content')
 <div class="article-frame">
 <div class="article-hero">
-    <nav class="crumbs" aria-label="Remah roti">
+    <nav class="crumbs" aria-label="Remah roti" data-reveal>
         <a href="{{ route('home') }}">Beranda</a>
         <i aria-hidden="true">/</i>
         <a href="{{ route('works', ['filter' => 'artikel']) }}">Artikel</a>
@@ -84,7 +84,7 @@
     </nav>
 
     <header class="article-head">
-        <div class="chips">
+        <div class="chips" data-reveal>
             <span class="chip">{{ $article->category }}</span>
             @if($publishedLabel)
                 <span class="chip soft"><time datetime="{{ $article->published_at->toIso8601String() }}">{{ $publishedLabel }}</time></span>
@@ -92,13 +92,13 @@
             <span class="chip soft">{{ $readingTime }} menit baca</span>
         </div>
 
-        <h1>{{ $article->title }}</h1>
+        <h1 data-reveal>{{ $article->title }}</h1>
 
         @if($article->excerpt)
-            <p class="lede">{{ $article->excerpt }}</p>
+            <p class="lede" data-reveal>{{ $article->excerpt }}</p>
         @endif
 
-        <div class="meta-bar">
+        <div class="meta-bar" data-reveal>
             <div class="author">
                 <span class="avatar" aria-hidden="true">{{ $authorInitial }}</span>
                 <div>
@@ -117,8 +117,8 @@
         </div>
     </header>
 
-    <figure class="hero-figure">
-        <img class="hero-img" src="{{ $imageUrl }}" alt="{{ $imageAlt }}" width="1600" height="900" fetchpriority="high" decoding="async"
+    <figure class="hero-figure" data-reveal>
+        <img class="hero-img" src="{{ $imageUrl }}" alt="{{ $imageAlt }}" fetchpriority="high" decoding="async"
              style="object-position:{{ $article->focal_x ?? 50 }}% {{ $article->focal_y ?? 50 }}%">
         @if($article->image_alt)
             <figcaption>{{ $article->image_alt }}</figcaption>
@@ -200,7 +200,6 @@
             @foreach($related as $item)
                 <a class="rel-card" href="{{ route('articles.public.show', $item->slug) }}">
                     <img src="{{ $imageFor($item) }}" alt="{{ $item->image_alt ?: 'Ilustrasi artikel '.$item->title }}"
-                         width="800" height="500" decoding="async"
                          style="object-position:{{ $item->focal_x ?? 50 }}% {{ $item->focal_y ?? 50 }}%" loading="lazy">
                     <div class="rel-body">
                         <small>{{ $item->category }}</small>
@@ -228,7 +227,7 @@
 
 <div class="lightbox" id="articleLightbox" role="dialog" aria-modal="true" aria-label="Pratinjau gambar artikel">
     <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Tutup pratinjau gambar">✕</button>
-    <img id="lightboxImage" width="1600" height="900" alt="">
+    <img id="lightboxImage" alt="">
     <figcaption id="lightboxCaption"></figcaption>
 </div>
 @endsection
@@ -367,10 +366,7 @@
     if (lightbox && lightboxImage) {
         document.querySelectorAll('.article-body img').forEach((image) => {
             if (image.closest('a')) return;
-            image.tabIndex = 0;
-            image.setAttribute('role', 'button');
-            image.setAttribute('aria-label', 'Perbesar gambar' + (image.alt ? ': ' + image.alt : ''));
-            const openLightbox = () => {
+            image.addEventListener('click', () => {
                 lastFocused = document.activeElement;
                 lightboxImage.src = image.currentSrc || image.src;
                 lightboxImage.alt = image.alt || '';
@@ -378,29 +374,11 @@
                 lightbox.classList.add('open');
                 document.documentElement.style.overflow = 'hidden';
                 if (lightboxClose) lightboxClose.focus();
-            };
-            image.addEventListener('click', openLightbox);
-            image.addEventListener('keydown', (event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    openLightbox();
-                }
             });
         });
         if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
         lightbox.addEventListener('click', (event) => { if (event.target === lightbox) closeLightbox(); });
-        document.addEventListener('keydown', (event) => {
-            if (!lightbox.classList.contains('open')) return;
-            if (event.key === 'Escape') {
-                closeLightbox();
-                return;
-            }
-            // Jebakan fokus: satu-satunya kontrol di lightbox adalah tombol tutup.
-            if (event.key === 'Tab' && lightboxClose) {
-                event.preventDefault();
-                lightboxClose.focus();
-            }
-        });
+        document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeLightbox(); });
     }
 
     const links = Array.from(document.querySelectorAll('.toc a[href^="#"]'));

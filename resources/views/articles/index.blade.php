@@ -7,7 +7,7 @@
 <header>
     <p class="muted">Administrator Smaga · Publikasi</p>
     <h1>Artikel</h1>
-    <p class="lede">Catatan, liputan, dan tulisan yang sudah kami terbitkan.</p>
+    <p class="lede">Tulisan yang telah dipublikasikan.</p>
 </header>
 
 <div class="grid">
@@ -20,7 +20,7 @@
                         : \Illuminate\Support\Facades\Storage::disk('public')->url($article->featured_image);
                 @endphp
                 <a href="{{ route('articles.public.show', $article->slug) }}">
-                    <img src="{{ $imageUrl }}" alt="{{ $article->image_alt ?? '' }}" width="800" height="450" loading="lazy" decoding="async" style="object-position: {{ $article->focal_x ?? 50 }}% {{ $article->focal_y ?? 50 }}%">
+                    <img src="{{ $imageUrl }}" alt="{{ $article->image_alt ?? '' }}" style="object-position: {{ $article->focal_x ?? 50 }}% {{ $article->focal_y ?? 50 }}%">
                 </a>
             @endif
             <div class="card-content">

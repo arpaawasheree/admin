@@ -29,7 +29,7 @@
 
 <script>
 (() => {
-    // Akses UI (modal/toast/confirm) WAJIB lewat A.* saat dipanggil; jangan didestruktur.
+    // Akses UI (modal/toast/confirm) WAJIB lewat A.* saat dipanggil — jangan didestruktur.
     const A = window.Admin;
     const { get, send, sendForm, esc, storageUrl } = A;
     let page = 1;
@@ -46,7 +46,7 @@
             const rows = d.data.data || [];
             document.getElementById('rows').innerHTML = rows.map(w => {
                 const img = imgUrl(w);
-                return `<tr><td>${img ? `<img src="${esc(img)}" alt="${esc(w.image_alt || '')}" width="64" height="44" style="object-fit:cover;object-position:${Number(w.focal_x ?? 50)}% ${Number(w.focal_y ?? 50)}%;transform:scale(${Number(w.focal_zoom ?? 1)});transform-origin:${Number(w.focal_x ?? 50)}% ${Number(w.focal_y ?? 50)}%;border-radius:8px" loading="lazy">` : '<span class="muted">-</span>'}</td>`
+                return `<tr><td>${img ? `<img src="${esc(img)}" alt="${esc(w.image_alt || '')}" width="64" height="44" style="object-fit:cover;object-position:${Number(w.focal_x ?? 50)}% ${Number(w.focal_y ?? 50)}%;transform:scale(${Number(w.focal_zoom ?? 1)});transform-origin:${Number(w.focal_x ?? 50)}% ${Number(w.focal_y ?? 50)}%;border-radius:8px" loading="lazy">` : '<span class="muted">—</span>'}</td>`
                     + `<td><strong>${esc(w.title)}</strong><br><small class="muted">${esc(w.category || '')} · ${esc(w.label || '')}</small>${w.division === 'programming' ? `<br><small class="muted">Tag Segera hadir: <strong>${w.show_soon ? 'aktif' : 'nonaktif'}</strong></small>` : ''}</td>`
                     + `<td><small>${esc(divName[w.division] || w.division || '-')}</small></td>`
                     + `<td><small>${esc(w.year || '-')}</small></td>`
@@ -88,7 +88,7 @@
             <div class="grid2"><div><label for="fOrder">Urutan tampil</label><input id="fOrder" type="number" min="0" max="10000" value="${esc(w.order ?? 0)}"></div>
             <div><label for="fVis">Status</label><select id="fVis"><option value="1">Tampil publik</option><option value="0">Sembunyi</option></select></div></div>
             <label for="fImg">Gambar (jpg/png/webp, maks 2 MB, semua divisi landscape 16:10 ideal 1600×1000, objek penting di tengah)</label><input id="fImg" type="file" accept=".jpg,.jpeg,.png,.webp">
-            <div id="workImagePreview">${w.image ? `<img src="${esc(imgUrl(w))}" alt="Pratinjau gambar karya" width="800" height="500" style="width:100%;max-height:180px;object-fit:cover;object-position:${Number(w.focal_x ?? 50)}% ${Number(w.focal_y ?? 50)}%;transform:scale(${Number(w.focal_zoom ?? 1)});transform-origin:${Number(w.focal_x ?? 50)}% ${Number(w.focal_y ?? 50)}%;border-radius:12px">` : ''}</div>
+            <div id="workImagePreview">${w.image ? `<img src="${esc(imgUrl(w))}" alt="" style="width:100%;max-height:180px;object-fit:cover;object-position:${Number(w.focal_x ?? 50)}% ${Number(w.focal_y ?? 50)}%;transform:scale(${Number(w.focal_zoom ?? 1)});transform-origin:${Number(w.focal_x ?? 50)}% ${Number(w.focal_y ?? 50)}%;border-radius:12px">` : ''}</div>
             <label for="fImageAlt">Deskripsi gambar (alt)</label><input id="fImageAlt" value="${esc(w.image_alt || '')}" maxlength="255">
             <div class="grid2"><div><label for="fFocalX">Fokus horizontal: <output id="fFocalXValue">${Number(w.focal_x ?? 50)}%</output></label><input id="fFocalX" type="range" min="0" max="100" value="${Number(w.focal_x ?? 50)}"></div>
             <div><label for="fFocalY">Fokus vertikal: <output id="fFocalYValue">${Number(w.focal_y ?? 50)}%</output></label><input id="fFocalY" type="range" min="0" max="100" value="${Number(w.focal_y ?? 50)}"></div></div>
@@ -121,7 +121,7 @@
             const file = event.target.files[0];
             if (!file) return;
             const url = URL.createObjectURL(file);
-            document.getElementById('workImagePreview').innerHTML = `<img src="${url}" alt="Pratinjau gambar karya" width="800" height="500" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px">`;
+            document.getElementById('workImagePreview').innerHTML = `<img src="${url}" alt="" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px">`;
             updateFocalPreview();
         });
         document.getElementById('mCancel').onclick = () => A.closeModal();

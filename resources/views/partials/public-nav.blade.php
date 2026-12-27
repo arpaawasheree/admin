@@ -7,7 +7,7 @@
 <header class="site-header" id="top">
     <nav class="nav glass" aria-label="Navigasi utama">
         <a class="brand" href="{{ route('home') }}">
-            <img class="brand-logo" src="{{ asset('images/logo-administrator.png') }}" width="50" height="50" decoding="async" alt="Logo Administrator Smaga" onload="this.classList.add('show')" onerror="this.remove()">
+            <img class="brand-logo" src="{{ asset('images/logo-administrator.png') }}" alt="Logo Administrator Smaga" onload="this.classList.add('show')" onerror="this.remove()">
             <span class="brand-fallback" id="brandFallback">
                 <span class="brand-text"><strong>ADMINISTRATOR</strong><small>SMAGA · CREATIVE TECH CLUB</small></span>
             </span>
@@ -21,7 +21,7 @@
             <a href="{{ route('works', ['filter' => 'artikel']) }}" class="{{ $navAktif($navArtikelAktif) }}">Artikel</a>
         </div>
         <div class="nav-actions">
-            <button class="icon-button menu-toggle" id="menuToggle" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="mobileMenu">☰</button>
+            <button class="icon-button menu-toggle" id="menuToggle" type="button" aria-label="Buka menu" aria-expanded="false">☰</button>
         </div>
     </nav>
     <div class="mobile-menu" id="mobileMenu">

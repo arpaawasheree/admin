@@ -161,7 +161,7 @@ $works = [
 // Warna karya mengikuti divisinya (dipakai smaga_tone di bawah).
 $toneByDivision = ['jurnalistik' => 'cyan', 'desain' => 'mint', 'programming' => 'lime'];
 foreach ($works as $k => $w) { $works[$k]['tone'] = $toneByDivision[$w['division']] ?? 'blue'; }
-// Kolom opsional karya; TODO: isi per karya bila datanya sudah ada.
+// Kolom opsional karya — TODO: isi per karya bila datanya sudah ada.
 // 'stack' = daftar teknologi (programming), 'demo'/'repo' = tautan (pakai '#' bila belum ada),
 // 'year' = tahun pembuatan (null bila belum tahu). Kosong = disembunyikan otomatis.
 foreach ($works as $k => $w) {
@@ -171,7 +171,7 @@ foreach ($works as $k => $w) {
     $works[$k]['year'] = $w['year'] ?? null;
 }
 
-// FASE 3 Fitur 2: karya publik dari DB (visible, urut order); fallback array lama bila kosong/error.
+// FASE 3 Fitur 2: karya publik dari DB (visible, urut order) — fallback array lama bila kosong/error.
 try {
     $dbWorks = \App\Models\Work::where('visible', true)->orderBy('order')->orderBy('id')->get();
     if ($dbWorks->isNotEmpty()) {
@@ -257,7 +257,7 @@ $members = [
 // Batch default dipakai bila anggota belum punya field 'batch' sendiri.
 foreach ($members as $k => $m) { if (!isset($m['batch'])) $members[$k]['batch'] = '17'; }
 
-// FASE 3 Fitur 1: anggota publik dari DB (visible, urut order); fallback array lama bila kosong/error.
+// FASE 3 Fitur 1: anggota publik dari DB (visible, urut order) — fallback array lama bila kosong/error.
 try {
     $dbMembers = \App\Models\Member::where('visible', true)->orderBy('order')->orderBy('name')->get();
     if ($dbMembers->isNotEmpty()) {
@@ -323,7 +323,7 @@ $faqs = [
     ['q' => 'Apakah ada biaya pendaftaran?', 'a' => 'Tidak ada. Seluruh kegiatan pembinaan di Administrator bersifat gratis bagi anggota.'],
 ];
 
-// FASE 3 Fitur 3: FAQ publik dari DB (visible, urut order); fallback array lama bila kosong/error.
+// FASE 3 Fitur 3: FAQ publik dari DB (visible, urut order) — fallback array lama bila kosong/error.
 try {
     $dbFaqs = \App\Models\Faq::where('visible', true)->orderBy('order')->orderBy('id')->get();
     if ($dbFaqs->isNotEmpty()) {
@@ -334,7 +334,7 @@ try {
 // TODO: isi dengan testimoni asli (kutipan + nama + kelas) yang sudah disetujui pemiliknya.
 // Section testimoni otomatis disembunyikan selama array ini kosong.
 $testimonials = [];
-// TODO: draf di bawah ini BUKAN data asli, jangan tampilkan ke publik.
+// TODO: draf di bawah ini BUKAN data asli — jangan tampilkan ke publik.
 // Pindahkan ke $testimonials hanya setelah ada testimoni nyata yang disetujui.
 $testimonialsDraft = [
     ['text' => 'Ikut Administrator bikin aku berani liputan dan belajar nulis berita. Seru karena langsung praktik di lapangan.', 'name' => 'Siswa 1 · Kelas X'],
@@ -376,7 +376,7 @@ $gallery = [
     ['title' => 'Pemilihan Ketua Umum', 'category' => 'Kolaborasi', 'date' => 'Pilketum', 'description' => 'Dokumentasi proses di balik karya: riset, produksi, review, dan publikasi.', 'image' => 'images/activity/pilketum.jpeg', 'tone' => 'blue'],
 ];
 
-// FASE 4: galeri dari DB (visible, urut order); fallback array lama bila kosong/error.
+// FASE 4: galeri dari DB (visible, urut order) — fallback array lama bila kosong/error.
 // Tone diturunkan dari kategori seperti pola karya (Kolaborasi = blue).
 try {
     $dbGallery = \App\Models\SiteMedia::where('kind', 'gallery')->where('visible', true)->orderBy('order')->orderBy('id')->get();
@@ -408,7 +408,7 @@ $heroPhotos = [
     ['src' => '', 'caption' => 'Foto bersama Angkatan 17 & 18', 'badge' => 'Angkatan 17 & 18'],
 ];
 
-// FASE 4: foto hero dari DB (visible, urut order); fallback array lama bila kosong/error.
+// FASE 4: foto hero dari DB (visible, urut order) — fallback array lama bila kosong/error.
 try {
     $dbHero = \App\Models\SiteMedia::where('kind', 'hero')->where('visible', true)->orderBy('order')->orderBy('id')->get();
     if ($dbHero->isNotEmpty()) {
@@ -429,7 +429,7 @@ $spotlight = [
     ['title' => 'Programming', 'meta' => 'Administrator Smaga', 'image' => 'images/karya/karya-pg2.jpg'],
 ];
 
-// FASE 4: sorotan dari DB (visible, urut order); fallback array lama bila kosong/error.
+// FASE 4: sorotan dari DB (visible, urut order) — fallback array lama bila kosong/error.
 try {
     $dbSpot = \App\Models\SiteMedia::where('kind', 'spotlight')->where('visible', true)->orderBy('order')->orderBy('id')->get();
     if ($dbSpot->isNotEmpty()) {
@@ -441,7 +441,7 @@ foreach ($spotlight as &$spotlightItem) {
 }
 unset($spotlightItem);
 
-// TODO: Open Recruitment: isi bila rekrutmen dibuka. Selama 'status' closed,
+// TODO: Open Recruitment — isi bila rekrutmen dibuka. Selama 'status' closed,
 // section menampilkan "Belum dibuka" dan mengarahkan ke Instagram.
 $recruitment = [
     'status' => 'closed', // 'open' | 'closed'
@@ -451,7 +451,7 @@ $recruitment = [
     'steps' => [],        // TODO: tahapan seleksi, mis. ['Isi formulir', 'Wawancara santai']
 ];
 
-// TODO: Blog Jurnalistik: isi bila ada artikel asli. Section disembunyikan bila kosong.
+// TODO: Blog Jurnalistik — isi bila ada artikel asli. Section disembunyikan bila kosong.
 // Format: ['title' => ..., 'excerpt' => ..., 'date' => ... (opsional), 'link' => '#' (opsional)].
 $posts = [];
 $articles = $articles ?? collect();
@@ -467,7 +467,7 @@ if (!function_exists('smaga_tone')) { function smaga_tone($tone) {
 } }
 ?>
 <!DOCTYPE html>
-<html lang="id" class="no-js">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -477,18 +477,17 @@ if (!function_exists('smaga_tone')) { function smaga_tone($tone) {
     <link rel="apple-touch-icon" href="<?= asset('images/logo-administrator.png') ?>">
     <meta name="google-site-verification" content="lfLgYemc6xP7Nu9jZGOnXhdPFzsVAUs0ADgcqV_u_GU" />
     <link rel="icon" href="/favicon.ico" sizes="any">
-    <script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>
 
 
 
 <?php
     $seoTitles = [
         'home' => 'Administrator Smaga',
-        'vision' => 'Visi &amp; Misi | Administrator Smaga',
-        'members' => 'Anggota | Administrator Smaga',
-        'faq' => 'FAQ | Administrator Smaga',
-        'works' => 'Karya | Administrator Smaga',
-        'recruitment' => 'Pendaftaran | Administrator Smaga'
+        'vision' => 'Visi & Misi — Administrator Smaga',
+        'members' => 'Anggota — Administrator Smaga',
+        'faq' => 'FAQ — Administrator Smaga',
+        'works' => 'Karya — Administrator Smaga',
+        'recruitment' => 'Pendaftaran — Administrator Smaga'
     ];
 
     $seoDescs = [
@@ -529,7 +528,7 @@ if (!function_exists('smaga_tone')) { function smaga_tone($tone) {
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1599">
 <meta property="og:image:height" content="899">
-<meta property="og:image:alt" content="Kegiatan kolaborasi Administrator Smaga di SMAN 3 Surakarta">
+<meta property="og:image:alt" content="Kegiatan kolaborasi Administrator Smaga — SMAN 3 Surakarta">
 <?php endif; ?>
 
 <!-- Twitter / X -->
@@ -541,7 +540,7 @@ if (!function_exists('smaga_tone')) { function smaga_tone($tone) {
 
     <style>
         :root{--sky:#00A8E8;--ocean:#0077B6;--cyan:#00B8D4;--mint:#00A99D;--green:#2E7D00;--lime:#4fae00;
-        --ink:#101418;--muted:#4b5563;--bg:#ffffff;--surface:#ffffff;
+        --ink:#101418;--muted:#4b5563;--bg:#ffffff;--surface:rgba(255,255,255,.72);
         --surface-strong:#ffffff;--line:rgba(0,0,0,.1);--line-strong:rgba(0,0,0,.14);
         --shadow:0 18px 44px -24px rgba(0,0,0,.22);
         --footer:#0b2b33;--radius-xl:34px;--radius-lg:26px;--wrap:min(1180px,calc(100% - 2rem));
@@ -556,7 +555,8 @@ if (!function_exists('smaga_tone')) { function smaga_tone($tone) {
         ::-webkit-scrollbar-thumb:hover{background:rgba(0,119,182,.44);background-clip:content-box}
         ::-webkit-scrollbar-corner{background:transparent}
         html,body{overflow-x:hidden;overflow-x:clip;max-width:100%}
-        body{margin:0;background-color:#ffffff;color:var(--ink);font-family:var(--font);font-size:var(--fs-body);line-height:1.6;overflow-x:clip;-webkit-font-smoothing:antialiased}
+        body{margin:0;background-color:#ffffff;color:var(--ink);font-family:var(--font);font-size:var(--fs-body);line-height:1.6;overflow-x:clip;-webkit-font-smoothing:antialiased;
+        background-image:linear-gradient(rgba(0,0,0,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.06) 1px,transparent 1px);background-size:32px 32px}
         a{color:inherit}[hidden]{display:none!important}:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
         .wrap{width:var(--wrap);margin-inline:auto}.section{position:relative;padding:var(--sec-y) 0}.section-sm{padding:calc(var(--sec-y) * .8) 0}
         .eyebrow,.section-kicker,.tiny-label{display:inline-flex;align-items:center;gap:.55rem;font-size:.76rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ocean)}
@@ -565,17 +565,17 @@ if (!function_exists('smaga_tone')) { function smaga_tone($tone) {
         .section-heading h2{margin:.65rem 0 0;font-size:var(--fs-h2);line-height:1.08;letter-spacing:-.045em}
         .section-heading h2 em{color:var(--ocean);font-style:normal}
         .section-heading p{margin:0;color:var(--muted)}.heading-copy{margin:.95rem auto 0!important;max-width:680px}
-        .glass{position:relative;background:var(--surface);border:1px solid var(--line-strong);box-shadow:var(--shadow)}
+        .glass{position:relative;background:var(--surface);border:1px solid var(--line-strong);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
         .tone-cyan{--o1:#53d9ff;--o2:#0077B6;--tone:var(--sky);--glow:rgba(0,168,232,.42)}
         .tone-mint{--o1:#87fae8;--o2:#00a99d;--tone:var(--mint);--glow:rgba(0,217,191,.36)}
         .tone-lime{--o1:#c6ff66;--o2:#38B000;--tone:var(--lime);--glow:rgba(112,224,0,.34)}
         .tone-blue{--o1:#72b7ff;--o2:#375be4;--tone:#4f8dff;--glow:rgba(79,141,255,.28)}
         .icon{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.icon-sm{width:19px;height:19px}
-        .btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:0 1.15rem;border-radius:14px;border:1px solid transparent;font-size:.88rem;font-weight:800;text-decoration:none;cursor:pointer;transition:transform .22s,box-shadow .25s;font-family:var(--font)}
-        .btn:hover{transform:translateY(-2px)}
-        .btn:active{transform:none}
+        .btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:0 1.15rem;border-radius:999px;border:1px solid transparent;font-size:.88rem;font-weight:800;text-decoration:none;cursor:pointer;transition:transform .22s,box-shadow .25s;overflow:hidden;font-family:var(--font)}
+        .btn::after{content:"";position:absolute;top:0;bottom:0;left:-70%;width:38%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.8),transparent);transform:skewX(-20deg);transition:left .62s}
+        .btn:hover::after{left:135%}.btn:hover{transform:translateY(-2px)}
         .btn-primary{color:#fff;background:linear-gradient(180deg,#18a9ee 0%,#0788cb 48%,#0077B6 100%);box-shadow:0 14px 30px -12px rgba(0,119,182,.74)}
-        .btn-closed{color:#fff;background:#6b7680;box-shadow:0 12px 24px -12px rgba(35,45,55,.48)}
+        .btn-closed{color:#fff;background:linear-gradient(180deg,#8b949d,#626d76);box-shadow:0 12px 24px -12px rgba(35,45,55,.48)}
         .btn-glass{color:var(--ink);background:var(--surface-strong);border-color:var(--line-strong);box-shadow:var(--shadow)}
         .btn-small{min-height:44px;padding:0 1rem;font-size:.88rem}
         .icon-button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line-strong);background:var(--surface-strong);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow);font-family:var(--font)}
@@ -594,9 +594,9 @@ if (!function_exists('smaga_tone')) { function smaga_tone($tone) {
         .brand-text{font-family:"Sora","Plus Jakarta Sans",system-ui,sans-serif}
         .brand-text strong{letter-spacing:.04em}
         .desktop-nav{display:flex;gap:.1rem;margin:0 auto;position:relative}
-        .desktop-nav a{display:inline-flex;align-items:center;min-height:44px;padding:.45rem .6rem;border-radius:999px;font-size:.78rem;font-weight:700;text-decoration:none;color:var(--muted);position:relative;z-index:1;transition:color .25s}
+        .desktop-nav a{padding:.45rem .6rem;border-radius:999px;font-size:.78rem;font-weight:700;text-decoration:none;color:var(--muted);position:relative;z-index:1;transition:color .25s}
         .desktop-nav a:hover,.desktop-nav a.active{color:var(--ocean);background:transparent}
-        .nav-pill{position:absolute;top:3px;bottom:3px;left:0;width:0;z-index:0;border-radius:999px;background:rgba(0,168,232,.14);border:1px solid rgba(0,168,232,.32);box-shadow:0 2px 8px -4px rgba(0,119,182,.35);opacity:0;pointer-events:none;transition:left .38s cubic-bezier(.2,.9,.25,1.15),width .38s cubic-bezier(.2,.9,.25,1.15),opacity .25s}
+        .nav-pill{position:absolute;top:3px;bottom:3px;left:0;width:0;z-index:0;border-radius:999px;background:rgba(0,168,232,.14);border:1px solid rgba(0,168,232,.32);-webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);box-shadow:0 6px 18px -8px rgba(0,119,182,.5),inset 0 1px 0 rgba(255,255,255,.55);opacity:0;pointer-events:none;transition:left .38s cubic-bezier(.2,.9,.25,1.15),width .38s cubic-bezier(.2,.9,.25,1.15),opacity .25s}
         .mobile-menu a:hover{color:var(--ocean);background:rgba(0,168,232,.12);box-shadow:inset 0 0 0 1px rgba(0,168,232,.28)}
         .nav-actions{display:flex;align-items:center;gap:.45rem;margin-left:auto}.menu-toggle{display:none}.mobile-menu{display:none}
         /* Hero */
@@ -609,49 +609,50 @@ if (!function_exists('smaga_tone')) { function smaga_tone($tone) {
         .hero-sub{max-width:600px;margin:22px 0 0;font-size:1.06rem;color:var(--muted)}
         .hero-actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:28px}
         .hero-media{position:relative;width:100%;max-width:430px;justify-self:end}
-        .hero-frame{position:relative;background:#fff;padding:10px;border-radius:26px;box-shadow:0 24px 50px -32px rgba(0,119,182,.45);border:1px solid var(--line-strong)}
+        .hero-frame{position:relative;background:#fff;padding:10px;border-radius:26px;box-shadow:0 34px 60px -24px rgba(0,119,182,.5);border:1px solid var(--line-strong)}
         .hero-slides{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:linear-gradient(140deg,#4fc3f7,#0288d1);touch-action:pan-y}
-        .hero-slide{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;color:#fff;font:inherit;text-align:left;cursor:zoom-in;opacity:0;transition:opacity .6s ease;pointer-events:none}
+        .hero-slide{position:absolute;inset:0;opacity:0;transition:opacity .6s ease;pointer-events:none}
         .hero-slide.active{opacity:1;pointer-events:auto}
-        .hero-slide:focus-visible{outline:3px solid #fff;outline-offset:-3px}
         .hero-slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
         .hero-slide::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(180deg,transparent,rgba(0,70,120,.85))}
         .hero-ph{position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-align:center;padding:20px}
         .hero-ph b{font-size:1.3rem}.hero-ph small{display:block;margin-top:6px;font-size:.8rem;opacity:.92}
         .hero-cap{position:absolute;left:14px;bottom:12px;z-index:2}
-        .hero-badge{padding:.4rem .7rem;border-radius:12px;background:rgba(0,40,70,.74);border:1px solid rgba(255,255,255,.4);color:#fff;font-size:.68rem;font-weight:800}
-        .hero-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(0,40,70,.55);color:#fff;font-size:18px;cursor:pointer;font-family:var(--font)}
+        .hero-badge{padding:.4rem .7rem;border-radius:999px;background:rgba(0,40,70,.55);border:1px solid rgba(255,255,255,.4);color:#fff;font-size:.68rem;font-weight:800;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+        .hero-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.25);color:#fff;font-size:18px;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-family:var(--font)}
         .hero-prev{left:12px}.hero-next{right:12px}
-        .hero-dots{position:absolute;right:10px;bottom:6px;z-index:3;display:flex;align-items:center;gap:0}
-        .hero-dots button{position:relative;width:44px;height:44px;border-radius:50%;border:0;background:transparent;cursor:pointer;padding:0;display:grid;place-items:center}
-        .hero-dots button::before{content:"";width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.65);transition:width .2s,background .2s}
-        .hero-dots button.active::before{background:#fff;width:22px}
+        .hero-dots{position:absolute;right:14px;bottom:14px;z-index:3;display:flex;gap:6px}
+        .hero-dots button{width:8px;height:8px;border-radius:50%;border:0;background:rgba(255,255,255,.5);cursor:pointer;padding:0}
+        .hero-dots button.active{background:#fff;width:22px;border-radius:99px}
         .hero-nav{display:grid;place-items:center}
-        .hero-dots button.hero-pause{width:44px;height:44px;border-radius:50%;background:rgba(0,40,70,.6);color:#fff;font:800 .8rem var(--font);border:1px solid rgba(255,255,255,.45)}
-        .hero-dots button.hero-pause::before{display:none}
+        .hero-dots button.hero-pause{width:36px;height:36px;border-radius:50%;background:rgba(0,40,70,.55);color:#fff;font:800 .8rem var(--font);border:1px solid rgba(255,255,255,.45)}
 
 
-        /* Marquee: satu baris teks statis, tanpa gulir berulang. */
+        /* Marquee */
         .marquee{overflow:hidden;border-block:1px solid var(--line-strong);background:#fff}
-        .marquee-track{display:flex;flex-wrap:wrap;justify-content:center;gap:0;padding:10px 0;font-weight:800;letter-spacing:.12em;font-size:.82rem;color:var(--ocean)}
-        .marquee-track span{padding:4px 26px;white-space:nowrap}
-        /* Divisi: tab di kiri, panel di kanan */
+        .marquee-track{display:flex;gap:0;width:max-content;animation:scroll-x 26s linear infinite;padding:14px 0;font-weight:800;letter-spacing:.12em;font-size:.82rem;color:var(--ocean);will-change:transform;transform:translateZ(0)}
+        .marquee-track span{padding:0 26px;white-space:nowrap}
+        @keyframes scroll-x{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+        /* Divisi — tab di kiri, panel di kanan */
         .divisions-shell{padding:14px;border-radius:var(--radius-xl)}
         .divisions-layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px;align-items:start}
         .division-tabs{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:0}
-        .division-tab{border:1px solid var(--line);background:#fff;border-radius:20px;padding:16px;text-align:left;cursor:pointer;font-family:var(--font);position:relative;overflow:hidden}
+        .division-tab{border:1px solid var(--line);background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:20px;padding:16px;text-align:left;cursor:pointer;font-family:var(--font);position:relative;overflow:hidden}
+        .division-tab::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.65),transparent 55%);pointer-events:none}
         .division-tab[aria-selected="true"]{background:rgba(0,168,232,.1);box-shadow:0 0 0 1px var(--tone, #00A8E8),0 14px 28px -16px var(--glow)}
         .division-tab-top{display:flex;align-items:center;gap:.75rem}
         .division-tab .div-num{font-size:1.25rem;font-weight:800;font-family:var(--font);color:#0077B6;line-height:1.5;padding-right:.7rem;margin-right:.15rem;border-right:2px solid rgba(0,119,182,.32);flex:none}
         .division-panel{padding:24px;border-radius:24px;min-height:100%}
         .panel-copy h3{margin:10px 0 8px;font-size:clamp(1.8rem,3vw,2.45rem)}.panel-copy p{color:var(--muted)}
         .focus-list{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:18px}
-        .focus-list span{padding:.45rem .75rem;border-radius:12px;background:#f4fafd;border:1px solid var(--line);font-size:.76rem;font-weight:700}
+        .focus-list span{padding:.45rem .75rem;border-radius:999px;background:#f4fafd;border:1px solid var(--line);font-size:.76rem;font-weight:700}
         /* Works */
-        .filter-bar{display:flex;flex-wrap:wrap;gap:.55rem;padding:8px;width:max-content;max-width:100%;border-radius:20px;margin-bottom:22px;position:relative;overflow:hidden}
-        .filter-btn{min-height:44px;padding:0 1rem;border:0;background:transparent;border-radius:14px;cursor:pointer;font-size:.8rem;font-weight:800;color:var(--muted);font-family:var(--font);position:relative;z-index:1}
-        .filter-btn.active{color:#fff;background:linear-gradient(180deg,#1596dc,#0077B6);box-shadow:0 8px 18px -8px rgba(0,119,182,.7)}
-        /* Galeri: photo card landscape, shadow biru di DALAM bawah foto */
+        .filter-bar{display:flex;flex-wrap:wrap;gap:.55rem;padding:8px;width:max-content;max-width:100%;border-radius:999px;margin-bottom:22px;position:relative;overflow:hidden}
+        .filter-bar::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.6),transparent 60%);pointer-events:none}
+        .filter-btn{min-height:40px;padding:0 1rem;border:0;background:transparent;border-radius:999px;cursor:pointer;font-size:.8rem;font-weight:800;color:var(--muted);font-family:var(--font);position:relative;z-index:1}
+        .filter-btn.active{color:#fff;background:linear-gradient(180deg,#1596dc,#0077B6);box-shadow:0 8px 18px -8px rgba(0,119,182,.7),inset 0 1px 0 rgba(255,255,255,.5);overflow:hidden}
+        .filter-btn.active::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.35),transparent 55%);pointer-events:none}
+        /* Galeri — photo card landscape, shadow biru di DALAM bawah foto */
         .gallery-grid{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 18px;scrollbar-width:none}
         .gallery-grid::-webkit-scrollbar{display:none}
         .gallery-card{flex:0 0 min(360px,84%);scroll-snap-align:start;border-radius:22px;overflow:hidden;transition:transform .3s;min-height:0;background:transparent}
@@ -667,16 +668,16 @@ if (!function_exists('smaga_tone')) { function smaga_tone($tone) {
         .gallery-caption small{display:block;margin-top:3px;font-size:.72rem;font-weight:700;letter-spacing:.06em;opacity:.92}
         .gallery-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}
         .gallery-arrows{display:flex;gap:8px}
-        /* Sorotan karya: terang, selaras elemen lain */
+        /* Sorotan karya — terang, selaras elemen lain */
         .cover-shell{padding:6px 2px 10px}
         .cover-slot{min-width:0;max-width:400px}
-        .cover-slot[data-pos="center"]{box-shadow:0 20px 44px -26px rgba(0,119,182,.45)}
+        .cover-slot[data-pos="center"]{box-shadow:0 30px 60px -20px rgba(0,119,182,.5)}
 
         .cover-stage{display:flex;align-items:center;justify-content:center;perspective:1200px;min-height:260px}
         .cover-slot{flex:0 0 min(400px,62%);border:0;background:none;padding:0;cursor:pointer;font-family:var(--font);transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .45s}
         .cover-slot[data-pos="left"]{transform:translateX(22%) rotateY(30deg) scale(.8);opacity:.94}
         .cover-slot[data-pos="right"]{transform:translateX(-22%) rotateY(-30deg) scale(.8);opacity:.94}
-        .cover-slot[data-pos="center"]{z-index:2;border-radius:22px}
+        .cover-slot[data-pos="center"]{z-index:2;border-radius:22px;box-shadow:0 30px 60px -20px rgba(0,119,182,.5)}
         .cover-slot[data-pos="center"] .cover-visual{animation:coverIn .55s cubic-bezier(.2,.8,.2,1)}
         @keyframes coverIn{from{opacity:.15;transform:translateX(var(--covdir,70px)) scale(.93)}to{opacity:1;transform:none}}
         @media(prefers-reduced-motion:reduce){.cover-slot[data-pos="center"] .cover-visual{animation:none}}
@@ -684,29 +685,75 @@ if (!function_exists('smaga_tone')) { function smaga_tone($tone) {
         .cover-visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
         .cover-visual::after{content:"";position:absolute;left:0;right:0;bottom:0;top:32%;background:linear-gradient(180deg,transparent,rgba(0,60,105,.93))}
         
+       /* ================================================================
+   PATCH: Perbaikan Kontras & Keterbacaan Teks Sorotan Karya
+   ================================================================ */
+.cover-visual::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    /* Overlay gelap gradasi dari transparan di atas hingga gelap pekat di bawah */
+    background: linear-gradient(
+        180deg, 
+        rgba(0, 0, 0, 0) 25%, 
+        rgba(0, 0, 0, 0.45) 60%, 
+        rgba(0, 0, 0, 0.88) 100%
+    );
+}
 
-        .cover-dots{display:flex;gap:0;justify-content:center;margin-top:4px}
-        .cover-dots button{position:relative;width:44px;height:44px;border-radius:50%;border:0;background:transparent;cursor:pointer;padding:0;display:grid;place-items:center}
-        .cover-dots button::before{content:"";width:8px;height:8px;border-radius:99px;background:rgba(0,119,182,.3);transition:width .2s,background .2s}
-        .cover-dots button.active::before{background:var(--ocean);width:22px}
+.cover-cap {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 14px;
+    z-index: 3; /* Memastikan teks berada di atas lapisan overlay */
+    color: #ffffff;
+    pointer-events: none;
+}
+
+.cover-cap b {
+    display: block;
+    font-size: 1.05rem;
+    font-weight: 800;
+    line-height: 1.25;
+    color: #ffffff;
+    /* Menghapus stroke putih, mengganti dengan drop shadow tegas */
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.7);
+}
+
+.cover-cap small {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #e2e8f0; /* Warna agak terang tajam agar kontras dengan latar gelap */
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+        .cover-cap small{display:block;margin-top:3px;font-size:.76rem;font-weight:800;letter-spacing:.06em;color:#fff;opacity:1;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 12px rgba(0,0,0,.8)}
+        .cover-cap b{display:block;font-size:.95rem}.cover-cap small{display:block;margin-top:2px;font-size:.68rem;opacity:.9}
+        .cover-dots{display:flex;gap:6px;justify-content:center;margin-top:16px}
+        .cover-dots button{width:8px;height:8px;border-radius:50%;border:0;background:rgba(0,119,182,.25);cursor:pointer;padding:0}
+        .cover-dots button.active{background:var(--ocean);width:22px;border-radius:99px}
 
         .gallery-filter{margin-inline:auto;justify-content:center}
         .gallery-count{font-size:.85rem;color:var(--muted)}
         /* Aktivitas */
-        footer{margin-top:40px;color:#fff;background:var(--footer)}
+        footer{margin-top:40px;color:#fff;background:linear-gradient(180deg,#0a4d49,var(--footer))}
         .footer-wave{height:100px;margin-top:-40px;background:var(--bg);clip-path:ellipse(70% 65% at 50% 100%)}
         .footer-inner{padding:46px 0 24px}.footer-grid{display:grid;grid-template-columns:1.25fr .75fr .95fr;gap:32px}
-        .footer-links{list-style:none;padding:0;margin:0;display:grid;gap:2px}.footer-links a{display:inline-flex;align-items:center;min-height:44px;font-size:.8rem;text-decoration:none;opacity:.86;padding:.3rem .6rem;margin-left:-.6rem;border-radius:12px;transition:background .25s,box-shadow .25s,color .25s}.footer-links a:hover{opacity:1;color:#8fdcff;background:rgba(0,168,232,.14);box-shadow:inset 0 0 0 1px rgba(0,168,232,.3)}
-        .socials{display:grid;grid-template-columns:repeat(2,max-content);gap:8px;justify-content:start}.soc-pill{display:flex;align-items:center;gap:10px;width:max-content;max-width:100%;min-height:44px;padding:6px 16px 6px 6px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;text-decoration:none;font-size:.78rem;font-weight:700;transition:transform .2s,background .2s}.soc-pill:hover{transform:translateY(-2px);background:rgba(255,255,255,.15)}.soc-pill > span{display:inline-flex;align-items:center}.soc-ico{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:10px;background:transparent;color:#fff;border:0;box-shadow:none}.soc-ico svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.soc-ico svg.fill{fill:currentColor;stroke:none}
+        .footer-links{list-style:none;padding:0;margin:0;display:grid;gap:6px}.footer-links a{font-size:.8rem;text-decoration:none;opacity:.86;padding:.3rem .6rem;margin-left:-.6rem;border-radius:999px;transition:background .25s,box-shadow .25s,color .25s}.footer-links a:hover{opacity:1;color:#8fdcff;background:rgba(0,168,232,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(0,168,232,.3)}
+        .socials{display:grid;grid-template-columns:repeat(2,max-content);gap:8px;justify-content:start}.soc-pill{display:flex;align-items:center;gap:10px;width:max-content;max-width:100%;padding:6px 16px 6px 6px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;text-decoration:none;font-size:.78rem;font-weight:700;transition:transform .2s,background .2s}.soc-pill:hover{transform:translateY(-2px);background:rgba(255,255,255,.15)}.soc-pill > span{display:inline-flex;align-items:center}.soc-ico{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:10px;background:transparent;color:#fff;border:0;box-shadow:none}.soc-ico svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.soc-ico svg.fill{fill:currentColor;stroke:none}
         .footer-meta{margin-top:34px;padding-top:16px;border-top:1px solid rgba(255,255,255,.15);display:flex;justify-content:space-between;color:rgba(255,255,255,.62);font-size:.7rem}
-        .toast{position:fixed;left:50%;bottom:22px;z-index:120;transform:translate(-50%,22px);padding:.8rem 1rem;border-radius:14px;background:#0b2b33;color:#fff;font-size:.78rem;opacity:0;pointer-events:none;transition:.25s}
+        .toast{position:fixed;left:50%;bottom:22px;z-index:120;transform:translate(-50%,22px);padding:.8rem 1rem;border-radius:999px;background:rgba(5,30,45,.92);color:#fff;font-size:.78rem;opacity:0;pointer-events:none;transition:.25s}
         .toast.show{transform:translate(-50%,0);opacity:1}
-        .reveal{opacity:1;transform:none;transition:opacity .65s,transform .65s}
-        .js .reveal{opacity:0;transform:translateY(16px)}
-        .js .reveal.in{opacity:1;transform:none}
-        .lightbox{position:fixed;inset:0;z-index:200;background:rgba(2,22,34,.92);display:grid;place-items:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .25s;overflow:hidden;overscroll-behavior:contain}
+        .reveal{opacity:0;transform:translateY(16px);transition:opacity .65s,transform .65s}
+        .reveal.in{opacity:1;transform:none}
+        .lightbox{position:fixed;inset:0;z-index:200;background:rgba(2,22,34,.78);backdrop-filter:blur(16px);display:grid;place-items:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .25s;overflow:hidden;overscroll-behavior:contain}
         .lightbox.open{opacity:1;pointer-events:auto}
-        .lightbox-panel{width:min(920px,100%);max-height:calc(100dvh - 48px);min-height:0;padding:14px;border-radius:28px;background:#0b2b33;border:1px solid rgba(255,255,255,.2);color:#fff;overflow:hidden}
+        .lightbox-panel{width:min(920px,100%);max-height:calc(100dvh - 48px);min-height:0;padding:14px;border-radius:28px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;overflow:hidden}
         .lightbox-default{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:14px;align-items:stretch;min-height:0}
         .lightbox-description{min-width:0;max-height:calc(100dvh - 110px);overflow-y:auto;overscroll-behavior:contain;padding:12px 8px 12px 4px}
         .lightbox-description p{color:rgba(255,255,255,.75);white-space:pre-wrap;overflow-wrap:anywhere}
@@ -722,7 +769,7 @@ if (!function_exists('smaga_tone')) { function smaga_tone($tone) {
         .back-top{position:fixed;right:20px;bottom:20px;z-index:110;width:48px;height:48px;border-radius:50%;border:1px solid var(--line-strong);background:var(--surface-strong);box-shadow:var(--shadow);cursor:pointer;display:none;font-size:20px}
         .back-top.show{display:grid;place-items:center}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
         .page-hero{padding:72px 0 34px}.page-hero h1{max-width:760px;margin:.55rem 0 0;font-size:clamp(2.3rem,5vw,4.2rem);line-height:1.04;letter-spacing:-.055em}.page-hero h1 em{color:var(--ocean);font-style:normal}.page-hero p{max-width:650px;color:var(--muted);font-size:1rem}
-        .content-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.content-panel{padding:22px;border-radius:22px}.content-panel h2{margin:0 0 8px;font-size:1.35rem}.content-panel p{color:var(--muted)}.quote-panel{padding:34px;border-radius:28px;background:#0077B6;color:#fff;box-shadow:0 18px 40px -28px rgba(0,77,135,.7)}.quote-panel p{font-size:1.25rem;line-height:1.45}.quote-panel small{color:rgba(255,255,255,.72)}
+        .content-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.content-panel{padding:22px;border-radius:22px}.content-panel h2{margin:0 0 8px;font-size:1.35rem}.content-panel p{color:var(--muted)}.quote-panel{padding:34px;border-radius:28px;background:linear-gradient(145deg,#0077B6,#003d69);color:#fff;box-shadow:0 22px 45px -24px rgba(0,77,135,.8)}.quote-panel p{font-size:1.25rem;line-height:1.45}.quote-panel small{color:rgba(255,255,255,.72)}
         .vm-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}.vm-col{display:grid;gap:18px;align-content:start}
         .vm-visi{position:relative;overflow:hidden}
         .vm-num{position:absolute;right:14px;top:2px;font-size:3.4rem;font-weight:800;line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(0,119,182,.4);pointer-events:none;user-select:none}
@@ -734,24 +781,31 @@ if (!function_exists('smaga_tone')) { function smaga_tone($tone) {
         .quote-by{display:flex;align-items:center;gap:.75rem;margin-top:18px}
         .quote-avatar{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;background:linear-gradient(150deg,#55dcff,#0077B6)}
         .batch-title{display:inline-block;font-size:1.05rem;font-weight:800;letter-spacing:.12em;color:var(--ocean)}
-        .member-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.member-card{overflow:hidden;border-radius:18px;min-width:0}.member-photo{position:relative;aspect-ratio:3/4;overflow:hidden;background:linear-gradient(155deg,#4fc3f7,#0288d1)}.member-photo::after{content:"";position:absolute;inset:38% 0 0;background:linear-gradient(180deg,transparent,rgba(0,70,120,.9))}.member-photo img{width:100%;height:100%;object-fit:cover;display:block}.member-photo img:not([src]){display:none}.member-fallback{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:2.6rem;font-weight:800}.member-photo-btn{position:absolute;inset:0;z-index:1;width:100%;height:100%;border:0;padding:0;margin:0;background:transparent;cursor:zoom-in;border-radius:0}.member-photo-btn:focus-visible{outline:3px solid var(--cyan);outline-offset:-3px}.member-info{position:absolute;z-index:2;left:14px;right:14px;bottom:13px;color:#fff;pointer-events:none}.member-info h3{margin:0;font-size:.85rem;line-height:1.2}.member-info p{margin:5px 0 0;color:#a9efff;font-size:.65rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em}.member-ig{display:inline-flex;align-items:center;gap:5px;min-height:44px;margin-top:2px;font-size:.62rem;font-weight:700;color:#fff;opacity:.94;pointer-events:auto}.member-ig svg{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.faq-layout{display:grid;grid-template-columns:1.05fr .95fr;gap:20px}.faq-list{display:grid;gap:10px}.faq-item{padding:4px 18px;border-radius:16px;position:relative;overflow:hidden}.faq-item summary{cursor:pointer;font-weight:800;display:flex;align-items:center;min-height:44px}.faq-item p{color:var(--muted);margin:.2rem 0 .8rem;font-size:.9rem}.aspiration textarea{width:100%;min-height:170px;resize:vertical;border:1px solid var(--line);border-radius:16px;background:var(--surface-strong);color:var(--ink);padding:14px;font:inherit;margin:12px 0}.privacy-note{display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:.78rem}.privacy-note strong{color:var(--ocean)}.testi-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-height:620px;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent,black 10%,black 90%,transparent);mask-image:linear-gradient(to bottom,transparent,black 10%,black 90%,transparent)}
-.testi-col{display:flex;flex-direction:column;gap:16px;padding-bottom:16px}
+        .member-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.member-card{overflow:hidden;border-radius:18px;min-width:0}.member-photo{position:relative;aspect-ratio:3/4;overflow:hidden;background:linear-gradient(155deg,#4fc3f7,#0288d1)}.member-photo::after{content:"";position:absolute;inset:38% 0 0;background:linear-gradient(180deg,transparent,rgba(0,70,120,.9))}.member-photo img{width:100%;height:100%;object-fit:cover;display:block}.member-photo img:not([src]){display:none}.member-fallback{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:2.6rem;font-weight:800}.member-info{position:absolute;z-index:2;left:14px;right:14px;bottom:13px;color:#fff}.member-info h3{margin:0;font-size:.85rem;line-height:1.2}.member-info p{margin:5px 0 0;color:#a9efff;font-size:.65rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em}.member-ig{display:flex;align-items:center;gap:5px;margin-top:5px;font-size:.62rem;font-weight:700;color:#fff;opacity:.94}.member-ig svg{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.faq-layout{display:grid;grid-template-columns:1.05fr .95fr;gap:20px}.faq-list{display:grid;gap:10px}.faq-item{padding:13px 18px;border-radius:16px;position:relative;overflow:hidden}.faq-item::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.6),transparent 55%);pointer-events:none}.faq-item summary,.faq-item p{position:relative;z-index:1}.faq-item summary{cursor:pointer;font-weight:800}.faq-item p{color:var(--muted);margin:.7rem 0 0;font-size:.9rem}.aspiration textarea{width:100%;min-height:170px;resize:vertical;border:1px solid var(--line);border-radius:16px;background:var(--surface-strong);color:var(--ink);padding:14px;font:inherit;margin:12px 0}.privacy-note{display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:.78rem}.privacy-note strong{color:var(--ocean)}.testi-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-height:620px;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent,black 10%,black 90%,transparent);mask-image:linear-gradient(to bottom,transparent,black 10%,black 90%,transparent)}
+.testi-col{display:flex;flex-direction:column;gap:16px;padding-bottom:16px;animation:testi-col-up 24s linear infinite;will-change:transform;transform:translateZ(0)}
 .testi-col .testi-card{flex:none;width:100%;background:#fff;border:1px solid var(--line-strong);box-shadow:var(--shadow)}
         .testi-who{display:flex;align-items:center;gap:.6rem;margin-top:2px}
         .testi-avatar{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:.85rem;font-weight:800;background:linear-gradient(150deg,#55dcff,#0077B6)}
         .testi-who strong{display:block;font-size:.88rem;line-height:1.2}.testi-who small{font-size:.74rem}
+        @keyframes testi-col-up{to{transform:translateY(-50%)}}
 
-        @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal,.js .reveal{opacity:1;transform:none}.cover-slot{transition:none}}
-        .works-page-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+
+        @media(prefers-reduced-motion:reduce){.testi-col{animation:none}}.works-page-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+
+
+        @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none}.marquee-track{animation:none}.cover-slot{transition:none}}
         /* Halaman Karya */
         .portfolio-hero{padding-top:20px;padding-bottom:28px}
-        .portfolio-hero-shell{position:relative;overflow:hidden;padding:34px 36px 30px;border-radius:34px;display:grid;grid-template-columns:1fr auto;gap:28px;align-items:end;background:#fff;border:1px solid var(--line-strong);box-shadow:var(--shadow)}
+        .portfolio-hero-shell{position:relative;overflow:hidden;padding:34px 36px 30px;border-radius:34px;display:grid;grid-template-columns:1fr auto;gap:28px;align-items:end;background:linear-gradient(135deg,rgba(255,255,255,.84),rgba(236,251,255,.65))}
+        .portfolio-gridlines{position:absolute;inset:0;opacity:.55;background-image:linear-gradient(rgba(0,119,182,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(0,119,182,.08) 1px,transparent 1px);background-size:28px 28px;pointer-events:none}
+        .portfolio-hero-shell::after{content:"";position:absolute;width:390px;height:390px;right:-120px;top:-190px;border-radius:50%;background:radial-gradient(circle,rgba(0,229,255,.2),transparent 68%);filter:blur(5px);pointer-events:none}
         .portfolio-hero-copy{position:relative;z-index:1;max-width:770px}.portfolio-hero-copy h1{margin:.55rem 0 0;font-size:clamp(2.3rem,5.4vw,4.5rem);line-height:1;letter-spacing:-.055em}.portfolio-hero-copy h1 em{font-style:normal;color:var(--ocean)}.portfolio-hero-copy p{max-width:680px;margin:14px 0 0;color:var(--muted);font-size:.94rem}
-        .portfolio-hero-data{position:relative;z-index:1;display:flex;gap:8px}.portfolio-hero-data div{min-width:86px;padding:11px 12px;border-radius:16px;background:#f4fafd;border:1px solid var(--line);box-shadow:0 10px 20px -18px rgba(0,119,182,.35)}.portfolio-hero-data strong{display:block;font-size:1.3rem;line-height:1}.portfolio-hero-data span{display:block;margin-top:5px;color:var(--muted);font-size:.56rem;font-weight:900;letter-spacing:.13em}
+        .portfolio-hero-data{position:relative;z-index:1;display:flex;gap:8px}.portfolio-hero-data div{min-width:86px;padding:11px 12px;border-radius:16px;background:rgba(255,255,255,.54);border:1px solid rgba(255,255,255,.75);box-shadow:0 10px 20px rgba(0,119,182,.06)}.portfolio-hero-data strong{display:block;font-size:1.3rem;line-height:1}.portfolio-hero-data span{display:block;margin-top:5px;color:var(--muted);font-size:.56rem;font-weight:900;letter-spacing:.13em}
         .portfolio-section{padding-top:18px}.portfolio-toolbar{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:20px}.portfolio-toolbar>div:first-child{flex:0 0 auto;max-width:100%}.portfolio-toolbar h2{margin:6px 0 0;font-size:clamp(1.65rem,3vw,2.45rem);letter-spacing:-.045em}.portfolio-toolbar h2 em{font-style:normal;color:var(--ocean)}
-        .portfolio-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:12px}.portfolio-search-wrap{display:flex;align-items:center;gap:10px;flex:1 1 300px;min-width:min(300px,100%);padding:0 14px;height:48px;border-radius:14px;background:#fff;border:1px solid var(--line-strong);box-shadow:0 12px 28px -22px rgba(0,119,182,.45)}.portfolio-search-wrap:focus-within{border-color:rgba(0,168,232,.48);box-shadow:0 0 0 4px rgba(0,168,232,.12)}.portfolio-search-wrap svg{width:18px;height:18px;stroke:var(--ocean);stroke-width:2;fill:none}.portfolio-search-wrap input{width:100%;border:0;background:transparent;font:600 .8rem/1 var(--font);color:var(--ink);padding:0}.portfolio-search-wrap input::placeholder{color:rgba(16,20,24,.52)}
-        .portfolio-filter{display:flex;flex-wrap:wrap;gap:5px;padding:5px;border-radius:14px;background:#fff;border:1px solid var(--line);max-width:100%}.portfolio-filter::-webkit-scrollbar{display:none}.portfolio-filter-btn{border:0;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;padding:8px 12px;min-height:44px;border-radius:12px;background:transparent;color:var(--muted);font-size:.7rem;font-weight:900;cursor:pointer;font-family:var(--font);transition:.2s}.portfolio-filter-btn span{font-size:.58rem;opacity:.65}        .portfolio-filter-btn.active{color:#fff;background:linear-gradient(180deg,#1596dc,#0077B6);box-shadow:0 9px 18px rgba(0,119,182,.2)}
-        .portfolio-sort-wrap{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 10px 0 14px;border-radius:14px;background:#fff;border:1px solid var(--line-strong);box-shadow:0 10px 24px -18px rgba(0,88,140,.45);flex:none}
+        .portfolio-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:12px}.portfolio-search-wrap{display:flex;align-items:center;gap:10px;flex:1 1 300px;min-width:min(300px,100%);padding:0 14px;height:48px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid rgba(0,119,182,.12);box-shadow:0 12px 28px rgba(0,119,182,.07);backdrop-filter:blur(12px)}.portfolio-search-wrap:focus-within{border-color:rgba(0,168,232,.48);box-shadow:0 0 0 4px rgba(0,168,232,.12)}.portfolio-search-wrap svg{width:18px;height:18px;stroke:var(--ocean);stroke-width:2;fill:none}.portfolio-search-wrap input{width:100%;border:0;background:transparent;font:600 .8rem/1 var(--font);color:var(--ink);padding:0}.portfolio-search-wrap input::placeholder{color:rgba(16,20,24,.52)}
+        .portfolio-filter{display:flex;flex-wrap:wrap;gap:5px;padding:5px;border-radius:999px;max-width:100%}.portfolio-filter::-webkit-scrollbar{display:none}.portfolio-filter-btn{border:0;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;padding:8px 12px;min-height:35px;border-radius:999px;background:transparent;color:var(--muted);font-size:.7rem;font-weight:900;cursor:pointer;font-family:var(--font);transition:.2s}.portfolio-filter-btn span{font-size:.58rem;opacity:.65}        .portfolio-filter-btn.active{color:#fff;background:linear-gradient(180deg,#1596dc,#0077B6);box-shadow:0 9px 18px rgba(0,119,182,.2),inset 0 1px 0 rgba(255,255,255,.5);position:relative;overflow:hidden}
+        .portfolio-filter-btn.active::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.35),transparent 55%);pointer-events:none}
+        .portfolio-sort-wrap{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 10px 0 14px;border-radius:999px;background:#fff;border:1px solid rgba(0,119,182,.14);box-shadow:0 10px 24px -18px rgba(0,88,140,.45);flex:none}
         .portfolio-sort-wrap:focus-within{border-color:rgba(0,168,232,.48);box-shadow:0 0 0 4px rgba(0,168,232,.12)}
         .portfolio-sort-wrap label{font-size:.66rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);cursor:pointer;white-space:nowrap}
         .portfolio-sort-field{position:relative;display:flex;align-items:center;flex:1 1 auto}
@@ -769,10 +823,10 @@ if (!function_exists('smaga_tone')) { function smaga_tone($tone) {
         .portfolio-project.is-featured .project-index{display:block;color:var(--muted);font-weight:900;letter-spacing:.06em;text-transform:uppercase}
         .featured-tags{display:none;flex-wrap:wrap;gap:6px;margin-top:18px}
         .portfolio-project.is-featured .featured-tags{display:flex}
-        .featured-tags span{padding:6px 9px;border-radius:10px;background:#f4fafd;border:1px solid var(--line);font-size:.58rem;font-weight:900;color:var(--muted)}
-        .lightbox-project{display:none}.lightbox-project.is-open{display:block}.lightbox-project-shell{display:grid;grid-template-columns:1.2fr .8fr;gap:20px;padding:8px 2px 2px}.lightbox-project-visual{position:relative;min-height:320px;border-radius:24px;overflow:hidden;background:linear-gradient(140deg,var(--c1),var(--c2));border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 4px 12px rgba(255,255,255,.2)}.lightbox-project-visual::before{content:"";position:absolute;inset:0;background:linear-gradient(145deg,rgba(255,255,255,.08),rgba(0,0,0,.08));pointer-events:none}.lightbox-project-body{padding:12px 8px 8px;color:#fff}.project-preview-kicker{display:inline-flex;align-items:center;gap:8px;font-size:.58rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#dffaff}.project-preview-title{margin:14px 0 10px;font-size:clamp(1.8rem,3vw,3rem);line-height:1.02;letter-spacing:-.05em}.project-preview-description{margin:0;color:rgba(255,255,255,.8);font-size:.9rem;line-height:1.75}.project-preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}.project-preview-grid div{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15)}.project-preview-grid span{display:block;color:rgba(255,255,255,.72);font-size:.56rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase}.project-preview-grid strong{display:block;margin-top:6px;font-size:1rem;font-weight:800}.project-preview-link{display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:0;text-decoration:none;color:#dffaff;font-size:.72rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase}.project-preview-link span{font-size:1rem}.project-preview-surface{position:absolute;inset:0}
+        .featured-tags span{padding:6px 9px;border-radius:999px;background:rgba(255,255,255,.54);border:1px solid rgba(0,119,182,.1);font-size:.58rem;font-weight:900;color:var(--muted)}
+        .lightbox-project{display:none}.lightbox-project.is-open{display:block}.lightbox-project-shell{display:grid;grid-template-columns:1.2fr .8fr;gap:20px;padding:8px 2px 2px}.lightbox-project-visual{position:relative;min-height:320px;border-radius:24px;overflow:hidden;background:linear-gradient(140deg,var(--c1),var(--c2));border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 4px 12px rgba(255,255,255,.2)}.lightbox-project-visual::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 12% 12%,rgba(255,255,255,.7),transparent 18%),linear-gradient(145deg,rgba(255,255,255,.08),rgba(0,0,0,.08));pointer-events:none}.lightbox-project-body{padding:12px 8px 8px;color:#fff}.project-preview-kicker{display:inline-flex;align-items:center;gap:8px;font-size:.58rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#dffaff}.project-preview-title{margin:14px 0 10px;font-size:clamp(1.8rem,3vw,3rem);line-height:1.02;letter-spacing:-.05em}.project-preview-description{margin:0;color:rgba(255,255,255,.8);font-size:.9rem;line-height:1.75}.project-preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}.project-preview-grid div{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15)}.project-preview-grid span{display:block;color:rgba(255,255,255,.72);font-size:.56rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase}.project-preview-grid strong{display:block;margin-top:6px;font-size:1rem;font-weight:800}.project-preview-link{display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:0;text-decoration:none;color:#dffaff;font-size:.72rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase}.project-preview-link span{font-size:1rem}.project-preview-surface{position:absolute;inset:0}
         .lightbox-default[hidden]{display:none}.lightbox-project[hidden]{display:none}.lightbox-panel.project-mode{width:min(980px,100%)}
-        .portfolio-supporting{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.portfolio-project{border-radius:25px;overflow:hidden;transition:transform .26s,box-shadow .26s}.portfolio-project:hover{transform:translateY(-6px)}.project-visual{position:relative;width:100%;aspect-ratio:16/10;border:0;border-radius:0;background:linear-gradient(145deg,var(--c1),var(--c2));display:block;overflow:hidden;cursor:pointer;font-family:var(--font);color:#fff}.project-visual::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 42%,rgba(0,0,0,.34))}
+        .portfolio-supporting{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.portfolio-project{border-radius:25px;overflow:hidden;transition:transform .26s,box-shadow .26s}.portfolio-project:hover{transform:translateY(-6px)}.project-visual{position:relative;width:100%;aspect-ratio:16/10;border:0;border-radius:0;background:linear-gradient(145deg,var(--c1),var(--c2));display:block;overflow:hidden;cursor:pointer;font-family:var(--font);color:#fff}.project-visual::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 15% 15%,rgba(255,255,255,.74),transparent 17%),linear-gradient(145deg,rgba(255,255,255,.08),rgba(0,0,0,.1))}.project-visual::after{content:"";position:absolute;inset:auto -10% -42% 26%;height:75%;border-radius:50%;background:rgba(255,255,255,.14);filter:blur(18px)}.project-shine{position:absolute;inset:0;background:linear-gradient(110deg,transparent 37%,rgba(255,255,255,.35) 50%,transparent 63%);transform:translateX(-120%);transition:transform .65s;z-index:5}.portfolio-project:hover .project-shine{transform:translateX(120%)}
         .article-project-visual{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;background:linear-gradient(145deg,#0077B6,#00A8E8);color:#fff;text-decoration:none}
         .article-project-visual::after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(180deg,transparent,rgba(0,35,60,.72));pointer-events:none}
         .portfolio-article .work-photo{object-fit:cover}
@@ -786,9 +840,9 @@ if (!function_exists('smaga_tone')) { function smaga_tone($tone) {
         .article-read-more:hover span{transform:translate(2px,-2px)}
         /* Kartu artikel: tinggi ringkasan seragam + chip tanggal di atas gambar. */
         .portfolio-article .article-copy p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-        .article-date-chip{position:absolute;left:14px;top:12px;z-index:4;padding:.32rem .66rem;border-radius:10px;
-        background:rgba(2,20,32,.78);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:.66rem;font-weight:800;
-        letter-spacing:.03em}
+        .article-date-chip{position:absolute;left:14px;top:12px;z-index:4;padding:.32rem .66rem;border-radius:999px;
+        background:rgba(2,20,32,.55);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:.66rem;font-weight:800;
+        letter-spacing:.03em;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
         .portfolio-article .article-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
         .portfolio-article .article-meta i{font-style:normal;opacity:.45}
         .portfolio-article .project-copy{padding:16px 17px 18px}
@@ -798,8 +852,8 @@ if (!function_exists('smaga_tone')) { function smaga_tone($tone) {
         .project-copy{padding:17px 18px 19px}
         .work-initial{position:absolute;inset:0;z-index:2;display:grid;place-items:center;font-size:4.2rem;font-weight:800;color:rgba(255,255,255,.92);text-shadow:0 4px 22px rgba(0,50,90,.35)}
         .lightbox-project-visual .work-initial{font-size:5rem}.project-copy h3{margin:8px 0 0;font-size:1.03rem;letter-spacing:-.02em}.project-copy p{margin:5px 0 0;color:var(--muted);font-size:.72rem;line-height:1.6;min-height:2.3em}
-        .portfolio-empty{padding:36px 22px;text-align:center;border-radius:23px;margin-top:18px}.empty-orb{margin:0 auto 12px;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:#e8f7ff;color:var(--ocean);font-size:1.2rem;border:1px solid var(--line)}.portfolio-empty h3{font-size:1rem}.portfolio-empty p{margin:4px auto 0;max-width:400px;color:var(--muted);font-size:.72rem}.portfolio-empty-reset{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:14px;border:1px solid var(--line-strong);background:#fff;padding:0 16px;border-radius:14px;color:var(--ocean);font:800 .7rem var(--font);cursor:pointer}.portfolio-note{display:flex;gap:11px;align-items:center;margin-top:20px;padding:13px 16px;border-radius:17px;background:#fff;border:1px solid var(--line)}.note-orb{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;flex:none;background:#e8f7ff;color:var(--ocean);font-size:.8rem}.portfolio-note p{margin:0;color:var(--muted);font-size:.68rem;line-height:1.55}.portfolio-note strong{color:var(--ink)}
-        @media(prefers-reduced-motion:reduce){.portfolio-project{transition:none}}
+        .portfolio-empty{padding:36px 22px;text-align:center;border-radius:23px;margin-top:18px}.empty-orb{margin:0 auto 12px;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#e8fbff,#b7eef8);color:var(--ocean);font-size:1.2rem;box-shadow:inset 0 2px 8px rgba(255,255,255,.8),0 10px 24px rgba(0,119,182,.11)}.portfolio-empty h3{font-size:1rem}.portfolio-empty p{margin:4px auto 0;max-width:400px;color:var(--muted);font-size:.72rem}.portfolio-empty-reset{margin-top:14px;border:1px solid rgba(0,119,182,.18);background:rgba(255,255,255,.6);padding:8px 12px;border-radius:999px;color:var(--ocean);font:800 .7rem var(--font);cursor:pointer}.portfolio-note{display:flex;gap:11px;align-items:center;margin-top:20px;padding:13px 16px;border-radius:17px;background:rgba(255,255,255,.33);border:1px dashed rgba(0,119,182,.16)}.note-orb{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(145deg,#fff,#dffbff);color:var(--ocean);font-size:.8rem}.portfolio-note p{margin:0;color:var(--muted);font-size:.68rem;line-height:1.55}.portfolio-note strong{color:var(--ink)}
+        @media(prefers-reduced-motion:reduce){.portfolio-project,.project-shine{transition:none}}
         /* Lantai ukuran teks fungsional: tidak ada teks antarmuka di bawah 12px. */
         .brand-text small,.member-info p,.portfolio-hero-data span,.project-index,.featured-tags span,.portfolio-results,.portfolio-empty p,.portfolio-note p,.quote-panel small,.testi-who small,.member-ig,.hero-badge,.toast,.footer-meta,.footer-links a,.project-preview-grid span,.project-preview-kicker,.project-preview-link,.portfolio-filter-btn,.tag,.gallery-caption small,.cover-cap small,.faq-item summary,.portfolio-empty-reset{font-size:.8125rem}
         .portfolio-filter-btn span{font-size:.7rem}
@@ -815,6 +869,8 @@ if (!function_exists('smaga_tone')) { function smaga_tone($tone) {
         .faq-layout{grid-template-columns:1fr}.vm-grid{grid-template-columns:1fr}.vm-col{display:contents}.vm-misi{order:1}.vm-visi{order:2}.vm-quote{order:3}
         }
         @media(max-width:640px){
+        .glass{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);background:rgba(255,255,255,.88)}
+        @supports not (backdrop-filter:blur(1px)){.glass{background:#fff}}
         .site-header{padding:6px}.nav{height:54px}.footer-grid{grid-template-columns:1fr}.footer-meta{flex-direction:column}.mobile-menu{width:calc(100% - 14px)}
         .hero-grid{grid-template-columns:1fr;text-align:center;gap:2rem}.hero-copy{max-width:640px;margin-inline:auto;order:1}.hero-sub{margin-inline:auto}.hero-actions{justify-content:center}.hero-media{max-width:520px;margin-inline:auto;justify-self:center;order:2}.hero-actions .btn{width:100%}
         .divisions-layout{grid-template-columns:1fr}.division-tabs{grid-template-columns:repeat(3,1fr)}.division-tab{padding:.7rem .4rem;text-align:center}.division-tab-top{flex-direction:column;gap:.4rem}.division-tab small{display:none}.division-tab .div-num{border-right:0;border-bottom:2px solid rgba(0,119,182,.32);padding-right:0;margin-right:0;padding-bottom:.3rem;font-size:1rem}
@@ -840,7 +896,7 @@ if (!function_exists('smaga_tone')) { function smaga_tone($tone) {
         .member-filter{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
         .member-filter .filter-bar{margin-bottom:0}
         .batch-select{display:flex;align-items:center;gap:8px;font-size:.8125rem;font-weight:700;color:var(--muted)}
-        .batch-select select{min-height:44px;border-radius:14px;border:1px solid var(--line-strong);background:#fff;padding:0 14px;font:inherit;font-weight:700;color:var(--ink)}
+        .batch-select select{min-height:44px;border-radius:999px;border:1px solid var(--line-strong);background:#fff;padding:0 14px;font:inherit;font-weight:700;color:var(--ink)}
         .narrow-panel{max-width:680px;margin-inline:auto}
         .service-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
         .hp-field{position:absolute !important;left:-9999px;width:1px;height:1px;opacity:0}
@@ -858,14 +914,14 @@ if (!function_exists('smaga_tone')) { function smaga_tone($tone) {
         .portfolio-controls{position:sticky;top:74px;z-index:60}
         .portfolio-filter{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
         .portfolio-filter::-webkit-scrollbar{display:none}
-        .div-badge{position:absolute;left:14px;bottom:12px;z-index:4;padding:.35rem .7rem;border-radius:10px;font-size:.7rem;font-weight:800;color:#fff;letter-spacing:.04em}
-        .div-badge-jurnalistik{background:#0077B6}
-        .div-badge-desain{background:#00A99D}
-        .div-badge-programming{background:#38B000}
+        .div-badge{position:absolute;left:14px;bottom:12px;z-index:4;padding:.35rem .7rem;border-radius:999px;font-size:.7rem;font-weight:800;color:#fff;letter-spacing:.04em}
+        .div-badge-jurnalistik{background:linear-gradient(180deg,#00A8E8,#0077B6)}
+        .div-badge-desain{background:linear-gradient(180deg,#19DCCB,#00A99D)}
+        .div-badge-programming{background:linear-gradient(180deg,#70E000,#38B000)}
         .stack-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-        .stack-chips span{padding:.3rem .6rem;border-radius:10px;background:rgba(0,119,182,.08);border:1px solid rgba(0,119,182,.16);font-size:.7rem;font-weight:800;color:var(--ocean)}
+        .stack-chips span{padding:.3rem .6rem;border-radius:999px;background:rgba(0,119,182,.08);border:1px solid rgba(0,119,182,.16);font-size:.7rem;font-weight:800;color:var(--ocean)}
         .work-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
-        .soon-note{display:inline-flex;align-items:center;min-height:30px;padding:4px 11px;border-radius:10px;background:#fff;border:1px solid rgba(0,119,182,.18);font-size:.78rem;font-weight:800;color:var(--muted)}
+        .soon-note{display:inline-flex;align-items:center;min-height:30px;padding:4px 11px;border-radius:999px;background:#fff;border:1px solid rgba(0,119,182,.18);font-size:.78rem;font-weight:800;color:var(--muted)}
         #projectPreviewAction{display:none}
         @media(max-width:640px){
         @media(max-width:640px){
@@ -914,7 +970,7 @@ try {
 <?php foreach ($smagaBanners as $smagaBanner): ?>
 <div class="wrap" style="margin-top:12px"><div class="glass" role="note" style="border-radius:20px;padding:14px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
     <span class="section-kicker">PENGUMUMAN</span>
-    <span><strong><?= smaga_e($smagaBanner->title) ?></strong><?php if (!empty($smagaBanner->message)): ?> · <?= smaga_e($smagaBanner->message) ?><?php endif; ?></span>
+    <span><strong><?= smaga_e($smagaBanner->title) ?></strong><?php if (!empty($smagaBanner->message)): ?> — <?= smaga_e($smagaBanner->message) ?><?php endif; ?></span>
     <?php $bannerLink = \App\Support\SafeUrl::output($smagaBanner->link); if ($bannerLink !== '#'): ?><a class="btn btn-glass btn-small" href="<?= smaga_e($bannerLink) ?>">Selengkapnya</a><?php endif; ?>
 </div></div>
 <?php endforeach; ?>
@@ -939,11 +995,11 @@ try {
                 <div class="hero-frame">
                     <div class="hero-slides" id="heroSlides">
                         <?php foreach ($heroPhotos as $hi => $hp): ?>
-                            <button type="button" class="hero-slide<?= $hi === 0 ? ' active' : '' ?>" aria-label="Perbesar foto <?= smaga_e($hp['caption']) ?>" tabindex="<?= $hi === 0 ? '0' : '-1' ?>">
-                                <?php if (!empty($hp['src'])): ?><img src="<?= smaga_e($smagaPublicImage($hp['src'])) ?>" alt="<?= smaga_e($hp['caption']) ?>" width="1600" height="900" style="object-position:<?= smaga_e($hp['focal']) ?>" loading="<?= $hi === 0 ? 'eager' : 'lazy' ?>" fetchpriority="<?= $hi === 0 ? 'high' : 'auto' ?>" decoding="async" onload="var ph=this.parentNode.querySelector('.hero-ph');if(ph)ph.style.display='none'" onerror="this.style.display='none'"><?php endif; ?>
+                            <div class="hero-slide<?= $hi === 0 ? ' active' : '' ?>">
+                                <?php if (!empty($hp['src'])): ?><img src="<?= smaga_e($smagaPublicImage($hp['src'])) ?>" alt="<?= smaga_e($hp['caption']) ?>" style="object-position:<?= smaga_e($hp['focal']) ?>" loading="eager" decoding="async" onload="var ph=this.parentNode.querySelector('.hero-ph');if(ph)ph.style.display='none'" onerror="this.style.display='none'"><?php endif; ?>
                                 <span class="hero-ph"><span><b>Administrator Smaga</b><small><?= smaga_e($hp['caption']) ?></small></span></span>
                                 <span class="hero-cap"><span class="hero-badge"><?= smaga_e($hp['badge']) ?></span></span>
-                            </button>
+                            </div>
                         <?php endforeach; ?>
                         <?php if (count($heroPhotos) > 1): ?>
                             <button class="hero-nav hero-prev" id="heroPrev" type="button" aria-label="Foto sebelumnya">‹</button>
@@ -973,6 +1029,7 @@ try {
     <div class="marquee" aria-hidden="true">
         <div class="marquee-track">
             <span>JURNALISTIK ✦ DESAIN GRAFIS ✦ PROGRAMMING ✦ DOKUMENTASI ✦ KOLABORASI ✦&nbsp;</span>
+            <span>JURNALISTIK ✦ DESAIN GRAFIS ✦ PROGRAMMING ✦ DOKUMENTASI ✦ KOLABORASI ✦&nbsp;</span>
         </div>
     </div>
 
@@ -987,7 +1044,7 @@ try {
                 <div class="divisions-layout">
                 <div class="division-tabs" role="tablist" aria-label="Divisi">
                     <?php $i = 0; foreach ($divisions as $key => $d): $i++; ?>
-                        <button class="division-tab tone-<?= smaga_e($d['tone']) ?>" id="divTab-<?= smaga_e($key) ?>" type="button" role="tab" data-division="<?= smaga_e($key) ?>" aria-controls="divPanel-<?= smaga_e($key) ?>" aria-selected="<?= $i === 1 ? 'true' : 'false' ?>" tabindex="<?= $i === 1 ? '0' : '-1' ?>">
+                        <button class="division-tab tone-<?= smaga_e($d['tone']) ?>" type="button" role="tab" data-division="<?= smaga_e($key) ?>" aria-selected="<?= $i === 1 ? 'true' : 'false' ?>">
                             <div class="division-tab-top">
                                 <span class="div-num"><?= '0' . $i ?></span>
                                 <span><strong><?= smaga_e($d['title']) ?></strong><br><small class="muted"><?= smaga_e($d['label']) ?></small></span>
@@ -996,7 +1053,7 @@ try {
                     <?php endforeach; ?>
                 </div>
                 <?php $i = 0; foreach ($divisions as $key => $d): $i++; ?>
-                    <div class="division-panel glass tone-<?= smaga_e($d['tone']) ?>" id="divPanel-<?= smaga_e($key) ?>" role="tabpanel" aria-labelledby="divTab-<?= smaga_e($key) ?>" data-panel="<?= smaga_e($key) ?>" <?= $i === 1 ? '' : 'hidden' ?>>
+                    <div class="division-panel glass tone-<?= smaga_e($d['tone']) ?>" data-panel="<?= smaga_e($key) ?>" <?= $i === 1 ? '' : 'hidden' ?>>
                         <div class="panel-copy">
                             <span class="tiny-label"><?= smaga_e($d['label']) ?></span>
                             <h3><?= smaga_e($d['title']) ?></h3>
@@ -1034,7 +1091,7 @@ try {
                             data-img="<?= smaga_e($galleryImage) ?>"
                             data-focal="<?= smaga_e($g['focal']) ?>">
                             <?php if (!empty($g['image'])): ?>
-                                <img src="<?= smaga_e($galleryImage) ?>" alt="<?= smaga_e($g['title']) ?>" width="800" height="450" style="object-position:<?= smaga_e($g['focal']) ?>" loading="lazy" decoding="async" onload="var ph=this.parentNode.querySelector('.gallery-placeholder');if(ph)ph.style.display='none'" onerror="this.style.display='none'">
+                                <img src="<?= smaga_e($galleryImage) ?>" alt="<?= smaga_e($g['title']) ?>" style="object-position:<?= smaga_e($g['focal']) ?>" loading="lazy" decoding="async" onload="var ph=this.parentNode.querySelector('.gallery-placeholder');if(ph)ph.style.display='none'" onerror="this.style.display='none'">
                             <?php endif; ?>
                             <span class="gallery-placeholder"><span><b><?= smaga_e($g['title']) ?></b><small><?= smaga_e($g['category']) ?> · <?= smaga_e($g['date']) ?></small></span></span>
                             <span class="gallery-caption"><b><?= smaga_e($g['title']) ?></b><small><?= smaga_e(strtoupper($g['category'])) ?> · <?= smaga_e($g['date']) ?></small></span>
@@ -1060,7 +1117,7 @@ try {
                 <div class="cover-stage" id="coverStage">
                     <?php $spotN = count($spotlight); $spotInit = [[$spotN - 1, 'left', 'Foto sebelumnya'], [0, 'center', 'Perbesar foto'], [1, 'right', 'Foto berikutnya']]; ?>
                     <?php foreach ($spotInit as [$sk, $spos, $slabel]): $sd = $spotlight[(($sk % $spotN) + $spotN) % $spotN]; ?>
-                    <button class="cover-slot" type="button" data-pos="<?= $spos ?>" aria-label="<?= $slabel ?>"><span class="cover-visual"><?php if (!empty($sd['image'])): ?><img src="<?= smaga_e($smagaPublicImage($sd['image'])) ?>" alt="<?= smaga_e($sd['title']) ?>" width="800" height="500" style="object-position:<?= smaga_e($sd['focal']) ?>" loading="lazy" decoding="async" onload="var ph=this.parentNode.querySelector('.cover-ph');if(ph)ph.style.display='none'" onerror="this.style.display='none'"><?php endif; ?><span class="cover-ph"><b>FOTO</b></span><span class="cover-cap"><b><?= smaga_e($sd['title']) ?></b><small><?= smaga_e($sd['meta']) ?></small></span></span></button>
+                    <button class="cover-slot" type="button" data-pos="<?= $spos ?>" aria-label="<?= $slabel ?>"><span class="cover-visual"><?php if (!empty($sd['image'])): ?><img src="<?= smaga_e($smagaPublicImage($sd['image'])) ?>" alt="<?= smaga_e($sd['title']) ?>" style="object-position:<?= smaga_e($sd['focal']) ?>" loading="lazy" decoding="async" onload="var ph=this.parentNode.querySelector('.cover-ph');if(ph)ph.style.display='none'" onerror="this.style.display='none'"><?php endif; ?><span class="cover-ph"><b>FOTO</b></span><span class="cover-cap"><b><?= smaga_e($sd['title']) ?></b><small><?= smaga_e($sd['meta']) ?></small></span></span></button>
                     <?php endforeach; ?>
                 </div>
                 <div class="cover-dots" id="coverDots"></div>
@@ -1069,8 +1126,8 @@ try {
     </section>
 
     <?php if (!empty($testimonials)): ?>
-    <section class="section-sm"><div class="wrap"><div class="section-heading center reveal"><span class="section-kicker">TESTIMONI</span><h2>Kata mereka tentang <em>Administrator.</em></h2></div><?php $tCols = [array_slice($testimonials, 0, 2), array_slice($testimonials, 2, 2), array_slice($testimonials, 4, 2)]; ?>
-<div class="testi-cols reveal"><?php foreach ($tCols as $ci => $col): ?><div class="testi-col"><?php foreach ($col as $t): $tParts = explode(' · ', $t['name']); ?><article class="testi-card"><div class="stars">★★★★★</div><p>"<?= smaga_e($t['text']) ?>"</p><div class="testi-who"><span class="testi-avatar"><?= smaga_e(mb_substr(trim($tParts[0]), 0, 1, 'UTF-8')) ?></span><span><strong><?= smaga_e(trim($tParts[0])) ?></strong><br><small class="muted"><?= smaga_e(trim($tParts[1] ?? '')) ?></small></span></div></article><?php endforeach; ?></div><?php endforeach; ?></div></div></section>
+    <section class="section-sm"><div class="wrap"><div class="section-heading center reveal"><span class="section-kicker">TESTIMONI</span><h2>Kata mereka tentang <em>Administrator.</em></h2></div><?php $tCols = [array_slice($testimonials, 0, 2), array_slice($testimonials, 2, 2), array_slice($testimonials, 4, 2)]; $tDur = [24, 31, 27]; $tHide = ['', '', '']; ?>
+<div class="testi-cols reveal"><?php foreach ($tCols as $ci => $col): ?><div class="testi-col<?= $tHide[$ci] ?>" style="animation-duration:<?= (int)$tDur[$ci] ?>s"><?php for ($rep = 0; $rep < 2; $rep++): ?><?php foreach ($col as $t): $tParts = explode(' · ', $t['name']); ?><article class="testi-card"<?= $rep === 1 ? ' aria-hidden="true"' : '' ?>><div class="stars">★★★★★</div><p>"<?= smaga_e($t['text']) ?>"</p><div class="testi-who"><span class="testi-avatar"><?= smaga_e(mb_substr(trim($tParts[0]), 0, 1, 'UTF-8')) ?></span><span><strong><?= smaga_e(trim($tParts[0])) ?></strong><br><small class="muted"><?= smaga_e(trim($tParts[1] ?? '')) ?></small></span></div></article><?php endforeach; ?><?php endfor; ?></div><?php endforeach; ?></div></div></section>
     <?php endif; ?>
 
     <?php if (!empty($posts)): ?>
@@ -1117,7 +1174,7 @@ try {
                     <select id="batchSelect"><?php foreach (array_values(array_unique(array_column($members, 'batch'))) as $b): ?><option value="<?= smaga_e($b) ?>">Angkatan <?= smaga_e($b) ?></option><?php endforeach; ?></select>
                 </label>
             </div><div class="member-grid">
-        <?php foreach (array_values($members) as $member): $memberImage = $smagaPublicImage($member['image']); ?><article class="member-card glass reveal" data-member-name="<?= smaga_e($member['name']) ?>" data-member-meta="<?= smaga_e($member['role'] . ' · ' . $member['division']) ?>" data-member-img="<?= smaga_e($memberImage) ?>" data-member-focal="<?= smaga_e($member['focal']) ?>" data-division="<?= smaga_e($member['division']) ?>" data-batch="<?= smaga_e($member['batch'] ?? '17') ?>" data-member-ig="<?= smaga_e(ltrim($member['ig'] ?? '', '@')) ?>"><div class="member-photo"><?php if ($memberImage !== ''): ?><img src="<?= smaga_e($memberImage) ?>" alt="<?= smaga_e($member['name']) ?>" width="600" height="800" style="object-position:<?= smaga_e($member['focal']) ?>" loading="lazy" decoding="async" onload="var fb=this.parentNode.querySelector('.member-fallback');if(fb)fb.style.display='none'" onerror="this.style.display='none'"><?php endif; ?><span class="member-fallback" aria-hidden="true"><?= smaga_e(mb_strtoupper(mb_substr($member['name'], 0, 1))) ?></span><button type="button" class="member-photo-btn" data-member-open aria-label="Perbesar foto <?= smaga_e($member['name']) ?>"></button><div class="member-info"><h3><?= smaga_e($member['name']) ?></h3><a class="member-ig" href="https://instagram.com/<?= smaga_e(ltrim($member['ig'] ?? 'instagram', '@')) ?>" target="_blank" rel="noopener noreferrer" aria-label="Instagram <?= smaga_e($member['name']) ?>"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg><?= smaga_e($member['ig'] ?? 'instagram') ?></a><p><?= smaga_e($member['role']) ?> · <?= smaga_e($member['division']) ?></p></div></div></article><?php endforeach; ?>
+        <?php foreach (array_values($members) as $member): $memberImage = $smagaPublicImage($member['image']); ?><article class="member-card glass reveal" style="cursor:pointer" data-member-name="<?= smaga_e($member['name']) ?>" data-member-meta="<?= smaga_e($member['role'] . ' · ' . $member['division']) ?>" data-member-img="<?= smaga_e($memberImage) ?>" data-member-focal="<?= smaga_e($member['focal']) ?>" data-division="<?= smaga_e($member['division']) ?>" data-batch="<?= smaga_e($member['batch'] ?? '17') ?>" data-member-ig="<?= smaga_e(ltrim($member['ig'] ?? '', '@')) ?>" tabindex="0" role="button" aria-label="Lihat <?= smaga_e($member['name']) ?>"><div class="member-photo"><?php if ($memberImage !== ''): ?><img src="<?= smaga_e($memberImage) ?>" alt="<?= smaga_e($member['name']) ?>" style="object-position:<?= smaga_e($member['focal']) ?>" loading="lazy" decoding="async" onload="var fb=this.parentNode.querySelector('.member-fallback');if(fb)fb.style.display='none'" onerror="this.style.display='none'"><?php endif; ?><span class="member-fallback" aria-hidden="true"><?= smaga_e(mb_strtoupper(mb_substr($member['name'], 0, 1))) ?></span><div class="member-info"><h3><?= smaga_e($member['name']) ?></h3><a class="member-ig" href="https://instagram.com/<?= smaga_e(ltrim($member['ig'] ?? 'instagram', '@')) ?>" target="_blank" rel="noopener noreferrer" aria-label="Instagram <?= smaga_e($member['name']) ?>"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg><?= smaga_e($member['ig'] ?? 'instagram') ?></a><p><?= smaga_e($member['role']) ?> · <?= smaga_e($member['division']) ?></p></div></div></article><?php endforeach; ?>
     </div>
             <?php
             $roleRank = ['Ketua Umum' => 0, 'Wakil Ketua Umum' => 1, 'Bendahara' => 2, 'Sekretaris' => 2, 'Penanggung Jawab' => 3];
@@ -1141,7 +1198,7 @@ try {
 
 <?php elseif ($page === 'faq'): ?>
     <section class="page-hero"><div class="wrap reveal in"><span class="section-kicker">TANYA JAWAB</span><h1><?= smaga_e($smagaCopy('faq.title', 'Ruang untuk bertanya dan menyampaikan.')) ?></h1><p><?= smaga_e($smagaCopy('faq.description', 'Temukan jawaban singkat tentang Administrator, atau kirimkan aspirasi secara anonim dan rahasia.')) ?></p></div></section>
-    <section class="section-sm"><div class="wrap faq-layout"><div class="faq-list"><?php foreach ($faqs as $faq): ?><details class="faq-item glass reveal"><summary><?= smaga_e($faq['q']) ?></summary><p><?= smaga_e($faq['a']) ?></p></details><?php endforeach; ?></div><form class="aspiration content-panel glass reveal" id="aspirationForm" action="<?= route('aspirasi.store') ?>" method="post"><span class="section-kicker">KOTAK ASPIRASI</span><h2>Suaramu tetap aman.</h2><p class="muted">Tidak perlu nama, email, atau akun. Tulis pesan yang ingin kamu sampaikan kepada Administrator.</p><label class="sr-only" for="aspirationMessage">Isi aspirasi</label><textarea id="aspirationMessage" name="message" required minlength="10" maxlength="1000" placeholder="Tulis aspirasi atau pertanyaanmu di sini (min. 10 karakter)..."></textarea><input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="privacy-note"><strong>100% anonim</strong><span>Pesan ini tidak meminta atau menampilkan identitas pribadi.</span></p><p class="form-status" id="aspirationStatus" role="status" aria-live="polite"></p><button class="btn btn-primary" type="submit" id="aspirationSubmit">Kirim aspirasi</button></form></div></section>
+    <section class="section-sm"><div class="wrap faq-layout"><div class="faq-list"><?php foreach ($faqs as $faq): ?><details class="faq-item glass reveal"><summary><?= smaga_e($faq['q']) ?></summary><p><?= smaga_e($faq['a']) ?></p></details><?php endforeach; ?></div><form class="aspiration content-panel glass reveal" id="aspirationForm" action="<?= route('aspirasi.store') ?>" method="post"><span class="section-kicker">KOTAK ASPIRASI</span><h2>Suaramu tetap aman.</h2><p class="muted">Tidak perlu nama, email, atau akun. Tulis pesan yang ingin kamu sampaikan kepada Administrator.</p><label class="sr-only" for="aspirationMessage">Isi aspirasi</label><textarea id="aspirationMessage" name="message" required minlength="10" maxlength="1000" placeholder="Tulis aspirasi atau pertanyaanmu di sini (min. 10 karakter)..."></textarea><input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="privacy-note"><strong>100% anonim</strong><span>Pesan ini tidak meminta atau menampilkan identitas pribadi.</span></p><p class="form-status" id="aspirationStatus" role="status" aria-live="polite"></p><button class="btn btn-primary" type="submit" id="aspirationSubmit">Kirim aspirasi <span aria-hidden="true">→</span></button></form></div></section>
 
 <?php elseif ($page === 'works'): ?>
     <?php
@@ -1156,15 +1213,16 @@ try {
     <section class="portfolio-hero" aria-labelledby="portfolioHeroTitle">
         <div class="wrap">
             <div class="portfolio-hero-shell glass reveal">
+                <span class="portfolio-gridlines" aria-hidden="true"></span>
                 <div class="portfolio-hero-copy">
                     <span class="section-kicker">KARYA &amp; ARTIKEL</span>
                     <h1 id="portfolioHeroTitle">Dari ide, <em>jadi karya.</em></h1>
-                    <p>Jelajahi hasil kerja divisi Jurnalistik, Desain Grafis, dan Programming, termasuk artikel yang ditulis anggota Administrator Smaga.</p>
+                    <p>Jelajahi hasil kerja divisi Jurnalistik, Desain Grafis, dan Programming — termasuk artikel yang ditulis anggota Administrator Smaga.</p>
                 </div>
                 <div class="portfolio-hero-data" aria-label="Ringkasan jumlah konten">
                     <div><strong><?= count($works) ?></strong><span>KARYA</span></div>
                     <div><strong><?= $articles->count() ?></strong><span>ARTIKEL</span></div>
-                    <div><strong><?= count($divisions) ?></strong><span>DIVISI</span></div>
+                    <div><strong>3</strong><span>DIVISI</span></div>
                 </div>
             </div>
         </div>
@@ -1175,19 +1233,19 @@ try {
             <div class="portfolio-toolbar reveal">
                 <div>
                     <span class="tiny-label">EXPLORE THE WORK</span>
-                    <h2><?= smaga_e($smagaCopy('works.toolbar.title', 'Ide, proses, karya.')) ?></h2>
+                    <h2><?= smaga_e($smagaCopy('works.toolbar.title', 'Ide → proses → karya.')) ?></h2>
                 </div>
                 <div class="portfolio-controls">
                     <label class="portfolio-search-wrap glass" for="portfolioSearch">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M16 16l5 5"></path></svg>
                         <input id="portfolioSearch" type="search" placeholder="Cari karya, artikel, atau kata kunci..." aria-label="Cari karya, artikel, atau kata kunci" autocomplete="off">
                     </label>
-                    <div class="portfolio-filter glass" role="group" aria-label="Filter karya dan artikel">
-                        <button class="portfolio-filter-btn<?= $activePortfolioFilter === 'all' ? ' active' : '' ?>" type="button" aria-pressed="<?= $activePortfolioFilter === 'all' ? 'true' : 'false' ?>" data-portfolio-filter="all">Semua <span><?= smaga_e($workCounts['all']) ?></span></button>
-                        <button class="portfolio-filter-btn" type="button" aria-pressed="false" data-portfolio-filter="jurnalistik">Jurnalistik <span><?= smaga_e($workCounts['jurnalistik']) ?></span></button>
-                        <button class="portfolio-filter-btn" type="button" aria-pressed="false" data-portfolio-filter="desain">Desain Grafis <span><?= smaga_e($workCounts['desain']) ?></span></button>
-                        <button class="portfolio-filter-btn" type="button" aria-pressed="false" data-portfolio-filter="programming">Programming <span><?= smaga_e($workCounts['programming']) ?></span></button>
-                        <button class="portfolio-filter-btn<?= $activePortfolioFilter === 'artikel' ? ' active' : '' ?>" type="button" aria-pressed="<?= $activePortfolioFilter === 'artikel' ? 'true' : 'false' ?>" data-portfolio-filter="artikel">Artikel <span><?= smaga_e($workCounts['artikel']) ?></span></button>
+                    <div class="portfolio-filter glass" role="tablist" aria-label="Filter karya dan artikel">
+                        <button class="portfolio-filter-btn<?= $activePortfolioFilter === 'all' ? ' active' : '' ?>" type="button" role="tab" aria-selected="<?= $activePortfolioFilter === 'all' ? 'true' : 'false' ?>" data-portfolio-filter="all">Semua <span><?= smaga_e($workCounts['all']) ?></span></button>
+                        <button class="portfolio-filter-btn" type="button" role="tab" aria-selected="false" data-portfolio-filter="jurnalistik">Jurnalistik <span><?= smaga_e($workCounts['jurnalistik']) ?></span></button>
+                        <button class="portfolio-filter-btn" type="button" role="tab" aria-selected="false" data-portfolio-filter="desain">Desain Grafis <span><?= smaga_e($workCounts['desain']) ?></span></button>
+                        <button class="portfolio-filter-btn" type="button" role="tab" aria-selected="false" data-portfolio-filter="programming">Programming <span><?= smaga_e($workCounts['programming']) ?></span></button>
+                        <button class="portfolio-filter-btn<?= $activePortfolioFilter === 'artikel' ? ' active' : '' ?>" type="button" role="tab" aria-selected="<?= $activePortfolioFilter === 'artikel' ? 'true' : 'false' ?>" data-portfolio-filter="artikel">Artikel <span><?= smaga_e($workCounts['artikel']) ?></span></button>
                     </div>
                     <div class="portfolio-sort-wrap">
                         <label for="portfolioSort">Urutkan</label>
@@ -1219,9 +1277,9 @@ try {
                     <article class="portfolio-project glass reveal<?= $idx === 0 ? ' is-featured' : '' ?>" data-portfolio-item data-portfolio-kind="work" data-category="<?= smaga_e($w['category']) ?>" data-division="<?= smaga_e($w['division']) ?>" data-title="<?= smaga_e($w['title']) ?>" data-label="<?= smaga_e($w['label']) ?>" data-description="<?= smaga_e($w['desc']) ?>" data-tone="<?= smaga_e($w['tone']) ?>" data-link="<?= smaga_e($w['link'] ?? '#') ?>" data-image="<?= smaga_e($workImage) ?>" data-focal="<?= smaga_e($w['focal']) ?>" data-zoom="<?= smaga_e($w['zoom']) ?>" data-date="<?= (int) ($w['created_ts'] ?? 0) ?>" data-project-index="<?= str_pad((string)$projectIndex, 2, '0', STR_PAD_LEFT) ?>">
                         <button class="project-visual tone-<?= smaga_e($w['tone']) ?>" type="button" style="--c1:<?= smaga_e($c1) ?>;--c2:<?= smaga_e($c2) ?>" data-title="<?= smaga_e($w['title']) ?>" data-label="<?= smaga_e($w['label']) ?>" data-category="<?= smaga_e($w['category']) ?>" data-description="<?= smaga_e($w['desc']) ?>" data-tone="<?= smaga_e($w['tone']) ?>" data-project-index="<?= str_pad((string)$projectIndex, 2, '0', STR_PAD_LEFT) ?>" aria-label="Pratinjau karya <?= smaga_e($w['title']) ?>">
                             <span class="work-initial" aria-hidden="true"><?= smaga_e(mb_strtoupper(mb_substr((string) ($w['title'] ?? 'K'), 0, 1))) ?></span>
-                            <?php if ($workImage !== ''): ?><img class="work-photo" src="<?= smaga_e($workImage) ?>" alt="<?= smaga_e($w['title']) ?>" width="800" height="500" style="<?= smaga_e($smagaWorkStyle($w)) ?>" loading="lazy" decoding="async" onerror="this.style.display='none'"><?php endif; ?>
+                            <?php if ($workImage !== ''): ?><img class="work-photo" src="<?= smaga_e($workImage) ?>" alt="<?= smaga_e($w['title']) ?>" style="<?= smaga_e($smagaWorkStyle($w)) ?>" loading="lazy" decoding="async" onerror="this.style.display='none'"><?php endif; ?>
                             <span class="div-badge div-badge-<?= smaga_e($w['division']) ?>"><?= smaga_e($divisionText) ?></span>
-                            
+                            <span class="project-shine"></span>
                         </button>
                         <div class="project-copy">
                             <div class="project-index">KARYA <?= str_pad((string)$projectIndex, 2, '0', STR_PAD_LEFT) ?> &bull; <?= smaga_e(strtoupper($w['category'])) ?></div>
@@ -1253,10 +1311,10 @@ try {
                     ?>
                     <article class="portfolio-project portfolio-article glass reveal" data-portfolio-item data-category="artikel" data-division="artikel" data-title="<?= smaga_e($article->title) ?>" data-label="<?= smaga_e($articleLabel) ?>" data-description="<?= smaga_e($article->excerpt ?? '') ?>" data-date="<?= (int) (($article->published_at ?? $article->created_at)?->timestamp ?? 0) ?>">
                         <a class="article-project-visual tone-cyan" href="<?= route('articles.public.show', $article->slug) ?>" aria-label="Baca artikel <?= smaga_e($article->title) ?>">
-                            <img class="work-photo" src="<?= smaga_e($articleImage) ?>" alt="<?= smaga_e($articleImageAlt) ?>" width="800" height="500" style="object-position:<?= smaga_e($articleFocal) ?>" loading="lazy" decoding="async" onerror="this.src='<?= smaga_e(asset('images/karya/karya-jn.jpg')) ?>'">
+                            <img class="work-photo" src="<?= smaga_e($articleImage) ?>" alt="<?= smaga_e($articleImageAlt) ?>" style="object-position:<?= smaga_e($articleFocal) ?>" loading="lazy" decoding="async" onerror="this.src='<?= smaga_e(asset('images/karya/karya-jn.jpg')) ?>'">
                             <?php if ($article->published_at): ?><span class="article-date-chip"><?= smaga_e($article->published_at->translatedFormat('j M Y')) ?></span><?php endif; ?>
                             <span class="div-badge div-badge-artikel">Artikel</span>
-                            
+                            <span class="project-shine"></span>
                         </a>
                         <div class="project-copy article-copy">
                             <span class="article-meta"><?= smaga_e($articleLabel) ?><?php if ($article->published_at): ?> <i aria-hidden="true">·</i> <?= smaga_e($article->published_at->translatedFormat('j F Y')) ?><?php endif; ?></span>
@@ -1315,7 +1373,7 @@ try {
                         <textarea id="rec_q_<?= $rq->id ?>" name="q_<?= $rq->id ?>" <?= $rq->required ? 'required' : '' ?> maxlength="<?= (int) ($rq->max_length ?: 2000) ?>" placeholder="<?= smaga_e($rq->help_text ?: 'Tulis jawabanmu...') ?>"></textarea>
                     <?php elseif ($rq->type === 'select'): ?>
                         <select id="rec_q_<?= $rq->id ?>" name="q_<?= $rq->id ?>" <?= $rq->required ? 'required' : '' ?>>
-                            <option value="">Pilih</option>
+                            <option value="">— Pilih —</option>
                             <?php foreach ((array) ($rq->options ?? []) as $opt): ?><option value="<?= smaga_e($opt) ?>"><?= smaga_e($opt) ?></option><?php endforeach; ?>
                         </select>
                     <?php else: ?>
@@ -1400,7 +1458,7 @@ try {
             <p style="color:rgba(255,255,255,.78);font-size:.8rem"><?= smaga_e($smagaCopy('home.footer.description', 'Satu ruang untuk informasi, kreativitas, dan teknologi di lingkungan Smaga.')) ?></p>
             </div>
             <div>
-                <h4 style="font-size:.78rem;color:rgba(255,255,255,.86)">NAVIGATION</h4>
+                <h4 style="font-size:.78rem;opacity:.7">NAVIGATION</h4>
                 <ul class="footer-links">
                     <li><a href="<?= route('home') ?>">Beranda</a></li>
                     <li><a href="<?= route('vision') ?>">Visi & Misi</a></li>
@@ -1413,7 +1471,7 @@ try {
           
 
             <div>
-                <h4 style="font-size:.78rem;color:rgba(255,255,255,.86)"><?= smaga_e($smagaCopy('home.social.title', 'SOCIAL')) ?></h4>
+                <h4 style="font-size:.78rem;opacity:.7"><?= smaga_e($smagaCopy('home.social.title', 'SOCIAL')) ?></h4>
                 <div class="socials">
                     <?php foreach ($socials as $soc): if (($soc['url'] ?? '#') === '#') continue; ?>
                     <a class="soc-pill" href="<?= smaga_e($soc['url']) ?>" data-placeholder="<?= smaga_e($soc['label']) ?>" aria-label="<?= smaga_e($soc['label']) ?>"<?= $soc['url'] === '#' ? '' : ' target="_blank" rel="noopener noreferrer"' ?>>
@@ -1447,7 +1505,7 @@ try {
     <div class="lightbox-panel" id="lightboxPanel" role="dialog" aria-modal="true" aria-label="Detail">
         <button class="close" id="lightboxClose" type="button" aria-label="Tutup">×</button>
         <div class="lightbox-default" id="lightboxDefault">
-            <div class="lightbox-media"><img id="lightboxImage" width="1600" height="900" decoding="async" alt=""><div id="lightboxFallback" style="text-align:center;padding:20px"><b id="lightboxTitle">Documentation</b><br><small id="lightboxMeta"></small></div></div>
+            <div class="lightbox-media"><img id="lightboxImage" alt=""><div id="lightboxFallback" style="text-align:center;padding:20px"><b id="lightboxTitle">Documentation</b><br><small id="lightboxMeta"></small></div></div>
             <div class="lightbox-description"><h3 id="lightboxHeading" style="margin:0"></h3><p id="lightboxDesc"></p></div>
         </div>
         <div class="lightbox-project" id="lightboxProject" hidden>
@@ -1461,9 +1519,9 @@ try {
                     <p class="project-preview-description" id="projectPreviewDescription">Reportase dengan wawancara, kronologi, dan visual pendukung.</p>
                     <div class="project-preview-grid">
                         <div><span>Division</span><strong id="projectPreviewDivision">Jurnalistik</strong></div>
-                        <div id="projectPreviewLinkBox"><span>Tautan</span><strong><a id="projectPreviewLink" style="color:#dffaff">Lihat karya ↗</a></strong></div>
+                        <div id="projectPreviewLinkBox"><span>Tautan</span><strong><a id="projectPreviewLink" href="#" style="color:#dffaff">Lihat karya ↗</a></strong></div>
                     </div>
-                    <a id="projectPreviewAction" class="project-preview-link" aria-label="Lihat detail karya" hidden>Lihat karya <span aria-hidden="true">↗</span></a>
+                    <a id="projectPreviewAction" class="project-preview-link" href="#" aria-label="Lihat detail karya" hidden>Lihat karya <span aria-hidden="true">↗</span></a>
                 </div>
             </div>
         </div>
@@ -1500,13 +1558,8 @@ try {
     };
 
     // Reveal + transisi cascade (kartu muncul berurutan dari bawah)
-    const revealEls = [...document.querySelectorAll('.reveal')];
-    if ('IntersectionObserver' in window) {
-        const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .1 });
-        revealEls.forEach(el => io.observe(el));
-    } else {
-        revealEls.forEach(el => el.classList.add('in'));
-    }
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .1 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
     document.querySelectorAll('.member-grid,.gallery-grid,.testi-col,.works-page-grid,.faq-list').forEach(grid => {
         [...grid.children].forEach((child, idx) => { child.style.transitionDelay = Math.min(idx * 70, 560) + 'ms'; });
     });
@@ -1519,30 +1572,12 @@ try {
 
     // Tab divisi
     const tabs = [...document.querySelectorAll('.division-tab')];
-    const selectDivision = (tab, moveFocus = false) => {
-        tabs.forEach(x => {
-            const active = x === tab;
-            x.setAttribute('aria-selected', String(active));
-            x.tabIndex = active ? 0 : -1;
-        });
-        document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== tab.dataset.division);
-        if (moveFocus) tab.focus();
-    };
-    tabs.forEach((tab, idx) => {
-        tab.addEventListener('click', () => selectDivision(tab));
-        tab.addEventListener('keydown', (event) => {
-            if (!['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
-            event.preventDefault();
-            let next = idx;
-            if (event.key === 'ArrowDown' || event.key === 'ArrowRight') next = (idx + 1) % tabs.length;
-            else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
-            else if (event.key === 'Home') next = 0;
-            else if (event.key === 'End') next = tabs.length - 1;
-            selectDivision(tabs[next], true);
-        });
-    });
+    tabs.forEach(t => t.addEventListener('click', () => {
+        tabs.forEach(x => x.setAttribute('aria-selected', String(x === t)));
+        document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== t.dataset.division);
+    }));
 
-    // Testimoni tampil statis dalam kolom; tanpa auto-scroll.
+    // Testimoni kini kolom auto-scroll (CSS) — tanpa tombol panah.
 
     // Filter galeri
     document.querySelectorAll('.g-filter').forEach(b => b.addEventListener('click', () => {
@@ -1562,11 +1597,11 @@ try {
     const covStage = document.getElementById('coverStage');
     const covDots = document.getElementById('coverDots');
     const escapeHtml = (s) => String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    let covIdx = 0;
-    const covGo = (n, dir = 1) => { covIdx = (n + covSrc.length) % covSrc.length; if (covStage) covStage.style.setProperty('--covdir', (dir >= 0 ? 70 : -70) + 'px'); covRender(); };
+    let covIdx = 0, covTimer = null, covDir = 1;
+    const covGo = (n, dir) => { covDir = dir >= 0 ? 1 : -1; covIdx = (n + covSrc.length) % covSrc.length; if (covStage) covStage.style.setProperty('--covdir', (covDir * 70) + 'px'); covRender(); covAuto(); };
     const covFill = (slot, d) => {
         const img = d.image || '';
-        slot.innerHTML = '<span class="cover-visual">' + (img ? '<img src="' + img.replace(/"/g, '') + '" alt="' + escapeHtml(d.title) + '" width="800" height="500" loading="lazy" decoding="async" onload="var ph=this.parentNode.querySelector(\'.cover-ph\');if(ph)ph.style.display=\'none\'" onerror="this.style.display=\'none\'">' : '')
+        slot.innerHTML = '<span class="cover-visual">' + (img ? '<img src="' + img.replace(/"/g, '') + '" alt="' + escapeHtml(d.title) + '" loading="lazy" decoding="async" onload="var ph=this.parentNode.querySelector(\'.cover-ph\');if(ph)ph.style.display=\'none\'" onerror="this.style.display=\'none\'">' : '')
             + '<span class="cover-ph"><b>FOTO</b></span>'
             + '<span class="cover-cap"><b>' + escapeHtml(d.title) + '</b><small>' + escapeHtml(d.meta) + '</small></span></span>';
         const coverImage = slot.querySelector('img');
@@ -1593,6 +1628,7 @@ try {
             });
         }
     };
+    const covAuto = () => { clearInterval(covTimer); if (covSrc.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) covTimer = setInterval(() => covGo(covIdx + 1, 1), 6000); };
     if (covStage) {
         [...covStage.querySelectorAll('.cover-slot')].forEach(slot => slot.addEventListener('click', () => {
             const pos = slot.dataset.pos, d = slot._d;
@@ -1601,8 +1637,10 @@ try {
             else if (pos === 'right') covGo(covIdx + 1, 1);
             else openLb(d.title, d.meta, '', d.image || '', false, d.focal || '50% 50%');
         }));
+        covStage.addEventListener('pointerenter', () => clearInterval(covTimer));
+        covStage.addEventListener('pointerleave', covAuto);
         addSwipe(covStage, () => covGo(covIdx + 1, 1), () => covGo(covIdx - 1, -1));
-        covRender();
+        covRender(); covAuto();
     }
 
     // Panah galeri (geser kiri / kanan)
@@ -1667,26 +1705,15 @@ try {
     document.querySelectorAll('.gallery-image').forEach(btn => btn.addEventListener('click', () => {
         openLb(btn.dataset.title, btn.dataset.meta, btn.dataset.desc, btn.dataset.img, false, btn.dataset.focal || '50% 50%');
     }));
-    // Preview anggota (portrait): tombol khusus di atas foto, tautan Instagram tetap bisa diklik.
-    document.querySelectorAll('[data-member-open]').forEach(btn => {
-        const card = btn.closest('.member-card');
-        if (!card) return;
-        btn.addEventListener('click', () => openLb(card.dataset.memberName, card.dataset.memberMeta, '@' + (card.dataset.memberIg || 'instagram'), card.dataset.memberImg, true, card.dataset.memberFocal || '50% 50%'));
+    // Preview anggota (portrait)
+    document.querySelectorAll('.member-card').forEach(card => {
+        const open = () => openLb(card.dataset.memberName, card.dataset.memberMeta, '@' + (card.dataset.memberIg || 'instagram'), card.dataset.memberImg, true, card.dataset.memberFocal || '50% 50%');
+        card.addEventListener('click', e => { if (e.target.closest('a')) return; open(); });
+        card.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(); } });
     });
     document.getElementById('lightboxClose').addEventListener('click', closeLb);
     lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
-    document.addEventListener('keydown', e => {
-        if (!lb.classList.contains('open')) return;
-        if (e.key === 'Escape') { closeLb(); return; }
-        if (e.key !== 'Tab') return;
-        const focusable = [...lb.querySelectorAll('a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])')]
-            .filter(el => !el.closest('[hidden]') && el.getClientRects().length);
-        if (!focusable.length) return;
-        const first = focusable[0], last = focusable[focusable.length - 1];
-        if (!lb.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
-        else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
 
     // Hero slider foto (otomatis + panah + dots + klik membesar)
     const heroSlides = [...document.querySelectorAll('#heroSlides .hero-slide')];
@@ -1696,11 +1723,7 @@ try {
     const heroShow = (n) => {
         if (!heroSlides.length) return;
         heroIdx = (n + heroSlides.length) % heroSlides.length;
-        heroSlides.forEach((s, i) => {
-            const active = i === heroIdx;
-            s.classList.toggle('active', active);
-            s.tabIndex = active ? 0 : -1;
-        });
+        heroSlides.forEach((s, i) => s.classList.toggle('active', i === heroIdx));
         heroDots.forEach((d, i) => d.classList.toggle('active', i === heroIdx));
     };
     const heroAuto = () => {
@@ -1769,7 +1792,6 @@ try {
     const projectPreviewDescription = document.getElementById('projectPreviewDescription');
     const projectPreviewDivision = document.getElementById('projectPreviewDivision');
     const projectPreviewLink = document.getElementById('projectPreviewLink');
-    const projectPreviewAction = document.getElementById('projectPreviewAction');
     const lightboxPanel = document.getElementById('lightboxPanel');
     const divisionMap = {
         jurnalistik: 'Jurnalistik',
@@ -1830,11 +1852,9 @@ try {
         if (hasLink) {
             projectPreviewAction.setAttribute('href', link);
             projectPreviewAction.setAttribute('aria-label', 'Buka tautan ' + title);
-        } else {
-            projectPreviewAction.removeAttribute('href');
         }
         if (img) {
-            projectPreviewSurface.innerHTML = '<img class="work-photo" src="' + img.replace(/"/g, '') + '" alt="' + escapeHtml(title) + '" width="800" height="500" decoding="async" onerror="this.style.display=\'none\'"><span class="work-initial">' + escapeHtml(title.charAt(0)) + '</span>';
+            projectPreviewSurface.innerHTML = '<img class="work-photo" src="' + img.replace(/"/g, '') + '" alt="' + escapeHtml(title) + '" onerror="this.style.display=\'none\'"><span class="work-initial">' + escapeHtml(title.charAt(0)) + '</span>';
         } else {
             projectPreviewSurface.innerHTML = '<span class="work-initial">' + escapeHtml(title.charAt(0)) + '</span>';
         }
@@ -1915,7 +1935,7 @@ try {
         portfolioButtons.forEach(btn => {
             const active = btn.dataset.portfolioFilter === filter;
             btn.classList.toggle('active', active);
-            btn.setAttribute('aria-pressed', String(active));
+            btn.setAttribute('aria-selected', String(active));
         });
         portfolioItems.forEach(item => {
             const matchesCategory = filter === 'all' || (item.dataset.division || '') === filter;

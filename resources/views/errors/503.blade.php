@@ -6,9 +6,11 @@
 <style>
 h1{margin-top:.9rem}
 .gear{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:rgba(0,168,232,.12)}
-.gear svg{width:40px;height:40px;fill:none;stroke:var(--ocean);stroke-width:2.2}
+.gear svg{width:40px;height:40px;fill:none;stroke:var(--ocean);stroke-width:2.2;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .status{display:inline-flex;align-items:center;gap:.5rem;padding:.3rem .85rem;border-radius:999px;background:rgba(0,168,232,.12);color:var(--ocean);font-size:.78rem;font-weight:800}
-.status i{width:8px;height:8px;border-radius:50%;background:var(--sky)}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--sky);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35;transform:scale(.7)}}
 .help{margin-top:22px;padding-top:18px;border-top:1px solid var(--line-strong);font-size:.82rem;color:var(--muted)}
 .help .actions{margin-top:12px}
 .help .btn{gap:8px}
@@ -21,11 +23,11 @@ h1{margin-top:.9rem}
     <div class="gear" aria-hidden="true">
       <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" stroke-width="5" stroke-dasharray="5.5 5.5" opacity=".55"/><circle cx="20" cy="20" r="10"/><circle cx="20" cy="20" r="3.5"/></svg>
     </div>
-    <span class="status" role="status"><i aria-hidden="true"></i>Sedang pemeliharaan</span>
-    <h1>Sedang dalam pemeliharaan, mohon <em>bersabar.</em></h1>
-    <p>Administrator Smaga sedang diperbarui atau dirawat. Kami berusaha membukanya kembali secepatnya. Terima kasih sudah menunggu.</p>
+    <span class="status" role="status"><i aria-hidden="true"></i>Maintenance Website</span>
+    <h1>Sedang dalam proses pemeliharaan, mohon <em>bersabar.</em></h1>
+    <p>Administrator Smaga sedang dalam proses pembaharuan atau pemeliharaan. Website akan kita usahakan buka lagi. Terimakasih</p>
     <div class="actions">
-      <a class="btn btn-primary" href="{{ url()->current() }}">Muat ulang</a>
+      <button class="btn btn-primary" type="button" onclick="location.reload()">Muat ulang</button>
     </div>
     <div class="help">
       Perlu bantuan segera? Hubungi kami:
