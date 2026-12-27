@@ -1,4 +1,4 @@
-<div align="center">
+
   <p align="center"><a href="https://administrator.sman3-slo.sch.id/" target="_blank" rel="noopener"><img src="./public/images/Sprite-0001 (1).gif" width="400" alt="Administrator Smaga"></a></p>
 <div align="center">
   <p align="center"><a href="https://administrator.sman3-slo.sch.id/" target="_blank" rel="noopener"><img src="./data/gif.gif" width="400" alt="Administrator Smaga"></a></p>
@@ -23,39 +23,40 @@
 </div>
 
 ---
-![ADMIN SMAGA Banner](./data/banner.svg)
-
-
 
 ## Tentang Proyek
 
-**Administrator SMAGA** adalah website dan platform administrasi digital yang dikembangkan untuk mendukung publikasi informasi, dokumentasi, pengelolaan konten, serta aktivitas internal Administrator SMA Negeri 3 Surakarta.
+**Administrator SMAGA** merupakan website publik sekaligus panel administrasi digital untuk ekstrakurikuler Administrator SMA Negeri 3 Surakarta. Aplikasi ini menjadi pusat informasi organisasi dan membantu pengurus mengelola konten, dokumentasi, keanggotaan, rekrutmen, aspirasi, serta kebutuhan operasional internal.
 
-Proyek ini dikembangkan secara bertahap. Fokus pengembangannya meliputi kemudahan penggunaan, konsistensi antarmuka, pengelolaan data yang lebih terstruktur, keamanan, dan kemudahan pemeliharaan oleh tim developer.
+Aplikasi dikembangkan sebagai **satu instalasi untuk satu organisasi**. Fokus utamanya adalah pengalaman pengguna yang konsisten, pengelolaan data yang terstruktur, kontrol akses, keamanan, dan kemudahan pemeliharaan.
 
 | Informasi | Detail |
 |---|---|
-| Nama proyek | Administrator SMAGA |
-| Organisasi | SMA Negeri 3 Surakarta |
+| Nama | Administrator SMAGA |
+| Organisasi | Administrator — SMA Negeri 3 Surakarta |
 | Website | [administrator.sman3-slo.sch.id](https://administrator.sman3-slo.sch.id/) |
-| Status pengembangan | Beta — mengikuti versi yang dirilis pada repository |
-| Tipe aplikasi | Website publik dan dashboard administrasi |
+| Repository | [arpaawasheree/admin](https://github.com/arpaawasheree/admin) |
+| Jenis aplikasi | Website publik dan dashboard CMS |
+| Status | Beta; lihat branch dan riwayat rilis repository |
+| Bahasa antarmuka | Bahasa Indonesia |
 
-> **Catatan:** README ini menjelaskan gambaran proyek dan cara menjalankan aplikasi secara umum. Detail fitur yang benar-benar tersedia harus mengikuti source code dan branch yang sedang digunakan. Fitur yang masih direncanakan diberi label *Planned*.
+> **Ruang lingkup dokumentasi:** fitur yang disebut sebagai tersedia merujuk pada implementasi di source code yang diperiksa. Kondisi server produksi, kredensial, dan konfigurasi aktual harus diverifikasi secara terpisah.
 
 ## Daftar Isi
 
-- [Tentang Proyek](#tentang-proyek)
 - [Fitur](#fitur)
 - [Teknologi](#teknologi)
-- [Struktur Direktori](#struktur-direktori)
+- [Arsitektur Singkat](#arsitektur-singkat)
+- [Struktur Proyek](#struktur-proyek)
 - [Persyaratan](#persyaratan)
-- [Instalasi](#instalasi)
+- [Instalasi Lokal](#instalasi-lokal)
 - [Perintah Pengembangan](#perintah-pengembangan)
-- [Alur Kerja Git](#alur-kerja-git)
-- [Roadmap](#roadmap)
-- [Keamanan](#keamanan)
+- [Pengujian](#pengujian)
+- [Deployment](#deployment)
+- [Keamanan dan Privasi](#keamanan-dan-privasi)
+- [Status Pengembangan](#status-pengembangan)
 - [Kontribusi](#kontribusi)
+- [Dokumentasi Internal](#dokumentasi-internal)
 - [Lisensi](#lisensi)
 
 ---
@@ -64,86 +65,166 @@ Proyek ini dikembangkan secara bertahap. Fokus pengembangannya meliputi kemudaha
 
 ### Website Publik
 
-Ruang lingkup website publik mencakup halaman informasi dan publikasi organisasi, seperti:
-
-- Beranda dan informasi organisasi.
-- Visi dan misi.
-- Informasi anggota.
-- Artikel atau berita.
-- Karya dan dokumentasi.
-- Tampilan responsif untuk perangkat desktop maupun mobile.
-- Metadata halaman untuk kebutuhan mesin pencari.
+- **Beranda** — ringkasan organisasi, statistik, divisi, galeri, karya unggulan, artikel, testimoni, FAQ, dan formulir aspirasi.
+- **Visi & Misi** — menampilkan visi, misi, dan pesan Ketua Umum dari database.
+- **Anggota** — daftar anggota, filter divisi, dan bagan kepengurusan.
+- **Karya** — portofolio karya dan artikel terbit, filter konten, kartu unggulan, serta lightbox.
+- **Artikel** — halaman detail artikel dengan metadata, daftar isi, tautan berbagi, artikel terkait, dan navigasi artikel.
+- **FAQ** — pertanyaan umum yang dikelola melalui dashboard.
+- **Pendaftaran** — formulir rekrutmen dengan pertanyaan dinamis dan status pendaftaran yang dapat diatur.
+- **Aspirasi anonim** — formulir aspirasi publik dengan perlindungan spam.
+- **Sitemap dan SEO dasar** — sitemap XML dinamis, `robots.txt`, canonical, Open Graph, dan metadata halaman.
+- **Halaman sistem** — health check Laravel serta halaman error dan maintenance khusus.
 
 ### Dashboard Administrasi
 
-Dashboard digunakan untuk mendukung pengelolaan konten dan kebutuhan administrasi. Cakupan pengelolaannya meliputi:
+| Modul | Cakupan |
+|---|---|
+| Dashboard | Statistik, aktivitas, item belum dibaca, dan pencarian |
+| Anggota | Tambah, ubah, hapus, foto, bio, divisi, dan visibilitas |
+| Karya | CRUD karya, kategori/divisi, gambar, tautan, fokus gambar, dan visibilitas |
+| Artikel | Pengelolaan artikel melalui Article Studio, editor HTML, impor DOCX, unggah gambar, dan status publikasi |
+| Media | Pengelolaan album dan media |
+| Media situs | Pengelolaan hero, galeri, dan sorotan termasuk alt text serta posisi fokus |
+| Kompres Media | Kompres gambar/video dan penyesuaian gambar/video di browser |
+| Visi & Misi | Pengelolaan visi, misi, dan pesan Ketua Umum |
+| FAQ & Pengumuman | Pengelolaan FAQ dan banner pengumuman |
+| Rekrutmen | Status pendaftaran, pertanyaan dinamis, dan data pendaftar |
+| Inbox Aspirasi | Membaca, mengelola, dan mengekspor aspirasi |
+| Pengaturan | Pengaturan situs, maintenance publik, dan teks website |
+| Miscellaneous | Katalog mini-app privat dan viewer aplikasi web |
+| Akun & Hak Akses | Pengelolaan akun, role, dan permission khusus Developer |
+| Backup | Ekspor data CSV/JSON dan arsip ZIP khusus Developer |
+| Log Aktivitas | Riwayat aktivitas administrator |
+| Sesi | Pemantauan dan pencabutan sesi login |
 
-- Dashboard administrasi.
-- Pengelolaan anggota.
-- Pengelolaan artikel.
-- Pengelolaan karya.
-- Pengelolaan aspirasi.
-- Pengelolaan konten dan media.
+### Kompres Media
 
-### Rencana Pengembangan Beta 2.0
+Fitur Kompres Media berjalan di sisi browser (*client-side*) dan memiliki empat alat:
 
-Bagian berikut merupakan **target pengembangan**, bukan pernyataan bahwa semua fitur sudah tersedia pada branch saat ini.
+1. **Kompres gambar** — memproses gambar dan mengunduh hasil sebagai file baru.
+2. **Kompres video** — menggunakan kemampuan perekaman media browser untuk menghasilkan file baru.
+3. **Jernih gambar** — pengaturan exposure, kontras, saturasi, suhu warna, dan ketajaman.
+4. **Jernih video** — penyesuaian warna dan ketajaman dengan preview serta preset.
 
-<details>
-  <summary><strong>Lihat cakupan pengembangan Beta 2.0</strong></summary>
+> Pemrosesan Kompres Media tidak mengunggah file ke server dan tidak mengubah file asli. Fitur “Jernih” merupakan penyesuaian visual, bukan pemrosesan AI dan tidak dapat mengembalikan detail yang memang sudah hilang. Kinerja pemrosesan video bergantung pada browser dan perangkat.
 
-  | Modul | Rencana fitur |
-  |---|---|
-  | Utility Center | Color Picker, Color Palette Generator, QR Generator, Link Shortener |
-  | Productivity | Notepad, Todo List, Task Management, Reminder |
-  | Submission System | Form pengajuan dan proses review |
-  | Asset Management | Pencatatan dan pengelolaan inventaris |
-  | Content Management | Penyempurnaan pengelolaan konten |
-  | System Improvement | Peningkatan keamanan, performa, aksesibilitas, dan UI/UX |
+### Mini-app Miscellaneous
 
-</details>
+Dashboard menyediakan katalog mini-app privat. Aplikasi HTML dan URL HTTPS dapat dibuka melalui antarmuka jendela. Unggahan PHP tidak dieksekusi oleh aplikasi; eksekusi PHP mini-app memerlukan runtime terisolasi dan tidak boleh diaktifkan tanpa desain serta pengujian keamanan tersendiri.
+
+---
 
 ## Teknologi
 
-Teknologi utama dan komponen pendukung yang digunakan atau menjadi bagian dari pengembangan proyek:
+Versi berikut diambil dari manifest dependency repository (`composer.json` dan `package.json`), bukan perkiraan.
 
-| Teknologi | Kegunaan |
-|---|---|
-| PHP | Bahasa pemrograman backend |
-| Laravel | Framework aplikasi backend |
-| MySQL / MariaDB | Database relasional, sesuai konfigurasi aplikasi |
-| JavaScript | Interaksi pada sisi frontend |
-| HTML5 | Struktur halaman |
-| CSS3 | Presentasi dan styling |
-| Composer | Manajemen dependency PHP |
-| Node.js dan NPM | Manajemen dependency dan proses asset frontend |
-| Git dan GitHub | Version control dan kolaborasi |
+### Backend
 
-Komponen Laravel yang dapat digunakan sesuai implementasi aplikasi meliputi Eloquent ORM, Migrations, Form Request Validation, Middleware, Policies, Filesystem, Queue, dan Scheduler.
+| Teknologi | Versi / constraint | Peran |
+|---|---:|---|
+| PHP | `^8.2` | Bahasa backend |
+| Laravel | `^12.0` | Framework aplikasi |
+| Laravel Tinker | `^2.10.1` | REPL Laravel |
+| Eloquent ORM | Laravel 12 | Akses database |
+| MySQL / MariaDB | Mengikuti konfigurasi deployment | Database utama |
+| Pest | `^3.8` | Pengujian |
+| Laravel Pint | `^1.24` | Code style PHP |
 
-> Versi PHP, Laravel, Node.js, serta package yang tepat dapat diperiksa pada `composer.json`, `composer.lock`, `package.json`, dan konfigurasi environment. Jangan mengasumsikan versi hanya dari badge atau README.
+### Frontend dan Build
 
-## Struktur Direktori
+| Teknologi | Versi / constraint | Peran |
+|---|---:|---|
+| React | `19.2.0` | UI interaktif untuk modul tertentu |
+| React DOM | `19.2.0` | Rendering React |
+| Vite | `^7.0.7` | Development server dan asset build |
+| Tailwind CSS | `^4.0.0` | Utility-first CSS |
+| `@tailwindcss/vite` | `^4.0.0` | Integrasi Tailwind dengan Vite |
+| `laravel-vite-plugin` | `^2.0.0` | Integrasi Laravel dan Vite |
+| Motion | `^13.4.0` | Animasi antarmuka |
+| Anime.js | `^5.1.0` | Animasi |
+| React95 | `10.4.11` | Komponen antarmuka bergaya desktop klasik |
+| 98.css | `0.1.21` | Styling bergaya Windows 98 |
+| Axios | `^1.11.0` | HTTP client |
 
-Berikut gambaran direktori utama aplikasi Laravel. Struktur aktual dapat berbeda mengikuti implementasi repository.
+### Infrastruktur dan tooling
+
+- **Composer** — dependency manager PHP.
+- **NPM** — dependency manager frontend.
+- **Git dan GitHub** — version control dan kolaborasi.
+- **SQLite in-memory** — database untuk pengujian, sesuai `phpunit.xml`.
+- **MySQL/MariaDB** — database aplikasi pada konfigurasi deployment.
+- **Laravel Filesystem** — penyimpanan file aplikasi.
+
+> Repository juga menggunakan Blade untuk rendering halaman publik dan dashboard. React digunakan pada modul interaktif tertentu; aplikasi bukan SPA React sepenuhnya.
+
+## Arsitektur Singkat
+
+Aplikasi menggunakan arsitektur monolitik Laravel dengan rendering Blade dan komponen frontend interaktif seperlunya.
 
 ```text
-repository/
+Browser
+  │
+  ├── Website publik (Blade)
+  │
+  └── Dashboard (Blade + JavaScript/React pada modul tertentu)
+          │
+          ▼
+      Laravel Routes
+          │
+          ▼
+   Middleware & Permission
+          │
+          ▼
+      Controllers
+          │
+          ├── Form Request / Validation
+          ├── Services / Support
+          └── Eloquent Models
+                  │
+                  ▼
+           MySQL / MariaDB
+
+File upload ── Laravel Filesystem ── storage/app/public
+```
+
+Prinsip arsitektur penting:
+
+- Autentikasi menggunakan akun individual.
+- Otorisasi dashboard menggunakan role dan permission.
+- Aksi admin dicatat melalui activity log.
+- Validasi dilakukan di backend, bukan hanya melalui browser.
+- Artikel disimpan sebagai HTML yang disanitasi.
+- File gambar diproses melalui pipeline validasi dan re-encode.
+- Kompres Media tetap berjalan di browser dan tidak mengirim file ke server.
+
+## Struktur Proyek
+
+```text
+.
 ├── app/
+│   ├── Console/
 │   ├── Http/
 │   │   ├── Controllers/
 │   │   ├── Middleware/
 │   │   └── Requests/
 │   ├── Models/
-│   ├── Policies/
-│   └── Providers/
+│   ├── Providers/
+│   ├── Services/
+│   ├── Support/
+│   └── Traits/
 ├── bootstrap/
 ├── config/
 ├── database/
 │   ├── factories/
 │   ├── migrations/
 │   └── seeders/
+├── docs/
+│   ├── ANALISIS-PASCA-HANDOVER-2026-12-16.md
+│   └── DEPLOYMENT-AAPANEL.md
 ├── public/
+│   ├── build/
+│   └── images/
 ├── resources/
 │   ├── css/
 │   ├── js/
@@ -158,53 +239,75 @@ repository/
 └── README.md
 ```
 
+### Route utama
+
+| Area | Route | Keterangan |
+|---|---|---|
+| Beranda | `/` | Halaman utama |
+| Visi & Misi | `/visi-misi` | Informasi organisasi |
+| Anggota | `/anggota` | Daftar anggota |
+| FAQ | `/faq` | FAQ dan aspirasi |
+| Karya | `/karya` | Karya dan publikasi |
+| Artikel | `/artikel/{slug}` | Detail artikel |
+| Pendaftaran | `/pendaftaran` | Form rekrutmen |
+| Login | `/login` | Autentikasi dashboard |
+| Dashboard | `/dashboard` | Panel administrasi |
+| Sitemap | `/sitemap.xml` | Sitemap dinamis |
+| Health check | `/up` | Endpoint kesehatan Laravel |
+
+Dashboard berada di bawah prefix `/dashboard` dan dilindungi middleware autentikasi, rate limit, serta permission sesuai modul. Akses pengelolaan akun, role, dan backup dibatasi untuk Developer.
+
+---
+
 ## Persyaratan
 
-Sebelum menjalankan proyek, siapkan:
+Pastikan perangkat pengembangan memenuhi kebutuhan berikut:
 
-- PHP dengan versi yang memenuhi persyaratan Laravel pada repository.
+- PHP **8.2 atau lebih baru**, dengan ekstensi yang dibutuhkan aplikasi.
 - Composer.
-- Node.js dan NPM, apabila aplikasi menggunakan asset frontend berbasis NPM.
-- MySQL atau MariaDB sesuai konfigurasi database.
+- Node.js dan NPM.
+- MySQL atau MariaDB untuk menjalankan aplikasi secara lokal.
 - Git.
+- Ekstensi PHP yang digunakan aplikasi, antara lain PDO MySQL, OpenSSL, Mbstring, XML, Fileinfo, GD, EXIF, dan ZipArchive.
 
-Periksa versi framework dan dependency dari file konfigurasi proyek sebelum memasang atau memperbarui versi perangkat lunak.
+Periksa kompatibilitas lingkungan sebelum instalasi:
 
-## Instalasi
+```bash
+php -v
+php -m
+composer --version
+node --version
+npm --version
+```
+
+## Instalasi Lokal
 
 ### 1. Clone repository
 
-Ganti alamat berikut dengan URL repository yang sebenarnya.
-
 ```bash
-git clone https://github.com/USERNAME/REPOSITORY.git
-cd REPOSITORY
+git clone https://github.com/arpaawasheree/admin.git
+cd admin
 ```
 
-### 2. Pasang dependency
+### 2. Install dependency
 
 ```bash
 composer install
-```
-
-Jika repository memiliki `package.json`, pasang dependency frontend:
-
-```bash
 npm install
 ```
 
 ### 3. Siapkan environment
 
-Salin file contoh environment:
+Linux/macOS/Git Bash:
 
 ```bash
 cp .env.example .env
 ```
 
-Pada Windows Command Prompt, file juga dapat disalin dengan:
+Windows PowerShell:
 
-```bat
-copy .env.example .env
+```powershell
+Copy-Item .env.example .env
 ```
 
 Buat application key:
@@ -213,212 +316,276 @@ Buat application key:
 php artisan key:generate
 ```
 
-### 4. Atur database
+### 4. Konfigurasi database
 
-Buat database lokal, kemudian sesuaikan konfigurasi pada `.env`:
+Buat database lokal, lalu sesuaikan nilai berikut pada `.env`:
 
-```env
-APP_NAME="Administrator SMAGA"
+```dotenv
+APP_NAME="Administrator Smaga"
 APP_ENV=local
 APP_DEBUG=true
 APP_URL=http://127.0.0.1:8000
+APP_LOCALE=id
+APP_TIMEZONE=Asia/Jakarta
 
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=nama_database
-DB_USERNAME=username_database
-DB_PASSWORD=password_database
+DB_DATABASE=administrator_smaga_local
+DB_USERNAME=root
+DB_PASSWORD=
+
+SESSION_DRIVER=database
+CACHE_STORE=database
+QUEUE_CONNECTION=database
 ```
 
-Sesuaikan nama database, username, password, dan jenis database dengan lingkungan lokal. Jangan menggunakan kredensial production.
+Gunakan kredensial database lokal milik sendiri. Jangan menyalin kredensial production ke file atau lingkungan yang dibagikan.
 
-Jalankan migration:
+### 5. Jalankan migration
 
 ```bash
 php artisan migrate
 ```
 
-Seeder hanya dijalankan apabila tersedia dan memang ditujukan untuk development:
+Seeder hanya dijalankan jika memang diperlukan untuk lingkungan lokal dan isi seeder telah diperiksa:
 
 ```bash
 php artisan db:seed
 ```
 
-### 5. Siapkan storage
+### 6. Hubungkan public storage
 
 ```bash
 php artisan storage:link
 ```
 
-### 6. Jalankan asset frontend
-
-Untuk mode development:
-
-```bash
-npm run dev
-```
-
-Untuk membuat asset production:
-
-```bash
-npm run build
-```
-
-Jalankan perintah NPM sesuai script yang tersedia di `package.json`.
-
 ### 7. Jalankan aplikasi
+
+```bash
+composer run dev
+```
+
+Perintah tersebut menjalankan server Laravel, queue listener, dan Vite secara bersamaan sesuai script di `composer.json`.
+
+Aplikasi lokal umumnya tersedia di:
+
+```text
+http://127.0.0.1:8000
+```
+
+Untuk menjalankan proses secara terpisah:
 
 ```bash
 php artisan serve
 ```
 
-Buka [http://127.0.0.1:8000](http://127.0.0.1:8000) pada browser.
+Terminal lain:
+
+```bash
+npm run dev
+```
+
+---
 
 ## Perintah Pengembangan
 
-| Kebutuhan | Perintah |
+| Perintah | Fungsi |
 |---|---|
-| Melihat informasi aplikasi | `php artisan about` |
-| Melihat daftar route | `php artisan route:list` |
-| Melihat status migration | `php artisan migrate:status` |
-| Menjalankan test | `php artisan test` |
-| Membersihkan cache aplikasi | `php artisan optimize:clear` |
-| Menjalankan server lokal | `php artisan serve` |
+| `composer run dev` | Menjalankan server, queue listener, dan Vite |
+| `php artisan serve` | Menjalankan server development Laravel |
+| `npm run dev` | Menjalankan Vite development server |
+| `npm run build` | Build asset frontend |
+| `php artisan migrate` | Menjalankan migration |
+| `php artisan migrate:status` | Melihat status migration |
+| `php artisan storage:link` | Membuat symbolic link storage publik |
+| `php artisan optimize:clear` | Membersihkan cache optimasi Laravel |
+| `php artisan test` | Menjalankan test suite |
+| `vendor/bin/pint` | Memeriksa/memformat gaya kode PHP |
 
-> Jalankan perintah yang mengubah database hanya pada environment yang tepat. Jangan menjalankan `php artisan migrate:fresh` pada database production karena perintah tersebut menghapus seluruh tabel sebelum membuat ulang skema.
+## Pengujian
 
-## Alur Kerja Git
-
-Karena repository dapat dikerjakan oleh beberapa developer, setiap developer perlu memastikan source code lokal selaras dengan branch yang menjadi acuan tim.
-
-### Alur sederhana
-
-```text
-Update branch kerja
-       ↓
-Kerjakan perubahan lokal
-       ↓
-Jalankan test dan pemeriksaan
-       ↓
-Commit perubahan
-       ↓
-Push ke repository
-       ↓
-Review dan integrasi
-       ↓
-Deploy setelah disetujui
-```
-
-Contoh perintah:
+Jalankan test suite dengan:
 
 ```bash
-# Pastikan berada pada branch yang benar
-git status
-git pull origin main
-
-# Setelah perubahan selesai
-git add .
-git commit -m "feat: describe the change"
-git push origin HEAD
+php artisan test
 ```
 
-Untuk fitur besar atau pekerjaan paralel, gunakan branch terpisah. Hindari mengerjakan perubahan berbeda pada branch yang sama tanpa koordinasi.
+Atau:
+
+```bash
+composer test
+```
+
+Pengujian menggunakan Pest dan konfigurasi database test pada `phpunit.xml`. Pastikan test berjalan di lingkungan terpisah dan tidak menunjuk ke database production.
+
+Sebelum mengirim perubahan, lakukan pemeriksaan yang relevan:
+
+```bash
+php artisan optimize:clear
+php artisan test
+npm run build
+```
+
+Hasil test dan build harus dicatat berdasarkan eksekusi terbaru. Jangan menganggap seluruh test lulus hanya karena perintah tersedia.
+
+---
+
+## Deployment
+
+Panduan deployment terpisah tersedia di:
+
+[`docs/DEPLOYMENT-AAPANEL.md`](./docs/DEPLOYMENT-AAPANEL.md)
+
+Ringkasan prinsip deployment:
+
+1. Buat backup file aplikasi dan database sebelum rilis.
+2. Gunakan PHP CLI dan PHP-FPM yang kompatibel dengan dependency aplikasi.
+3. Pastikan **document root mengarah ke direktori `public/` Laravel**.
+4. Jangan mengunggah `.env`, `vendor/` development, `node_modules/`, atau kredensial ke area publik.
+5. Install dependency production:
+
+   ```bash
+   composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+   ```
+
+6. Build asset di lingkungan build:
+
+   ```bash
+   npm ci
+   npm run build
+   ```
+
+7. Pastikan hasil `public/build/` ikut dalam paket rilis.
+8. Periksa `.env`, permission `storage/` dan `bootstrap/cache/`, serta koneksi database.
+9. Jalankan migration setelah backup dan pemeriksaan perubahan:
+
+   ```bash
+   php artisan migrate --force
+   php artisan storage:link
+   php artisan optimize
+   ```
+
+10. Verifikasi halaman publik, login, dashboard, upload media, HTTPS, log, dan scheduler setelah rilis.
+
+> Jangan menjalankan `migrate:fresh`, menghapus database, mengganti `APP_KEY` instalasi aktif, atau menggunakan `chmod -R 777` sebagai langkah pemulihan deployment.
+
+---
+
+## Keamanan dan Privasi
+
+Beberapa prinsip keamanan yang diterapkan pada aplikasi:
+
+- Login per akun dengan pembatasan percobaan login.
+- Role dan permission untuk membatasi akses dashboard.
+- Modul akun, role, dan backup dibatasi untuk Developer.
+- Rate limiting pada endpoint penting, termasuk formulir publik.
+- Activity log untuk aktivitas administrator.
+- Aspirasi publik dirancang anonim dan tidak menyimpan IP/identitas pengirim.
+- Sanitasi HTML artikel menggunakan allowlist.
+- Validasi serta re-encode gambar unggahan.
+- Security headers, termasuk proteksi frame, MIME sniffing, referrer, dan permissions policy.
+- HSTS untuk HTTPS pada environment production.
+- Content Security Policy berada pada mode Report-Only secara default sampai seluruh kebutuhan halaman diverifikasi.
+- File privat dan konfigurasi environment tidak boleh dapat diakses melalui web.
+
+**Panduan pelaporan masalah keamanan:** jangan publikasikan kredensial, token, data pribadi, atau detail eksploitasi pada issue publik. Hubungi maintainer repository secara privat.
+
+## Status Pengembangan
+
+Repository berada pada fase Beta dan dikembangkan bertahap. Berikut pemisahan antara implementasi yang ditemukan pada source dan arah pengembangan berikutnya.
+
+### Implementasi yang sudah tersedia di source
+
+- Website publik dan halaman informasi organisasi.
+- Dashboard CMS dengan autentikasi dan permission.
+- Pengelolaan anggota, karya, artikel, media, visi-misi, FAQ, dan pengumuman.
+- Rekrutmen dengan pertanyaan dinamis.
+- Aspirasi anonim dan inbox admin.
+- Kompres Media client-side.
+- Pengaturan situs, teks website, activity log, backup, dan sesi.
+- Katalog mini-app Miscellaneous.
+
+### Arah pengembangan Beta 2.0
+
+Rencana berikut merupakan backlog/arah pengembangan, bukan klaim bahwa semua modul sudah selesai:
+
+- Penyempurnaan Utility Center dan alat bantu berbasis browser.
+- Fitur produktivitas seperti catatan, task, dan reminder.
+- Submission system dengan alur pengajuan dan review.
+- Asset/inventory management.
+- Penyempurnaan modularitas backend dan pengalaman dashboard.
+- Peningkatan kualitas UI/UX, aksesibilitas, performa, dan keamanan.
+
+Status rinci pekerjaan, bug, serta prioritas sebaiknya dicatat pada dokumen backlog dan issue repository agar README tetap menjadi pengantar proyek, bukan log perubahan harian.
+
+---
+
+## Kontribusi
+
+Kontribusi dapat dilakukan melalui branch terpisah dan Pull Request.
+
+Alur yang disarankan:
+
+```bash
+git switch main
+git pull origin main
+git switch -c feat/nama-fitur
+
+# lakukan perubahan
+git add .
+git commit -m "feat: deskripsi perubahan"
+git push -u origin feat/nama-fitur
+```
+
+Buat Pull Request ke branch utama setelah perubahan siap ditinjau.
 
 ### Konvensi commit
 
 | Prefix | Penggunaan |
 |---|---|
-| `feat:` | Menambahkan fitur |
-| `fix:` | Memperbaiki bug |
-| `refactor:` | Merapikan atau mengubah struktur kode tanpa mengubah tujuan fitur |
-| `style:` | Perubahan tampilan atau formatting |
-| `docs:` | Mengubah dokumentasi |
-| `test:` | Menambah atau memperbaiki test |
-| `chore:` | Pemeliharaan dependency atau konfigurasi |
+| `feat:` | Fitur baru |
+| `fix:` | Perbaikan bug |
+| `refactor:` | Perubahan struktur tanpa mengubah perilaku |
+| `docs:` | Dokumentasi |
+| `style:` | Format atau styling tanpa perubahan logika |
+| `test:` | Penambahan atau perubahan test |
+| `chore:` | Pemeliharaan dependency/tooling |
 
-Contoh: `fix: resolve article image upload`.
+### Checklist sebelum Pull Request
 
-## Roadmap
+- [ ] Perubahan sesuai ruang lingkup issue atau kesepakatan tim.
+- [ ] Validasi dan authorization backend sudah diperiksa.
+- [ ] Tidak menyertakan `.env`, kredensial, token, atau data production.
+- [ ] Test yang relevan sudah dijalankan.
+- [ ] `npm run build` berhasil jika asset frontend berubah.
+- [ ] Tampilan desktop dan mobile sudah diperiksa jika UI berubah.
+- [ ] Dokumentasi diperbarui jika perilaku atau setup aplikasi berubah.
 
-Tahapan berikut merupakan gambaran arah pengembangan. Status rilis resmi harus mengikuti tag dan catatan rilis pada repository.
+## Dokumentasi Internal
 
-| Versi | Fokus |
+Dokumen berikut tersedia di repository untuk kebutuhan pengembangan dan pemeliharaan.
+
+| Dokumen | Isi |
 |---|---|
-| Beta 1.0 | Fondasi website dan fungsi inti |
-| Beta 1.1 | Penyempurnaan dan perbaikan bug |
-| Beta 2.0 | Pengembangan fitur besar dan peningkatan sistem |
-| Beta 2.1+ | Optimasi serta pengembangan lanjutan berdasarkan evaluasi |
+| [`PROJECT_OVERVIEW.md`](./PROJECT_OVERVIEW.md) | Tujuan, fitur, route, dan status implementasi |
+| [`PROJECT_CONTEXT.md`](./PROJECT_CONTEXT.md) | Latar belakang, kebutuhan, preferensi, dan batasan |
+| [`DEVELOPMENT_LOG.md`](./DEVELOPMENT_LOG.md) | Riwayat pengembangan dan verifikasi |
+| [`TECHNICAL_DECISIONS.md`](./TECHNICAL_DECISIONS.md) | Arsitektur dan keputusan teknis |
+| [`TODO.md`](./TODO.md) | Backlog, bug, prioritas, dan checklist rilis |
+| [`AGENTS.md`](./AGENTS.md) | Panduan kerja untuk agen pengembangan |
+| [`docs/DEPLOYMENT-AAPANEL.md`](./docs/DEPLOYMENT-AAPANEL.md) | Panduan deployment aaPanel |
+| [`docs/ANALISIS-PASCA-HANDOVER-2026-12-16.md`](./docs/ANALISIS-PASCA-HANDOVER-2026-12-16.md) | Analisis pasca-handover |
 
-<details>
-  <summary><strong>Checklist persiapan rilis</strong></summary>
+README ini ditujukan sebagai titik masuk bagi developer baru. Untuk keputusan implementasi dan kondisi terbaru yang lebih rinci, rujuk dokumen terkait di atas.
 
-  - [ ] Fitur yang masuk rilis sudah diuji.
-  - [ ] Tidak ada kredensial atau data sensitif di repository.
-  - [ ] Migration sudah ditinjau dan diuji pada database pengembangan.
-  - [ ] Build frontend berhasil.
-  - [ ] Dokumentasi perubahan diperbarui.
-  - [ ] Backup production tersedia sebelum deployment.
-  - [ ] Catatan rilis dan tag versi dibuat.
-
-</details>
-
-## Keamanan
-
-- Jangan commit file `.env` atau kredensial lainnya.
-- Jangan menaruh password, token, private key, atau API key di source code.
-- Gunakan validasi pada sisi server untuk setiap input.
-- Terapkan authentication dan authorization sesuai peran pengguna.
-- Periksa tipe MIME, ukuran, dan izin akses file yang diunggah.
-- Jangan menampilkan detail exception atau konfigurasi server kepada pengguna umum.
-- Lakukan backup database dan file penting sebelum perubahan production.
-- Tinjau dependency sebelum melakukan upgrade.
-
-Laporkan potensi kerentanan secara bertanggung jawab kepada maintainer repository dan jangan memublikasikan detail eksploitasi pada issue publik.
-
-## Kontribusi
-
-Kontribusi dilakukan melalui koordinasi dengan tim pengembang.
-
-1. Periksa branch dan perubahan terbaru sebelum mulai bekerja.
-2. Pastikan pekerjaan tidak berbenturan dengan perubahan developer lain.
-3. Buat branch terpisah untuk fitur atau perbaikan yang cukup besar.
-4. Ikuti pola penulisan kode yang sudah digunakan proyek.
-5. Jalankan test dan periksa perubahan sebelum commit.
-6. Sertakan ringkasan perubahan saat membuat Pull Request.
-
-<details>
-  <summary><strong>Contoh format ringkasan Pull Request</strong></summary>
-
-  ```text
-  ## Ringkasan
-  Jelaskan perubahan yang dibuat.
-
-  ## Jenis perubahan
-  - [ ] Feature
-  - [ ] Bug fix
-  - [ ] Refactor
-  - [ ] Documentation
-
-  ## Pengujian
-  Jelaskan test atau pemeriksaan yang sudah dijalankan.
-
-  ## Catatan tambahan
-  Tambahkan informasi yang perlu diketahui reviewer.
-  ```
-
-</details>
-
-## Lisensi
-
-Ketentuan penggunaan, modifikasi, dan distribusi source code mengikuti lisensi yang ditetapkan pemilik repository. Tambahkan file `LICENSE` dan ubah bagian ini setelah keputusan lisensi dibuat.
-
-Hingga lisensi resmi ditambahkan, jangan menganggap source code ini sebagai perangkat lunak open-source dengan izin penggunaan tanpa batas.
+## NOTE dari penganggung jawab
+ -
 
 ---
 
 <div align="center">
-  <p><strong>Administrator SMAGA</strong></p>
-
-  
+  <sub>Administrator SMAGA · SMA Negeri 3 Surakarta</sub>
 </div>
+
+
