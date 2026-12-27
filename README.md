@@ -1,4 +1,6 @@
 <div align="center">
+  <p align="center"><a href="https://administrator.sman3-slo.sch.id/" target="_blank" rel="noopener"><img src="./public/images/Sprite-0001 (1).gif" width="400" alt="Administrator Smaga"></a></p>
+<div align="center">
   <p align="center"><a href="https://administrator.sman3-slo.sch.id/" target="_blank" rel="noopener"><img src="./data/gif.gif" width="400" alt="Administrator Smaga"></a></p>
 
   <p><strong>Website Resmi dan Platform Administrasi Digital SMA Negeri 3 Surakarta</strong></p>
