@@ -1054,5 +1054,47 @@ User meminta palet loading screen diubah dari gelap+kuning menjadi **biru** sesu
 
 Belum di-commit dan belum di-deploy.
 
+---
+
+## 24. Gauge Persen dengan Sprite, Logo Transparan #D1D1D1, dan Kontur Lebih Bulat (27 Desember 2026)
+
+Dikerjakan setelah repo lokal di-pull ke `origin/main` `822eeb3` (11 commit masuk dari GitHub, termasuk `55fcd53` "warna loadingscreen" dan aturan pemusatan logo/meta desktop). Ide UI/UX dari user:
+
+### 24.1 Perubahan
+
+- **Gauge persen baru**: blok angka di kiri-bawah kini berupa `.home-loader__gauge` berisi garis aksen horizontal (`--loader-accent`) yang memotong sedikit bagian atas angka persen, dengan sprite GIF (`Sprite-0001 (1).gif`) duduk tepat di atas garis (tengah), menggantikan pil aksen vertikal sebelumnya. Sprite dipindahkan dari klaster dekoratif meta ke gauge; klaster meta tetap menampilkan label + tick dengan teks statis baru "Menyiapkan tampilan" agar tidak dobel dengan caption dinamis "Memuat aset beranda".
+  - Posisi potong garis diatur variabel `--gauge-cut` (`0.16em` desktop, `0.1em` portrait); sprite berukuran `2.15em` dan menempel di tepi atas garis.
+  - Angka tetap mengikuti progress bar: desktop vertikal di kiri, mobile horizontal dengan jumlah bergeser mengikuti ujung bar (`left: clamp(16px, ... , calc(100vw - 168px))`), tanpa overflow di 360/390.
+  - Caption mobile dibatasi `max-width: 132px` dan boleh membungkus agar caption panjang "Sebagian aset tidak tersedia" tidak terpotong di tepi kanan.
+- **Logo transparan warna asli**: latar kartu putih (`background:#fff`, `border-radius`, `box-shadow`) dihapus dari `.home-loader__logo`; `<rect>` putih di SVG memang sudah tidak ada sejak commit sebelumnya. Di `public/images/gemini-svg.svg`, hanya elemen hitam (`fill="#000000"`: dua baris horizontal dan dua grup huruf "ADMINISTRATOR" + "SMA3") yang diubah ke `#D1D1D1`. Aksen biru `#1565C0`, chevron/underscore putih, bar cyan/magenta/kuning, dan hatch `#DCE6F0` dipertahankan. Ukuran disesuaikan agar proporsional tanpa kartu: desktop `clamp(180px, 19vw, 440px)`, portrait `clamp(200px, 72vw, 560px)`, landscape pendek `clamp(110px, 17vw, 170px)`; diberi `drop-shadow` halus.
+- **Kontur lebih bulat**: generator kontur (`%TEMP%\opencode\loader-verify\build-contours.js`, sumber `D:\download tapi versi yang kedua\contours.svg`) ditingkatkan: Chaikin 2 pass → **Taubin smoothing 16 iterasi** (λ=0.5, μ=-0.53, mencegah penyusutan bentuk) → RDP toleransi **0.30** → kurva Bezier Catmull-Rom. Hasil `public/images/home-loader-contours.svg`: 99.224 byte, 118 path, 7 grup, 2.859 titik, 2.827 kurva (sebelumnya 72.497 byte / 2.038 kurva); sudut low-poly jauh berkurang dan garis terlihat lebih bulat.
+
+### 24.2 Verifikasi
+
+- `php -l resources/views/partials/home-loader.blade.php` bersih; `php artisan view:clear`.
+- Edge headless via CDP (server 8001 + SQLite temp, `.env` tidak disentuh):
+  - Desktop 1440x900: 100% ~4,28 dtk, `is-leaving` ~4,54 dtk, tersembunyi ~6,46 dtk; tanpa overflow; `logoStyle.filter: drop-shadow(...)`, `background-color: rgba(0,0,0,0)`; logo/contours/sprite termuat (`naturalWidth` 1000 / >0 / 256).
+  - Mobile 390x844: tersembunyi ~6,66 dtk, tanpa overflow; 360x640, 768x1024, 1920x1080, dan 844x390 juga tanpa overflow.
+  - Reload 3x selalu tampil, `sessionStorage` kosong; reduced motion `display:none`; sprite diblokir → caption "Sebagian aset tidak tersedia"; aset menggantung keluar ~7,83 dtk (sebelum fallback 8000 ms + transisi); console error 0.
+- Screenshot: `%TEMP%\opencode\loader-verify\v4-desktop.png`, `v4-mobile.png`, `v4-small.png`, `v4-wide.png`, `v4-landscapeShort.png`, `v5-desktop-gauge-crop.png`; data `results2.json` dan `quick-results.json`.
+
+### 24.3 Berkas diubah
+
+- `resources/views/partials/home-loader.blade.php` (gauge baru, logo transparan, ukuran logo, caption mobile).
+- `public/images/gemini-svg.svg` (hitam → `#D1D1D1`, tanpa BOM).
+- `public/images/home-loader-contours.svg` (regenerasi dengan smoothing lebih kuat).
+- `DEVELOPMENT_LOG.md`, `TODO.md`, `anti-slop/audit-001-2026-12-27.md`.
+
+Belum di-commit dan belum di-push.
+
+### 24.4 Tindak Lanjut: Garis Lebih Tinggi dan Readout Mengikuti Bar di Desktop (27 Desember 2026)
+
+- **Garis sedikit di atas**: `--gauge-cut` diturunkan menjadi `.13em` (desktop) dan `.09em` (portrait) agar garis hanya memotong tipis bagian atas angka.
+- **Readout mengikuti bar di desktop**: `.home-loader__readout` kini `display:flex; flex-direction:column` (menghapus celah line-box inline-flex ±25px yang membuat garis tidak sejajar). `bottom` dihitung dari `--pr` dengan `--readout-offset: calc(.73em + clamp(8px,.75vw,12px) + var(--readout-caption-h))`, lalu di-clamp `[24px, 100vh - 24px - offset - 2.15em]`; transisi `bottom .22s linear` disamakan dengan transisi tinggi bar sehingga garis aksen duduk tepat di tepi isi bar vertikal (terukur `rule.y == bar.top` pada p71/p75 dan p55 wide). Saat 100%, clamp atas menjaga sprite tetap utuh (`sprite.y = 23px` di desktop/wide/landscape pendek).
+- **Ujung bar lebih tegas**: `.home-loader__bar::after` menambahkan kap terang `#9fe4ff` setebal 2–3px di tepi isi bar (atas pada desktop, kanan pada portrait).
+- **Portrait stabil**: caption mobile memakai `margin-top: calc(clamp(10px,3.4vw,14px) + 12px)` agar melewati bar horizontal dan `min-height: 2.8em` (2 baris) sehingga posisi gauge tidak melompat saat caption berubah dari dua baris ("Memuat aset beranda") menjadi satu baris ("Aset siap"); sprite/rule/gauge tetap di y yang sama dari 19% sampai 100%.
+- **Verifikasi ulang**: `follow-shots.js` (Edge CDP) menunjukkan di 1440x900 bar vs rule sejajar (`bar.top=304`, `rule.y=304` pada 71%; sprite y=23 di 100%), wide 1920x1080 sejajar (`bar.top=540`, `rule.y=540`), mobile 390x844 gauge tetap `y=649–693`, rule `y=653`, caption `y=718–743` di semua persen, tanpa overflow. `capture-100.js` memastikan 100% tanpa clipping di 1440x900, 1920x1080, 390x844, 360x640, 768x1024, 844x390. `verify2.js`: desktop selesai ~6,41 dtk (100% ~4,25 dtk, leaving ~4,52 dtk), reload 3x tampil, reduced motion `display:none`, sprite diblokir → "Sebagian aset tidak tersedia", aset menggantung keluar ~7,62 dtk, console error 0. `npm run build` sukses; `php artisan test --no-coverage`: 136 passed (1440 assertions).
+- Screenshot terbaru: `v6-desktop-71.png`, `v6-desktop-100.png` (diambil ulang via `v7-desktop-100.png`), `v7-desktop-100.png`, `v7-mobile-100.png`, `v7-wide-100.png`, `v7-small-100.png`, `v7-tablet-100.png`, `v7-short-100.png`, `v7-desktop-gauge.png`, `v7-mobile-gauge.png`.
+
 
 

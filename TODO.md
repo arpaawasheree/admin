@@ -50,7 +50,7 @@ Status: `[TERBUKA]`, `[DIAGNOSIS]`, `[SEBAGIAN]`, `[USULAN]`.
 | P2 | Update GitHub 22 Des 2026 (Misc, `show_soon`, redesign) belum di-deploy | `[TERBUKA]` (lihat `DEVELOPMENT_LOG.md` §21) |
 | P2 | Migration lokal baru (`show_soon`, `miscellaneous_apps`) belum dijalankan | `[TERBUKA]` (MySQL XAMPP lokal mati; backup DB dulu sebelum migrate) |
 | P2 | Runtime PHP terisolasi + verifikasi `ZipArchive` untuk aplikasi Miscellaneous | `[TERBUKA]` (aplikasi PHP sengaja belum dapat diaktifkan/disajikan) |
-| P2 | Loading screen beranda gaya referensi Endfield (tampil tiap reload, ~6 dtk, palet biru + kontur peta lokal + logo warna asli) | `[SELESAI - lokal]` (27 Des 2026; lihat `DEVELOPMENT_LOG.md` bagian 22-23; belum deploy) |
+| P2 | Loading screen beranda gaya referensi Endfield (tampil tiap reload, ~6 dtk, palet biru + kontur peta lokal + logo transparan `#D1D1D1` + gauge sprite di atas garis yang mengikuti ujung bar di desktop & mobile) | `[SELESAI - lokal]` (27 Des 2026; lihat `DEVELOPMENT_LOG.md` bagian 22-24; belum deploy) |
 
 ---
 
