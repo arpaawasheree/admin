@@ -25,11 +25,13 @@ Jika waktu terbatas, minimal baca `PROJECT_CONTEXT.md` bagian 5 dan `TODO.md` ba
 - Document root produksi: `public/`.
 - Stack: PHP 8.2+, Laravel 12, MySQL/MariaDB produksi, SQLite `:memory:` untuk test, Blade, Vite 7, Tailwind 4, Pest 3.
 - Project **bukan repo Git**. Tidak ada commit/diff. Hati-hati saat menimpa file.
-- `.env` lokal berisi nilai mirip produksi (`APP_ENV=production`, `APP_URL` produksi, DB produksi). **Jangan pernah mengunggah `.env` lokal ke produksi.**
-- `CACHE_STORE=database`, `SESSION_DRIVER=database`, `QUEUE_CONNECTION=database`.
+- `.env` lokal kini dikonfigurasi untuk lokal (`APP_ENV=local`, MySQL XAMPP, `APP_URL=http://127.0.0.1:8000`); salinan nilai lama ada di `.env.local-backup`. **Jangan pernah mengunggah `.env` atau `.env.local-backup` ke produksi.** Panduan lokal: `docs/LOCAL-DEPLOYMENT.md`.
+- Produksi: `CACHE_STORE=database`, `SESSION_DRIVER=database`, `QUEUE_CONNECTION=database`. Lokal (sejak 6 Des 2026): `CACHE_STORE=file`, `SESSION_DRIVER=database`, `QUEUE_CONNECTION=database`.
 - Cron produksi menjalankan `php artisan schedule:run` tiap menit; scheduler menjalankan `sessions:prune-anonymous` tiap 15 menit.
 - Tidak ada API publik terpisah. Admin memakai JSON endpoint di route yang sama.
 - `resources/views/welcome.blade.php` adalah view publik raksasa yang menangani beranda, visi-misi, anggota, FAQ, karya, dan pendaftaran.
+- Sejak update GitHub 22 Des 2026 (lokal, belum deploy): dashboard punya modul **Miscellaneous** (aplikasi mini HTML/ZIP/URL, React95; berkas di `storage/app/private/miscellaneous`; hanya Developer yang menyetujui; aplikasi PHP belum punya runtime terisolasi) dan karya punya kolom `show_soon` untuk tag "Segera hadir".
+- Migration baru yang belum dijalankan di DB lokal: `2026_12_17_000001_add_show_soon_to_works_table` dan `2026_12_22_000001_create_miscellaneous_apps_table`. Backup DB lokal dulu sebelum `php artisan migrate --force`; jangan `migrate:fresh`.
 
 ---
 
@@ -81,7 +83,7 @@ Jika permintaan user bertentangan dengan aturan di atas, jelaskan risikonya dan 
 
 - `php -l` untuk file PHP yang diubah.
 - Jalankan test terkait.
-- Jika mengubah view/build: `npm run build` (hati-hati: saat ini `app.js` bermasalah, lihat TODO).
+- Jika mengubah view/build: `npm run build` (impor rusak di `app.js` sudah dibersihkan 6 Des 2026; tetap cek output build).
 - Perbarui `DEVELOPMENT_LOG.md` dan `TODO.md`.
 - Laporkan file yang diubah dan hasil verifikasi.
 
@@ -291,11 +293,14 @@ php artisan test --filter=SitemapTest
 php artisan test --no-coverage
 ```
 
+Catatan: `SitemapTest` ditambahkan 6 Desember 2026 (memverifikasi sitemap + perilaku maintenance).
+
 ### 9.2 Kondisi saat ini
 
-- 117 test, 1178 assertions.
-- 2 gagal karena `APP_URL` HTTPS di `.env` lokal.
-- Perbaikan yang disarankan ada di `TODO.md` 3.1.
+- 135 test, 1426 assertions (diverifikasi 23 Desember 2026, setelah update GitHub 22 Des: Misc, `show_soon`, redesign).
+- Semua lulus (0 gagal). `APP_URL=http://localhost` sudah diset di `phpunit.xml` (memperbaiki 2 kegagalan lama di `SecurityTest`).
+- `SitemapTest` mencakup sitemap + perilaku maintenance.
+- Jika hasil test aneh setelah mengubah route: jalankan `php artisan route:clear` dulu (cache route stale pernah membuat `LevelAccessTest` gagal).
 - Jangan "memperbaiki" test dengan melonggarkan assertion; perbaiki konfigurasi test.
 
 ### 9.3 Saat menambah test
@@ -321,6 +326,7 @@ Sertakan:
 - `bootstrap/app.php`
 - `config/`
 - `database/migrations/`, `database/seeders/`
+- `lang/` (terjemahan pesan validasi Indonesia; wajib, tanpa ini pesan kembali bahasa Inggris)
 - `public/` (termasuk `public/build`, favicon, robots, `.htaccess`)
 - `resources/`
 - `routes/`
@@ -381,7 +387,7 @@ Jangan sertakan:
 
 - Pertahankan title/description/canonical/OG/Twitter.
 - Pertahankan meta verifikasi Google.
-- Sitemap harus tetap 200 saat maintenance.
+- Sitemap harus tetap 200 saat maintenance. **Sudah diperbaiki 6 Des 2026**: `/sitemap.xml` berada di luar group `PublicMaintenance`, dijaga `SitemapTest`.
 - Sitemap hanya memuat artikel `published` dengan `published_at` null/<= sekarang.
 - Jangan menambahkan halaman publik baru tanpa memasukkan ke sitemap.
 - Jangan mengubah URL publik tanpa redirect 301.
@@ -410,14 +416,12 @@ Jangan sertakan:
 Lihat `TODO.md` untuk detail. Ringkas:
 
 - Login produksi `arpaa` belum beres.
-- Banyak gambar produksi hilang/rusak.
-- Favicon belum di layout error/maintenance.
-- 2 test gagal karena `APP_URL` test.
-- `resources/js/app.js` mengimpor modul Flappy Bird yang tidak ada.
-- `errors/404.blade.php` punya teks artefak.
+- Banyak gambar produksi hilang/rusak (30 dari 47 path `images/...` tidak ada di lokal).
+- Favicon: **sudah beres di source** (semua layout, termasuk error/maintenance); sisa verifikasi file produksi > 0 byte.
+- Article Studio fase 1 (16 Des 2026, lokal, **belum deploy**): buat/edit artikel lewat halaman `dashboard/articles/create` dan `dashboard/articles/{article}/edit`, bukan modal. Autosave, working copy artikel terbit, revisi, dan collaborator belum ada — lihat `docs/BETA-2.0-CONTENT-MANAGEMENT-IMPLEMENTATION.md`.
+- `public/build` sudah di-rebuild 6 Des 2026; ukuran CSS turun tajam (~62 KB -> ~17 KB) dan **belum diverifikasi visual** di produksi.
 - Lorem ipsum sementara di kartu karya.
-- `public/build` mungkin stale.
-- Symlink `public/storage` produksi belum diverifikasi.
+- Symlink `public/storage` produksi belum diverifikasi; di lokal berupa direktori nyata, bukan symlink.
 
 Jangan menganggap kondisi produksi sama dengan lokal.
 
@@ -430,7 +434,7 @@ Jangan menganggap kondisi produksi sama dengan lokal.
 3. Baca `TODO.md` bagian 2 (P0).
 4. Cek `git status` -> tidak ada repo; jangan berasumsi ada Git.
 5. Cek `php -v`, `php artisan about`.
-6. Jalankan `php artisan test --filter=SitemapTest` untuk memastikan environment dasar.
+6. Jalankan `php artisan route:clear`, lalu `php artisan test --filter=PublicSiteTest` untuk memastikan environment dasar.
 7. Sebelum mengedit view publik, buka halaman terkait di browser dan catat baseline desktop/mobile.
 8. Sebelum mengedit database, backup.
 9. Setelah mengedit, perbarui dokumentasi.
@@ -476,19 +480,3 @@ Setiap perubahan penting harus memperbarui:
 - `PROJECT_OVERVIEW.md` - jika ada fitur/teknologi baru.
 
 Dokumentasi ini adalah pengganti riwayat Git. Jaga tetap akurat.
-
-<!-- antislop:start -->
-## antislop
-For UI, copy, people, mobile layout, code comments, or a pixel clone from a reference, read these installed skill files directly (use these paths even if a same-named global skill exists):
-- Core filter, UI, copy, or code comments: `antislop`: `.agents/skills/antislop/SKILL.md`
-- UI / visual: `antislop-ui`: `.agents/skills/antislop-ui/SKILL.md`
-- Copy & text: `antislop-copywriting`: `.agents/skills/antislop-copywriting/SKILL.md`
-- People: `antislop-human`: `.agents/skills/antislop-human/SKILL.md`
-- Mobile / responsive: `antislop-layoutmobile`: `.agents/skills/antislop-layoutmobile/SKILL.md`
-- Code comments: `antislop-code`: `.agents/skills/antislop-code/SKILL.md`
-- Pixel clone or measured design spec: `antislop-pixel`: `.agents/skills/antislop-pixel/SKILL.md`
-Before starting UI, web, copy, or code comment work, follow the core's "Two Usage Modes" section in strict order: explicit session instruction first, then global preference, then ask. A session instruction always wins. For a resolved mode, say `antislop active: <mode> (session override).` or `antislop active: <mode> (global preference).` once before presenting findings or making edits, using the actual mode and source. Acknowledging the user's request without naming the source does not replace this notice. For a task with no UI, copy, interface, or comment surface, do not load or apply antislop and do not ask the mode question.
-Only an explicit choice of antislop during or after selects a session mode. A request to review, audit, or avoid file edits does not select a mode; read the global preference in that case. Another skill's mode does not select antislop's mode.
-If the mode is unresolved, ask during/after and end the response; wait for the answer before any UI review, planning, or concept. For read-only tasks, put the active-mode notice only at the start of the final answer, never in progress messages. For editing tasks, announce before the first edit and omit it from the final answer.
-To update antislop later: `npx antislop-ai --update`, or run `npx antislop-ai` and pick Overwrite them.
-<!-- antislop:end -->

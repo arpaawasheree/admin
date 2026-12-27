@@ -54,7 +54,7 @@ Route-level:
 - `throttle:5,1` / `10,1` / `30,1` untuk endpoint sensitif.
 - `AdminBasicAuth` untuk halaman legacy `/admin/aspirasi`.
 
-Keputusan penting: **sitemap di luar maintenance**. Alasan: mesin pencari harus tetap bisa mengambil sitemap saat situs dalam perawatan. Ini adalah keputusan dari percakapan dan tercermin di `routes/web.php`.
+Keputusan penting: **sitemap berada di luar maintenance**. Alasan: mesin pencari harus tetap bisa mengambil sitemap saat situs dalam perawatan. **Diterapkan 6 Desember 2026:** `/sitemap.xml` dipindah ke luar group `PublicMaintenance`; dijaga `tests/Feature/SitemapTest.php` (sitemap 200 saat maintenance, halaman publik lain tetap 503).
 
 ---
 
@@ -72,7 +72,7 @@ Keputusan penting: **sitemap di luar maintenance**. Alasan: mesin pencari harus 
 | Pest 3 | Testing yang ringkas dan terbaca. | `tests/`, `composer.json` |
 | GD + EXIF | Re-encode gambar, orientasi JPEG, validasi dimensi. Tersedia di hosting PHP umum. | `PublicImageUpload` |
 | ZipArchive | Impor `.docx` dan ekspor ZIP backup. | `ArticleController`, `BackupController` |
-| Quill/Hugerte dari jsDelivr | Editor HTML artikel tanpa perlu build editor sendiri. | `admin/articles.blade.php` |
+| Quill/Hugerte dari jsDelivr | Editor HTML artikel tanpa perlu build editor sendiri. | `admin/article-studio.blade.php` |
 | WebGL + Canvas + MediaRecorder | Kompresi/penjernihan media di browser tanpa upload. | `media-compressor.blade.php` |
 
 Catatan: pemilihan `motion`, `axios`, dan Tailwind terlihat dari dependency, tetapi tidak ada dokumen keputusan resmi yang menjelaskan alasannya. Alasan di atas adalah inferensi teknis.
@@ -196,6 +196,21 @@ Halaman artikel memakai layout terpisah `layouts/public-articles.blade.php` dan 
 - share,
 - artikel terkait,
 - prev/next.
+
+Header/navbar publik untuk beranda, visi-misi, anggota, FAQ, karya, artikel, dan halaman
+error memakai partial bersama di `resources/views/partials/`:
+
+- `public-nav.blade.php` — markup header; status aktif dari `request()->routeIs()`
+  (`/karya?filter=artikel` dan `/artikel/{slug}` menandai "Artikel").
+- `public-nav-style.blade.php` — CSS ber-scope `.site-header` dengan nilai pil kaca
+  artikel (latar `rgba(255,255,255,.72)`, border `rgba(0,119,182,.22)`, shadow
+  `0 24px 60px -40px rgba(0,88,140,.45)`, `backdrop-filter: blur(10px) saturate(160%)`).
+- `public-nav-script.blade.php` — pil kaca + menu mobile, guard
+  `window.__smagaPublicNavInit` dan `@once`.
+
+`welcome.blade.php` masih menyimpan CSS nav lama, tetapi nilai finalnya berasal dari
+`public-nav-style` yang dimuat setelah `</style>`; JS nav lama sudah dihapus agar
+handler tidak ganda. `/pendaftaran` sengaja tanpa navbar/footer.
 
 ---
 
@@ -367,15 +382,14 @@ Draft dan artikel terjadwal di masa depan tidak masuk.
 
 ### 8.3 Favicon
 
-Kondisi source lokal:
+Kondisi source lokal (6 Desember 2026):
 
-- `public/favicon.ico` valid (5253 byte).
-- `public/favicon.png` valid (3770 byte, 64x64).
-- `welcome.blade.php` memakai `favicon.png`.
-- `layouts/admin.blade.php` dan `layouts/public-articles.blade.php` memakai `images/logo-administrator.png`.
-- `errors/smaga-layout.blade.php` belum punya link favicon.
+- `public/favicon.ico` valid (363.130 byte).
+- `public/favicon.png` tidak ada di lokal.
+- `welcome.blade.php`, `layouts/admin.blade.php`, `layouts/public-articles.blade.php`, dan `errors/smaga-layout.blade.php` semuanya memakai `images/logo-administrator.png`; `welcome` juga menambahkan `/favicon.ico`.
+- 404/503 memakai `errors/smaga-layout`, 403 memakai `layouts.admin`; keduanya sudah punya link favicon.
 
-Keputusan yang disarankan: gunakan `images/logo-administrator.png` sebagai fallback yang konsisten, lalu tambahkan link yang sama ke layout error. Google tetap butuh waktu untuk memperbarui favicon di hasil pencarian.
+Status: konsistensi source `[SELESAI - source]`. Sisa: verifikasi file produksi > 0 byte. Google tetap butuh waktu untuk memperbarui favicon di hasil pencarian.
 
 ---
 
@@ -436,13 +450,33 @@ Banyak halaman memakai `<script>` inline dan `style` inline. Karena itu CSP defa
 - Admin hanya bisa melihat pesan dan status baca.
 - Activity log tidak dipakai untuk aspirasi.
 
-### 9.6 Aplikasi mini Miscellaneous
+### 9.6 Miscellaneous (aplikasi mini)
 
-- Paket aplikasi disimpan pada disk privat di `storage/app/private/miscellaneous`, bukan di document root.
-- HTML statis hanya disajikan melalui route viewer yang memeriksa status aktif, allowlist ekstensi, dan canonical path. Konten dimuat dalam iframe dengan sandbox tanpa `allow-same-origin`; CSP viewer membatasi sumber dan tipe konten.
-- URL deployment hanya menerima HTTPS dan dibuka dalam iframe sandbox; tautan tab baru tersedia sebagai fallback.
-- PHP lokal tidak dieksekusi. Aktivasi dan penyajian aplikasi PHP ditolak sampai runtime terisolasi tersedia.
-- Semua pengguna dengan permission dashboard dapat membuka aplikasi aktif. Unggah, persetujuan, penonaktifan, dan penghapusan dibatasi ke Developer.
+Ditambahkan dari update GitHub 22 Des 2026 (lokal, belum deploy).
+
+- Tabel `miscellaneous_apps`; berkas disimpan di disk `local` pada
+  `storage/app/private/miscellaneous/{uuid}` (bukan `public`).
+- Sumber aplikasi: `static` (HTML/ZIP berisi `index.html`), `url` (wajib
+  HTTPS, tanpa kredensial di URL), atau `php` (berkas PHP/ZIP berisi
+  `index.php`, disimpan privat tetapi **tidak dapat diaktifkan/disajikan**
+  karena belum ada runtime PHP terisolasi).
+- Semua aplikasi baru berstatus `pending`; hanya Developer
+  (`RequireDeveloper`) yang dapat menyetujui/menonaktifkan/menghapus.
+  Pengguna dengan `dashboard.view` hanya melihat aplikasi `active` bertipe
+  `static`/`url`.
+- Ekstraksi ZIP: `ZipArchive` wajib ada, batas 300 file dan 100 MB
+  tidak terkompresi, path traversal ditolak; bila ekstensi tidak tersedia,
+  unggahan ZIP ditolak dengan pesan jelas.
+- Penyajian konten statis: route `miscellaneous.content` memvalidasi path
+  (tanpa `\`, NUL, `..`), `realpath` harus di dalam folder aplikasi,
+  ekstensi dibatasi allowlist; header `Content-Type` sesuai ekstensi,
+  `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`,
+  `Referrer-Policy: no-referrer`, `Cache-Control: private, no-store`, dan
+  CSP khusus `MISCELLANEOUS_CONTENT_POLICY` (tanpa akses jaringan keluar).
+- Halaman dashboard Misc memakai CSP utama dengan `frame-src 'self' https:`
+  agar aplikasi URL dapat dibuka di viewer tersandbox.
+- Frontend: React 19 + `@react95/core` + `98.css`, entry Vite
+  `resources/js/miscellaneous.jsx`; UI desktop gaya Windows 95.
 
 ---
 
@@ -496,7 +530,7 @@ Pivot `role_id`, `permission_id`.
 
 #### `works`
 
-`id`, `category`, `label`, `division`, `title`, `slug` unique, `desc`, `tone`, `link`, `image`, `image_alt`, `focal_x`, `focal_y`, `focal_zoom`, `stack` JSON, `demo`, `repo`, `year`, `order`, `visible`, timestamps.
+`id`, `category`, `label`, `division`, `title`, `slug` unique, `desc`, `tone`, `link`, `image`, `image_alt`, `focal_x`, `focal_y`, `focal_zoom`, `stack` JSON, `demo`, `repo`, `year`, `order`, `visible`, `show_soon` (boolean, default true; tag "Segera hadir" untuk karya programming tanpa Demo/Repo), timestamps.
 
 #### `site_media`
 
@@ -550,13 +584,17 @@ Pivot `role_id`, `permission_id`.
 
 `id`, `q`, `a`, `order`, `visible`, timestamps.
 
-#### `miscellaneous_apps`
-
-`id`, `name`, `slug`, `source_type` (`static`/`php`/`url`), `status`, `storage_path`, `entrypoint`, `target_url`, timestamps. Catatan: PHP tersimpan tetapi tidak dijalankan tanpa runtime terisolasi.
-
 #### `gallery_items`
 
 `id`, `title`, `category`, `date_label`, `description`, `image`, `tone`, `order`, `visible`, timestamps. Dipakai untuk hitungan dashboard dan seeder; rendering galeri publik memakai `site_media`.
+
+#### `miscellaneous_apps`
+
+`id`, `name` (120), `slug` unique, `source_type` (`static`/`url`/`php`),
+`status` (`pending`/`active`/`inactive`, default `pending`, index),
+`storage_path` nullable, `entrypoint` nullable, `target_url` text nullable,
+`created_by` FK `users.id` nullOnDelete, `approved_by` FK `users.id`
+nullOnDelete, timestamps. Model: `MiscellaneousApp`.
 
 #### Infrastruktur Laravel
 
@@ -607,18 +645,26 @@ Penghapusan bersifat final; pemulihan hanya lewat backup database.
 ### 11.3 NPM
 
 - `@tailwindcss/vite`, `tailwindcss`
-- `@react95/core`, `98.css`, `react`, `react-dom`, `@vitejs/plugin-react` untuk desktop Miscellaneous.
 - `axios`
 - `concurrently`
 - `laravel-vite-plugin`
 - `vite`
 - `motion`
+- `animejs` `^5.1.0`
+- `react`, `react-dom` `19.2.0`
+- `@react95/core` `10.4.11`, `98.css` `0.1.21`
+- `@vitejs/plugin-react` `5.2.0`
 
 ### 11.4 Layanan eksternal
 
 - Google Fonts: Plus Jakarta Sans, Sora.
 - jsDelivr: CSS + JS Hugerte (editor artikel).
 - Tidak ada layanan pembayaran, email transaksional, atau cloud storage. `MAIL_MAILER=log`.
+
+Catatan: `animejs` sudah masuk `package.json` sejak update 22 Des 2026 (dipakai
+untuk animasi sesuai kebutuhan; inline script tetap menghormati
+`prefers-reduced-motion`). Tidak ada lagi tag anime.js CDN di view; HugeRTE
+masih dimuat dari CDN.
 
 ---
 
@@ -633,7 +679,7 @@ Ringkasan keputusan:
 - `composer install --no-dev --optimize-autoloader`.
 - Build Vite di lingkungan build; unggah `public/build/`; jangan unggah `node_modules/`.
 - Backup database sebelum migrasi.
-- `php artisan migrate --force`, `storage:link`, `optimize`.
+- `php artisan migrate --force`, `storage:link`, `optimize`. **`optimize` wajib diulang setiap deploy yang mengubah route/config** agar cache route tidak stale (cache stale pernah membuat test `LevelAccessTest` gagal di lokal).
 - Cron `schedule:run` tiap menit untuk `sessions:prune-anonymous`.
 - HTTPS + `SESSION_SECURE_COOKIE=true`.
 - Jangan mengubah `APP_KEY`.
@@ -659,7 +705,8 @@ Ringkasan keputusan:
 13. **WebGL + fallback** untuk menjaga kompatibilitas perangkat.
 14. **Database session/cache/queue** agar tidak bergantung Redis.
 15. **Backup via aplikasi** (CSV/JSON/ZIP) di samping backup hosting.
-16. **Mini-app di disk privat** dengan iframe sandbox; PHP lokal tetap nonaktif sampai runtime terisolasi tersedia.
+16. **Miscellaneous memakai viewer tersandbox + CSP khusus**, bukan mengeksekusi PHP di web root; aplikasi baru wajib disetujui Developer dan berkas disimpan di disk privat.
+17. **Tag "Segera hadir" karya** dikendalikan kolom `show_soon` (default true) dan hanya tampil untuk karya tanpa Demo/Repo yang valid.
 
 ---
 
@@ -672,12 +719,14 @@ Ringkasan keputusan:
 | Array fallback duplikat dengan seeder | Konten bisa berbeda | `welcome.blade.php`, seeder |
 | Banyak path gambar fallback tidak ada | Gambar rusak | 30 dari 47 path |
 | Tabel dormant | Membingungkan | `divisions`, `events`, dll. |
-| `resources/js/app.js` mengimpor file hilang | Build gagal | `./plugins/flappyBird` |
+| ~~`resources/js/app.js` mengimpor file hilang~~ | Sudah dihapus (6 Des 2026), build sukses | `resources/js/app.js` |
 | Aset eksperimental Flappy Bird/emulator | Tidak jelas apakah dipakai | `plugin/burung.js`, `gbemu.html`, `flappybird.blade.php` |
-| Test bergantung pada `APP_URL` | 2 test gagal lokal | `phpunit.xml`, `.env` |
-| Favicon tidak konsisten antar layout | Favicon hilang di error/maintenance | `errors/smaga-layout.blade.php` |
+| ~~Test bergantung pada `APP_URL`~~ | Sudah diperbaiki via `phpunit.xml` (6 Des 2026) | `phpunit.xml` |
+| ~~Favicon tidak konsisten antar layout~~ | Sudah diselaraskan di source (6 Des 2026) | keempat layout |
+| ~~Sitemap berada di dalam group maintenance~~ | Sudah dipindah keluar (6 Des 2026) | `routes/web.php`, `SitemapTest` |
 | Tidak ada repo Git | Tidak ada diff/rollback resmi | root project |
-| `public/build` bisa stale | UI tidak sesuai source | `public/build` |
-| Eksekusi PHP mini-app belum memiliki runtime terisolasi | Aplikasi PHP tersimpan privat tetapi belum bisa dijalankan | Miscellaneous |
-| Lorem ipsum sementara di kartu karya | Konten terlihat belum final | `welcome.blade.php` baris 46-49 |
-| Teks ` ;..` di 404 | Artefak tampil | `errors/404.blade.php` |
+| `public/build` hasil rebuild 23 Des 2026 | Sudah termasuk aset Misc/React95; belum di-deploy/cek visual produksi | `public/build` |
+| ~~Lorem ipsum sementara di kartu karya~~ | Sudah dihapus update 22 Des 2026; dikunci `PublicSiteTest` | `welcome.blade.php` |
+| ~~Teks ` ;..` di 404~~ | Sudah dihapus (6 Des 2026) | `errors/404.blade.php` |
+| Aplikasi PHP Misc belum punya runtime terisolasi | Unggahan PHP ditolak saat diaktifkan/disajikan | `MiscellaneousAppCatalog`, `MiscellaneousController` |
+| Ekstraksi ZIP Misc bergantung `ZipArchive` | ZIP ditolak jelas bila ekstensi tidak ada; perlu verifikasi di produksi | `MiscellaneousTest` |

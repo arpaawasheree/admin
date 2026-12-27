@@ -26,6 +26,9 @@ h1{margin-top:.9rem}
     <span class="status" role="status"><i aria-hidden="true"></i>Maintenance Website</span>
     <h1>Sedang dalam proses pemeliharaan, mohon <em>bersabar.</em></h1>
     <p>Administrator Smaga sedang dalam proses pembaharuan atau pemeliharaan. Website akan kita usahakan buka lagi. Terimakasih</p>
+    <span class="status" role="status"><i aria-hidden="true"></i>Sedang pemeliharaan</span>
+    <h1>Sedang dalam proses pemeliharaan, mohon <em>bersabar.</em></h1>
+    <p>Administrator Smaga sedang diperbarui atau dirawat. Kami berusaha membukanya kembali secepatnya. Terima kasih sudah menunggu.</p>
     <div class="actions">
       <button class="btn btn-primary" type="button" onclick="location.reload()">Muat ulang</button>
     </div>

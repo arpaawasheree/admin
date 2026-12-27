@@ -6,7 +6,7 @@ Dokumen ini adalah ringkasan project untuk AI/orang berikutnya.
 - URL produksi: `https://administrator.sman3-slo.sch.id/`
 - Path produksi (menurut riwayat percakapan): `/www/wwwroot/administrator.sman3-slo.sch.id`
 - Document root produksi harus menunjuk ke `public/`
-- Tanggal verifikasi source: 5 Desember 2026
+- Tanggal verifikasi source: 5 Desember 2026; diverifikasi ulang 6 Desember 2026 (koreksi favicon & sitemap, status test) dan 23 Desember 2026 (update GitHub 22 Des: Misc, `show_soon`, redesign; 135 test lulus)
 - Status verifikasi: seluruh isi di bawah dicek langsung ke source lokal. Klaim tentang kondisi produksi ditandai `[BELUM VERIFIKASI]` karena sesi ini tidak memiliki akses langsung ke server produksi.
 
 Label status yang dipakai di seluruh dokumentasi:
@@ -53,7 +53,7 @@ Halaman publik:
 | Pendaftaran | `/pendaftaran` | Form pendaftaran anggota dengan pertanyaan dinamis dari database. |
 | Artikel | `/artikel` | Redirect ke `/karya?filter=artikel`. |
 | Detail artikel | `/artikel/{slug}` | Artikel kaya: metadata, daftar isi, share, artikel terkait, navigasi sebelumnya/berikutnya. |
-| Sitemap | `/sitemap.xml` | Sitemap XML dinamis (halaman statis + artikel terbit). Tetap dapat diakses saat maintenance. |
+| Sitemap | `/sitemap.xml` | Sitemap XML dinamis (halaman statis + artikel terbit). **Diperbaiki 6 Des 2026:** route berada di luar group `PublicMaintenance`, tetap 200 saat maintenance. |
 | Health check | `/up` | Endpoint kesehatan bawaan Laravel. |
 
 ### 2.2 Panel admin
@@ -64,9 +64,8 @@ Prefix `/dashboard`, memakai session login dan permission.
 |---|---|---|
 | Login/logout | Username + password per akun, rate limit, activity log. | `[SELESAI]` |
 | Dashboard | Statistik anggota/karya/galeri, aspirasi & pendaftar belum dibaca, grafik aktivitas 30 hari, pencarian. | `[SELESAI]` |
-| Miscellaneous | Katalog mini-app privat, unggahan HTML/ZIP/PHP nonaktif, deployment HTTPS, approval Developer, jendela/taskbar bergaya Windows 95/98. | `[SELESAI]` (eksekusi PHP menunggu runtime terisolasi) |
 | Anggota | CRUD anggota, foto, bio, fokus gambar, status tampil. | `[SELESAI]` |
-| Karya | CRUD karya, kategori/divisi, gambar, fokus + zoom, tautan, visibilitas. | `[SELESAI]` |
+| Karya | CRUD karya, kategori/divisi, gambar, fokus + zoom, tautan, visibilitas, tag "Segera hadir" (`show_soon`). | `[SELESAI]` |
 | Artikel | CRUD artikel, editor HTML, unggah gambar, impor `.docx`, sanitasi HTML, soft delete. | `[SELESAI]` |
 | Media | Unggah/hapus media, filter album/kategori. | `[SELESAI]` |
 | Gambar situs | Hero, galeri, sorotan; alt text, fokus X/Y, urutan, visibilitas. | `[SELESAI]` |
@@ -82,6 +81,7 @@ Prefix `/dashboard`, memakai session login dan permission.
 | Backup | Ekspor tabel CSV/JSON dan ZIP semua data. Hanya Developer. | `[SELESAI]` |
 | Log | Log aktivitas admin + ekspor. | `[SELESAI]` |
 | Sesi | Daftar/revoke sesi login. Hanya Developer. | `[SELESAI]` |
+| Miscellaneous | Halaman desktop React95 untuk aplikasi mini: unggah HTML/ZIP statis atau URL HTTPS; setujui/nonaktifkan/hapus (Developer); viewer tersandbox. Aplikasi PHP disimpan privat tetapi belum dapat dijalankan. | `[SELESAI - lokal, belum deploy]` (update 22 Des 2026) |
 | `/admin/aspirasi` lama | Halaman aspirasi lama dengan HTTP Basic Auth. | `[SELESAI]` (legacy) |
 
 ### 2.3 Alat media client-side ("Kompres Media")
@@ -132,14 +132,17 @@ Prinsip yang tidak boleh dilanggar:
 | Tailwind CSS | `^4.0.0` + `@tailwindcss/vite` | `package.json` |
 | `laravel-vite-plugin` | `^2.0.0` | `package.json` |
 | `motion` | `^13.4.0` | `package.json` |
-| React95 + 98.css | `@react95/core`, `98.css`, React 19 | `package.json` |
+| `animejs` | `^5.1.0` | `package.json` |
+| React / React DOM | `19.2.0` | `package.json` |
+| `@react95/core` | `10.4.11` + `98.css` `0.1.21` (UI Miscellaneous) | `package.json` |
+| `@vitejs/plugin-react` | `5.2.0` | `package.json` |
 | Axios | `^1.11.0` | `package.json` |
 | Database produksi | MySQL/MariaDB | `.env`, `config/database.php`, docs deploy |
 | Database test | SQLite `:memory:` | `phpunit.xml` |
 | Cache/session/queue | Database (lokal dan produksi) | `.env` |
 | Ekstensi PHP yang dipakai | PDO MySQL, GD, EXIF, ZipArchive, Mbstring, XML, Fileinfo, OpenSSL | kode + docs deploy |
 
-Catatan: `composer.json` masih memakai nama paket `laravel/laravel` dan README masih README bawaan Laravel. Ini bukan indikasi bahwa project belum dikustomisasi; kustomisasi ada di `app/`, `routes/`, `resources/views/`, dan `public/`.
+Catatan: `composer.json` masih memakai nama paket `laravel/laravel`, tetapi README sudah dikustomisasi (diambil dari remote 22 Des 2026 lalu dibersihkan 23 Des 2026). Kustomisasi utama ada di `app/`, `routes/`, `resources/views/`, dan `public/`.
 
 ---
 
@@ -148,38 +151,44 @@ Catatan: `composer.json` masih memakai nama paket `laravel/laravel` dan README m
 ```text
 app/
   Console/Commands/PruneAnonymousSessions.php   # hapus session anonim kedaluwarsa
-  Http/Controllers/                             # 23 controller
+  Http/Controllers/                             # 23 controller (+ base Controller)
   Http/Middleware/                              # AdminBasicAuth, HasPermission,
                                                 # PublicMaintenance, RequireDeveloper,
                                                 # SecurityHeaders
   Http/Requests/                                # validasi form
-  Models/                                       # 22 model Eloquent
+  Models/                                       # 23 model Eloquent
   Providers/AppServiceProvider.php              # rate limiter "dashboard"
   Services/ArticleHtmlSanitizer.php             # sanitasi HTML artikel
+  Services/MiscellaneousAppCatalog.php          # katalog aplikasi Misc
   Support/                                      # CsvCell, PasswordPolicy,
                                                 # PublicImageDerivative, PublicImageUpload,
                                                 # SafeUrl
   Traits/LogsActivity.php                       # log aktivitas admin
 bootstrap/app.php                               # middleware global + trust proxies
 config/                                         # admin, security, trustedproxy, dll.
-database/migrations/                            # 43 migration
+database/migrations/                            # 46 migration
 database/seeders/                               # 10 seeder
 docs/DEPLOYMENT-AAPANEL.md                      # panduan deploy
 public/
-  build/                                        # hasil Vite (saat ini ada)
+  build/                                        # hasil Vite (rebuild 23 Des 2026)
   images/                                       # aset gambar statis
   favicon.ico, favicon.png                      # favicon lokal
   robots.txt, .htaccess, .user.ini
+resources/js/
+  app.js                                        # entry utama Vite
+  miscellaneous.jsx                             # entry React95 halaman Miscellaneous
 resources/views/
   welcome.blade.php                             # seluruh halaman publik (satu file besar)
-  admin/                                        # 16 view admin
+  partials/                                     # nav publik bersama (style/script)
+  admin/                                        # 18 view admin
   articles/                                     # index, show, _share
   auth/login.blade.php
   errors/                                       # 403, 404, 503, smaga-layout
   layouts/                                      # admin, public-articles
 routes/web.php                                  # seluruh route web
 storage/app/public/                             # berkas unggahan (via public/storage)
-tests/Feature/                                  # 17 file test feature
+storage/app/private/miscellaneous/              # berkas aplikasi Misc (disk local)
+tests/Feature/                                  # 20 file feature + 1 unit (Pest)
 ```
 
 ---
@@ -219,7 +228,6 @@ tests/Feature/                                  # 17 file test feature
 Semua di prefix `/dashboard`, middleware `auth` + `throttle:dashboard`, lalu permission per route:
 
 - Dashboard: `/dashboard`, `/dashboard/search`, `/dashboard/sessions`
-- Miscellaneous: `/dashboard/miscellaneous` (katalog, upload, approval, dan viewer tersandbox)
 - Media: `/dashboard/media`, `/dashboard/site-media`, `/dashboard/media-compressor`
 - Artikel: `/dashboard/articles` (+ impor docx, unggah gambar)
 - Anggota: `/dashboard/members`
@@ -234,6 +242,7 @@ Semua di prefix `/dashboard`, middleware `auth` + `throttle:dashboard`, lalu per
 - Rekrutmen: `/dashboard/recruitment/*`
 - Inbox: `/dashboard/inbox/aspirasi`
 - Log: `/dashboard/logs`, `/dashboard/logs-page`
+- Miscellaneous: `/dashboard/miscellaneous`, `/dashboard/miscellaneous/apps`, `/dashboard/miscellaneous/apps/{app}/content/{path?}` (kelola khusus Developer)
 
 ---
 
@@ -247,7 +256,8 @@ Semua di prefix `/dashboard`, middleware `auth` + `throttle:dashboard`, lalu per
 - Rekrutmen dinamis.
 - Aspirasi anonim.
 - Media compressor + Jernih gambar + Jernih video (client-side).
-- Menu Miscellaneous untuk mini-app HTML dan URL HTTPS dalam jendela desktop; PHP lokal tidak dieksekusi tanpa runtime terisolasi.
+- Miscellaneous (update GitHub 22 Des 2026, sudah diuji lokal, belum deploy): pengelolaan aplikasi mini HTML/ZIP/URL di dashboard dengan React95; runtime PHP terisolasi belum ada.
+- Karya `show_soon` ("Segera hadir") dan placeholder gambar/lorem ipsum sudah dibersihkan (update 22 Des 2026, belum deploy).
 - SEO dasar: meta, Open Graph, canonical, sitemap, robots.
 - Google Search Console sudah terverifikasi dan sitemap berstatus "Sukses" (7 halaman ditemukan) menurut riwayat percakapan. `[BELUM VERIFIKASI]` untuk status terbaru.
 - Perbaikan memory limit produksi dan pipeline gambar.
@@ -256,13 +266,14 @@ Semua di prefix `/dashboard`, middleware `auth` + `throttle:dashboard`, lalu per
 ### Sedang dikerjakan / belum tuntas
 
 - Login produksi user `arpaa` masih dilaporkan gagal ("Username atau password salah").
-- Banyak gambar produksi dilaporkan hilang/rusak.
-- Favicon belum muncul di halaman error/maintenance; favicon produksi sempat 0 byte.
-- 2 test keamanan gagal secara lokal (penyebab: `APP_URL` HTTPS di `.env`, lihat `TODO.md`).
-- Eksekusi PHP mini-app menunggu runtime terisolasi; ZIP belum teruji dengan ekstensi `ZipArchive` di lingkungan ini.
+- Banyak gambar produksi dilaporkan hilang/rusak (30 dari 47 path `images/...` tidak ada di lokal).
+- **Sudah beres 6 Des 2026:** sitemap tetap 200 saat maintenance; `APP_URL` test diset di `phpunit.xml` (118 test lulus); impor Flappy di `app.js` dihapus; teks artefak 404 dihapus; `public/build` di-rebuild.
+- Favicon di layout error/maintenance: **sudah beres di source** (semua layout konsisten memakai `images/logo-administrator.png`); sisa verifikasi file produksi > 0 byte.
+- `public/build` sudah di-rebuild 23 Des 2026 setelah update GitHub (termasuk aset Miscellaneous/React95); perubahan 22-23 Des belum di-deploy dan perlu cek visual di produksi.
 
 ### Direncanakan / belum ada implementasi
 
+- Tidak ada permintaan fitur baru yang tercatat resmi setelah handover ini.
 - Ide-ide di `TODO.md` bagian "Usulan" berstatus usulan, bukan komitmen.
 
 ---

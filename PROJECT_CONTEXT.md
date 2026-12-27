@@ -55,7 +55,7 @@ Project **bukan** repo Git (`(source)`: tidak ada `.git`). Karena itu, tidak ada
 | "Jernih" gambar dan video. | `[SELESAI]` | Preset + slider; bukan AI. |
 | Sitemap dan SEO. | `[SELESAI]` | Sitemap dinamis, meta/OG/canonical, GSC. |
 | Maintenance mode publik. | `[SELESAI]` | 503 + halaman maintenance. |
-| Favicon di situs utama, halaman error, dan maintenance. | `[SEBAGIAN]` | Halaman error/maintenance belum punya link favicon. |
+| Favicon di situs utama, halaman error, dan maintenance. | `[SELESAI - source]` | Semua layout sudah punya link favicon; sisa verifikasi file produksi. |
 | Backup data. | `[SELESAI]` | CSV/JSON/ZIP, khusus Developer. |
 
 ### 2.2 Kebutuhan non-fungsional
@@ -114,11 +114,11 @@ Project **bukan** repo Git (`(source)`: tidak ada `.git`). Karena itu, tidak ada
 
 - Favicon harus muncul di situs utama, halaman error (403/404/503), dan halaman maintenance. `(percakapan)`
 - Keputusan yang diambil: gunakan `images/logo-administrator.png` sebagai fallback karena `public/favicon.ico` produksi sempat 0 byte dan `favicon.png` produksi tidak ada. `(percakapan)`
-- Di source lokal:
-  - `welcome.blade.php` memakai `asset('favicon.png')`.
-  - `layouts/admin.blade.php` dan `layouts/public-articles.blade.php` memakai `asset('images/logo-administrator.png')`.
-  - `errors/smaga-layout.blade.php` **belum** punya link favicon. `(source)`
-- Perbedaan ini harus diselaraskan; lihat `TODO.md`.
+- Di source lokal (6 Des 2026):
+  - `welcome.blade.php` memakai `asset('images/logo-administrator.png')` + `/favicon.ico`.
+  - `layouts/admin.blade.php`, `layouts/public-articles.blade.php`, dan `errors/smaga-layout.blade.php` memakai `asset('images/logo-administrator.png')`.
+  - `errors/smaga-layout.blade.php` **sudah** punya link favicon (dipakai 404 & 503); `403.blade.php` memakai `layouts.admin` yang juga punya favicon.
+- Konsistensi source: `[SELESAI - source]`; sisa verifikasi file produksi > 0 byte.
 
 ### 3.7 Komunikasi dengan user
 
@@ -152,9 +152,10 @@ Project **bukan** repo Git (`(source)`: tidak ada `.git`). Karena itu, tidak ada
 - **Jangan pernah** menjalankan `migrate:fresh` atau menghapus database untuk menyelesaikan error migrasi. `(source: docs deploy + percakapan)`
 - Kredensial DB produksi sempat bermasalah (access denied) dan diperbaiki dengan menyesuaikan `.env` ke kredensial nyata. Nama database final **tidak terkonfirmasi** di riwayat yang tersedia. `[BELUM VERIFIKASI]`
 - Di riwayat disebut dua kandidat nama:
-  - `sql_administrator_sman3_slo_com` (ada di `.env` lokal)
+  - `sql_administrator_sman3_slo_com` (pernah ada di `.env` lokal sebelum deployment lokal 6 Des 2026)
   - `administrator_sman3_slo_sch_id` (terlihat di phpMyAdmin)
   Jangan menebak; cek `.env` produksi dan daftar database di aaPanel/phpMyAdmin.
+- Update GitHub 22 Des 2026 membawa tabel `miscellaneous_apps` dan kolom `works.show_soon`; keduanya belum dimigrasikan di DB lokal karena MySQL XAMPP mati saat update. Backup DB lokal sebelum `php artisan migrate --force`.
 
 ### 4.3 APP_KEY
 
@@ -164,8 +165,8 @@ Project **bukan** repo Git (`(source)`: tidak ada `.git`). Karena itu, tidak ada
 
 ### 4.4 Sitemap dan maintenance
 
-- Sitemap harus tetap bisa diakses Google **bahkan saat maintenance**. `(percakapan)`
-- Solusi: route `/sitemap.xml` dipindah ke luar group middleware `PublicMaintenance`. `(source: routes/web.php)`
+- Sitemap harus tetap bisa diakses Google **bahkan** saat maintenance. `(percakapan)`
+- **Diperbaiki 6 Des 2026:** route `/sitemap.xml` sudah dipindah ke luar group `PublicMaintenance`; tetap 200 saat maintenance dan dijaga `tests/Feature/SitemapTest.php`. Status: `[SELESAI]`.
 - Sitemap bersifat dinamis: halaman publik statis + artikel `published` dengan `published_at` null atau <= sekarang; draft dikecualikan. `(source: SitemapController)`
 - Penyebab sitemap sempat 503 adalah maintenance mode, bukan error sitemap. `(percakapan)`
 
@@ -198,7 +199,7 @@ Project **bukan** repo Git (`(source)`: tidak ada `.git`). Karena itu, tidak ada
 ## 5. Hal yang tidak boleh diubah tanpa persetujuan user
 
 1. **`APP_KEY` produksi.** Jangan pernah regenerate.
-2. **`.env` produksi.** Jangan menimpa dengan `.env` lokal. `.env` lokal saat ini berisi nilai mirip produksi (`APP_ENV=production`, `APP_URL` produksi, DB produksi). `(source)`
+2. **`.env` produksi.** Jangan menimpa dengan `.env` lokal. Sejak 6 Des 2026 `.env` lokal berisi konfigurasi lokal (`APP_ENV=local`, MySQL XAMPP, `APP_URL=http://127.0.0.1:8000`); nilai lama dibackup ke `.env.local-backup`. `(source + perubahan 6 Des 2026)`
 3. **`storage/` dan `public/storage`.** Jangan hapus, jangan ganti symlink tanpa cek.
 4. **`public/.user.ini`.** Berisi `open_basedir` dan `session.save_path` khusus hosting. Jangan timpa.
 5. **Database produksi.** Jangan `migrate:fresh`, jangan drop tabel, jangan truncate tanpa backup.
@@ -234,15 +235,16 @@ Project **bukan** repo Git (`(source)`: tidak ada `.git`). Karena itu, tidak ada
 
 ### 6.3 Favicon
 
-- Halaman error/maintenance belum punya link favicon. `(source)`
-- Produksi masih memakai ICO 0 byte / tanpa PNG. `[BELUM VERIFIKASI]`
+- `[SELESAI - source]` (6 Des 2026): semua layout, termasuk `errors/smaga-layout.blade.php` (404/503), sudah punya link favicon ke `images/logo-administrator.png`.
+- Sisa `[BELUM VERIFIKASI]`: pastikan `public/images/logo-administrator.png` dan `public/favicon.ico` di produksi ada dan > 0 byte.
 
 ### 6.4 Test suite
 
-- Hasil terakhir: **2 failed, 115 passed (1178 assertions)**. `(source: dijalankan 5 Desember 2026)`
-- Yang gagal: `SecurityTest` baris 43 (HSTS) dan 71 (trusted proxy). `(source)`
+- Hasil terakhir (23 Desember 2026, setelah update GitHub 22 Des): **135 passed (1426 assertions)**, 0 gagal.
+- Riwayat: 118 passed (6 Des 2026) -> 124 passed/1255 assertions (16 Des 2026) -> 135 passed/1426 assertions (23 Des 2026).
+- Perbaikan: `<env name="APP_URL" value="http://localhost"/>` ditambahkan ke `phpunit.xml`; ini menyelesaikan kegagalan lama `SecurityTest` baris 43 (HSTS) dan 71 (trusted proxy).
+- Catatan: kegagalan tambahan di `LevelAccessTest` sempat muncul karena cache route `bootstrap/cache/routes-v7.php` stale; hilang setelah `php artisan route:clear`. Jalankan `route:clear` bila hasil test aneh setelah mengubah route.
 - Penyebab yang teridentifikasi: `.env` lokal memakai `APP_URL=https://administrator.sman3-slo.sch.id`, sehingga helper `url()` di test membentuk URL HTTPS; akibatnya semua request test dianggap secure. Ini masalah konfigurasi lingkungan test, bukan bukti fitur produksi rusak. `(source: analisis kode test + `.env`)`
-- Perbaikan yang disarankan ada di `TODO.md`; belum diterapkan karena tugas dokumentasi tidak boleh mengubah source.
 
 ---
 

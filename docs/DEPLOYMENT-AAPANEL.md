@@ -4,6 +4,9 @@ Panduan ini untuk operator yang men-deploy aplikasi ke aaPanel. Langkah-langkah
 di dalamnya bukan perubahan otomatis: sesuaikan dengan versi aaPanel, web
 server, versi PHP, dan topologi jaringan yang benar-benar digunakan.
 
+> Persiapan, rencana bertahap, checklist TODO, dan status SQLite → MySQL ada di
+> `docs/PLAN-DEPLOY-AAPANEL-MYSQL.md`.
+
 > **Penting:** jangan menaruh file proyek di web root yang dapat diakses publik.
 > Document root situs wajib menunjuk ke direktori `public` Laravel. Jangan
 > memindahkan `public/index.php` ke root proyek.
@@ -25,6 +28,8 @@ server, versi PHP, dan topologi jaringan yang benar-benar digunakan.
    ├── artisan
    ├── bootstrap/
    ├── config/
+   ├── database/
+   ├── lang/
    ├── public/
    ├── resources/
    ├── storage/
@@ -172,6 +177,12 @@ php artisan about
 php artisan schedule:list
 ```
 
+Catatan 7 Desember 2026: `migrate --force` wajib karena ada migration
+`2026_12_07_000001_ensure_media_metadata_columns`. Tanpa itu, simpan anggota,
+karya, dan artikel dari dashboard akan gagal dengan
+`Unknown column 'image_alt'`. Migration ini idempoten dan hanya menambah kolom
+yang belum ada.
+
 `storage:link` menghubungkan `public/storage` ke `storage/app/public`, lokasi
 berkas publik aplikasi. Pastikan target symlink tidak mengarah keluar ke lokasi
 yang tidak disengaja.
@@ -229,6 +240,152 @@ mengubah `.env` agar cache konfigurasi mencerminkan nilai yang benar.
 Jika pemeriksaan kritis gagal, hentikan promosi rilis dan ikuti prosedur rollback.
 Panduan ini tidak menjalankan perubahan pada server atau database dengan
 sendirinya.
+
+## 8. Runbook deploy manual untuk Administrator Smaga
+
+Nilai produksi yang dipakai project ini:
+
+- Root proyek: `/www/wwwroot/administrator.sman3-slo.sch.id`
+- Document root: `/www/wwwroot/administrator.sman3-slo.sch.id/public`
+- Domain: `https://administrator.sman3-slo.sch.id`
+
+Jalankan perintah server dari **Terminal aaPanel** setelah memastikan direktori
+aktif benar. Jangan menjalankan `migrate:fresh`, `db:wipe`, atau reset database.
+
+### 8.1 Deploy fitur/rilis biasa (source + asset)
+
+**Di komputer lokal:**
+
+1. Pastikan perubahan source sudah diuji. Untuk perubahan Blade/CSS/JS, jalankan
+   test terkait dan `npm run build`.
+2. Siapkan ZIP rilis dari file source dan `public/build` yang diperlukan. Jangan
+   masukkan `.env`, `.env.local-backup`, `storage/`, `public/storage`,
+   `public/.user.ini`, `vendor/`, `node_modules/`, `tests/`, database, atau
+   backup. Pertahankan struktur direktori di dalam ZIP.
+3. Jika manifest `composer.lock` berubah, sertakan `composer.json` dan
+   `composer.lock`; jika tidak berubah, biasanya tidak perlu menjalankan
+   Composer di server.
+
+**Di aaPanel:**
+
+1. Buat backup database melalui menu **Databases**. Buat juga backup source yang
+   akan diganti melalui **Files** atau mekanisme backup aaPanel. Simpan backup
+   di luar document root; jangan menaruh backup berisi rahasia pada folder
+   publik.
+2. Untuk rilis multi-file, aktifkan maintenance sebelum menimpa file agar
+   pengunjung tidak melihat kombinasi source lama dan baru. Dari Terminal:
+
+   ```bash
+   cd /www/wwwroot/administrator.sman3-slo.sch.id
+   php artisan down
+   ```
+
+3. Buka **Files** di root proyek di atas, unggah ZIP, lalu ekstrak dengan
+   direktori tujuan root proyek (bukan `public/`). Periksa struktur hasilnya
+   sebelum melanjutkan.
+4. Buka **Terminal** aaPanel dan jalankan:
+
+   ```bash
+   cd /www/wwwroot/administrator.sman3-slo.sch.id
+   php -v
+   php artisan migrate:status
+   ```
+
+5. Jika `composer.lock` berubah, jalankan:
+
+   ```bash
+   composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+   ```
+
+6. Jika ada migration baru, pastikan backup DB berhasil dan tinjau migration
+   terlebih dahulu, lalu jalankan:
+
+   ```bash
+   php artisan migrate --force
+   ```
+
+   Tidak ada migration baru berarti tidak perlu mengubah database. Jangan
+   mengedit migration lama yang pernah dijalankan di produksi.
+7. Untuk deployment pertama saja, setelah memeriksa target dan kondisi link,
+   jalankan `php artisan storage:link`. Jangan menghapus atau menimpa
+   `public/storage` yang sudah ada.
+8. Bangun cache aplikasi dan periksa ringkasan/jadwal:
+
+   ```bash
+   php artisan optimize
+   php artisan about
+   php artisan schedule:list
+   ```
+
+9. Jika perintah deployment berhasil, buka maintenance kembali:
+
+   ```bash
+   php artisan up
+   ```
+
+   Lalu uji homepage, `/login`, `/dashboard` (redirect login untuk tamu), `/up`,
+   `/sitemap.xml`, halaman yang berubah, asset CSS/JS, dan fungsi dashboard
+   terkait. Periksa log Laravel dan error log situs aaPanel.
+10. Jika pemeriksaan gagal, aktifkan maintenance lagi, pulihkan file dari backup
+    yang cocok, bersihkan cache yang terkait, lalu periksa log. Jika migration
+    sudah dijalankan, jangan memulihkan database secara otomatis; hentikan dan
+    tinjau dampak serta backup DB bersama operator.
+
+### 8.2 Deploy cepat untuk satu file (tanpa perubahan database)
+
+Untuk perubahan kecil seperti satu Blade, gunakan patch ZIP yang hanya berisi
+file yang berubah dengan path relatif yang benar, misalnya
+`resources/views/welcome.blade.php`.
+
+1. Pastikan ZIP hanya memuat file yang dimaksud:
+
+   ```bash
+   unzip -l patch.zip
+   unzip -t patch.zip
+   ```
+
+2. Di **Files**, masuk ke root proyek, unggah ZIP, lalu pastikan file lama yang
+   akan diganti bisa dicadangkan ke lokasi backup di luar web root. Alternatif
+   yang lebih aman adalah membuat backup dan mengekstrak dari **Terminal**:
+
+   ```bash
+   cd /www/wwwroot/administrator.sman3-slo.sch.id
+   mkdir -p /www/backup/site-code
+   backup=/www/backup/site-code/welcome_predeploy_YYYYMMDD_HHMMSS.blade.php
+   cp -p resources/views/welcome.blade.php "$backup"
+   unzip -o patch.zip resources/views/welcome.blade.php -d .
+   php artisan view:clear
+   php artisan view:cache
+   ```
+
+   Ganti nama backup dengan tanggal/waktu baru dan nama ZIP sesuai paket.
+   Periksa output setiap perintah; jangan lanjut jika backup atau ekstraksi
+   gagal. Untuk file lain, sesuaikan path backup dan path di dalam ZIP.
+3. Uji halaman terkait dan endpoint `/up`, lalu hapus ZIP sementara dari root
+   proyek. Tidak perlu maintenance untuk patch satu file statis/Blade yang
+   sudah siap; jangan gunakan cara ini untuk perubahan multi-file yang saling
+   bergantung, dependency, konfigurasi, atau migration.
+4. Untuk patch khusus Blade ini, `view:clear` dan `view:cache` sudah cukup.
+   Jangan jalankan `optimize:clear` sebagai kebiasaan: ia menghapus lebih banyak
+   cache daripada yang diperlukan.
+
+**Pembaruan source saja** seperti perbaikan sticky navbar tidak perlu
+`npm run build`, backup database, atau migration. Tetap backup file yang
+diganti, bersihkan cache yang relevan, dan uji hasilnya di browser.
+
+### 8.3 Pilihan SSH untuk mempercepat unggah
+
+Jika operator sudah mengatur SSH key-based login dan alias tepercaya di
+`~/.ssh/config`, ZIP bisa diunggah langsung tanpa membuka File Manager:
+
+```powershell
+scp .\patch.zip smaga-prod:/www/wwwroot/administrator.sman3-slo.sch.id/patch.zip
+ssh smaga-prod
+```
+
+Lanjutkan backup, ekstraksi selektif, cache, dan smoke test dari runbook 8.2.
+Gunakan pemeriksaan host key SSH; jangan menonaktifkan verifikasi host dan
+jangan menyimpan password/private key di script, repository, atau dokumentasi.
 
 ## Referensi
 

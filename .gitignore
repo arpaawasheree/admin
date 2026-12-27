@@ -3,6 +3,13 @@
 .env
 .env.backup
 .env.production
+.env.local-backup
+/public/storage.backup-*
+/administrator_*.sql
+/database/*.sqlite
+/release-aapanel-20261216.zip
+/patch-*.zip
+/arsip/
 .phpactor.json
 .phpunit.result.cache
 /.fleet
