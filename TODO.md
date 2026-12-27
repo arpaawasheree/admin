@@ -13,50 +13,44 @@ Status: `[TERBUKA]`, `[DIAGNOSIS]`, `[SEBAGIAN]`, `[USULAN]`.
 
 ---
 
-## 0. Pembaruan verifikasi 16 Desember 2026
-
-Project lokal sudah berjalan di `http://127.0.0.1:8000` dengan database lokal `administrator_smaga_local` (dump 16 Des) dan akun Developer lokal terpisah (akun `arpaa` tidak diubah). Detail lengkap ada di `docs/ANALISIS-PASCA-HANDOVER-2026-12-16.md`.
-
-**Temuan baru dari perubahan pasca-handover (belum diperbaiki):**
-
-| Prioritas | Item | Status |
-|---|---|---|
-| P1 | Gambar body yang diunggah lewat HugeRTE kehilangan `src` saat artikel disimpan: endpoint upload mengembalikan URL absolut, sedangkan `ArticleHtmlSanitizer` hanya menerima path relatif | `[TERBUKA]` |
-| P1 | `Ctrl+S` di Article Studio selalu memanggil `save('draft')`; pada artikel terbit memicu konfirmasi turun ke draf | `[TERBUKA]` |
-| P2 | Panel penulis artikel baru menampilkan “Penulis artikel” (inisial P) sampai halaman edit dimuat ulang | `[TERBUKA]` |
-| P2 | Belum ada autosave/working copy/revisi; hanya peringatan `beforeunload` | `[TERBUKA]` |
-| P2 | Pratinjau artikel memakai HTML editor tanpa sanitasi di Blob tab baru | `[TERBUKA]` |
-| P2 | HugeRTE & anime.js bergantung CDN eksternal; bila gagal, editor tidak termuat | `[TERBUKA]` |
-| P2 | Test suite lokal: 114 lulus, 2 gagal (`ArticleTest.php:177` ekspektasi HugeRTE lama; `PublicSiteTest.php:235` ekspektasi `.webp` tanpa query `?v=`) | `[TERBUKA]` |
-
-**Terverifikasi sudah beres di lokal:** favicon ada di `errors/smaga-layout.blade.php`; teks artefak `;..` tidak ada di halaman 404; `resources/js/app.js` tidak lagi mengimpor modul Flappy Bird yang hilang; `public/storage` junction valid; 6 dokumen handover dipulihkan; **halaman 404 publik (HTTP 404 + layout/navbar/favicon) dan halaman maintenance (HTTP 503 + `Retry-After: 60`, `/login` + dashboard + `/sitemap.xml` tetap terbuka) sudah diuji live di lokal dan berfungsi** (lihat `DEVELOPMENT_LOG.md` bagian 8.7).
-
-**Catatan:** `/dashboard/activity-logs` bukan route yang ada; route log aktivitas adalah `/dashboard/logs`. Tiga contoh gambar statis masih 404 di beranda/karya: `images/activity/documentation.jpg`, `images/activity/coding-night.jpg`, `images/karya/karya-jn.jpg` (bagian dari item 2.2).
-
----
-
 ## 1. Ringkasan prioritas
 
 | Prioritas | Item | Status |
 |---|---|---|
 | P0 | Login produksi `arpaa` gagal | `[TERBUKA]` |
-| P0 | Banyak gambar produksi hilang/rusak | `[TERBUKA]` |
-| P0 | Favicon tidak muncul di halaman error/maintenance | `[SEBAGIAN]` (link sudah ada di layout error; verifikasi produksi tersisa) |
-| P1 | Gambar body HugeRTE kehilangan `src` saat disimpan (URL absolut vs sanitizer) | `[TERBUKA]` |
-| P1 | `Ctrl+S` di Article Studio selalu menyimpan sebagai draf | `[TERBUKA]` |
-| P1 | Runtime PHP terisolasi untuk aplikasi Miscellaneous | `[TERBUKA]` (PHP tersimpan privat, eksekusi tetap dinonaktifkan sampai runtime terisolasi tersedia) |
-| P2 | 2 test gagal karena ekspektasi lama (`ArticleTest`, `PublicSiteTest`) | `[TERBUKA]` |
-| P1 | `resources/js/app.js` mengimpor modul Flappy Bird yang tidak ada | `[SELESAI]` (16 Des 2026: impor sudah dihapus, build sukses) |
-| P1 | Teks ` ;..` muncul di halaman 404 | `[SELESAI]` (16 Des 2026: source & render bersih) |
-| P1 | Lorem ipsum sementara di kartu karya | `[TERBUKA]` |
-| P2 | Panel penulis artikel baru menampilkan “Penulis artikel” sampai reload | `[TERBUKA]` |
-| P2 | Pratinjau artikel belum disanitasi; HugeRTE/anime.js bergantung CDN | `[TERBUKA]` |
-| P2 | `public/build` tidak sinkron dengan source | `[SELESAI LOKAL]` (22 Des 2026: build Vite sukses dan entrypoint Miscellaneous direferensikan dengan `@vite`) |
-| P2 | Verifikasi symlink `public/storage` produksi | `[TERBUKA]` |
+| P0 | Layanan MySQL produksi pernah dihentikan OOM | `[SEBAGIAN]` (16 Des 2026: layanan dipulihkan; query DB dan halaman 200; penyebab OOM masih perlu dipantau) |
+| P0 | Dashboard gagal simpan (kolom metadata media hilang di DB produksi) | `[SELESAI]` (7 Des 2026) |
+| P0 | Banyak gambar produksi hilang/rusak | `[SEBAGIAN]` (8 Des 2026: 25/25 foto anggota dan 19/20 gambar karya; 16 Des masih ada 2 fallback galeri 404: `documentation.jpg`, `coding-night.jpg`) |
+| P0 | Form aspirasi produksi gagal mengirim | `[SELESAI]` (8 Des 2026: meta CSRF ditambahkan; POST produksi mendapat 200) |
+| P0 | Favicon di halaman error/maintenance | `[SELESAI - source]` (sisa verifikasi file produksi) |
+| P1 | Sitemap ikut 503 saat maintenance | `[SELESAI]` (6 Des 2026) |
+| P1 | 2 test keamanan gagal karena `APP_URL` test | `[SELESAI]` (6 Des 2026) |
+| P1 | `resources/js/app.js` mengimpor modul Flappy Bird yang tidak ada | `[SELESAI]` (6 Des 2026) |
+| P1 | Teks ` ;..` muncul di halaman 404 | `[SELESAI]` (6 Des 2026) |
+| P1 | Lorem ipsum sementara di kartu karya | `[SELESAI - source]` (update remote 22 Des 2026; dikunci `PublicSiteTest`; belum deploy) |
+| P2 | Header artikel tidak konsisten + menu Artikel belum ada | `[SELESAI]` (7 Des 2026) |
+| P2 | Navbar kaca publik seragam di semua halaman (partial bersama) | `[SELESAI]` (16 Des 2026, sudah deploy; halaman publik utama 200) |
+| P2 | `public/build` mungkin tidak sinkron dengan source | `[SELESAI]` (rebuild 23 Des 2026 termasuk aset Miscellaneous; belum deploy) |
+| P2 | Deployment lokal (MySQL XAMPP + dump) | `[SELESAI]` (6 Des 2026, `docs/LOCAL-DEPLOYMENT.md`) |
+| P2 | Deployment aaPanel + MySQL | `[SELESAI]` (rilis 16 Des 2026; backup DB/kode, 0 migration pending, `/up`/halaman utama/sitemap/aset 200; runbook manual + patch cepat: `docs/DEPLOYMENT-AAPANEL.md` §8) |
+| P2 | Pesan validasi admin bahasa Inggris + key mentah | `[SELESAI]` (6 Des 2026) |
+| P2 | Latar ikut ter-scroll saat modal terbuka | `[SELESAI]` (6 Des 2026) |
+| P2 | Drawer mobile tidak menutup saat klik luar | `[SELESAI]` (6 Des 2026) |
+| P3 | Kontras `.tag.ok` gagal audit Lighthouse | `[SELESAI]` (6 Des 2026) |
+| P3 | Placeholder pencarian terpotong di layar sempit | `[SELESAI]` (6 Des 2026) |
+| P2 | Verifikasi symlink `public/storage` produksi | `[SELESAI]` (8 Des 2026; direktori lama dipertahankan sebagai `public/storage.legacy-20261208`) |
+| P2 | Verifikasi entri uji aspirasi produksi | `[BELUM VERIFIKASI]` (dump 14 Des berisi 0 aspirasi; kondisi inbox produksi saat ini belum dicek) |
+| P2 | Sinkronkan lokal dari backup deploy 14 Desember | `[SELESAI]` (16 Des 2026; database, aset media yang tersedia, dan build diperbarui; `.env` lokal dipertahankan) |
 | P2 | Dokumentasikan kredensial/nama database final | `[TERBUKA]` |
 | P2 | Pastikan `memory_limit=512M` bertahan setelah restart | `[TERBUKA]` |
 | P3 | Rapikan aset eksperimental (Flappy/emulator) | `[USULAN]` |
-| P3 | Tambah test maintenance/sitemap | `[USULAN]` |
+| P3 | Tambah test maintenance/sitemap | `[SELESAI]` (6 Des 2026, `SitemapTest`) |
+| P2 | Article Studio fase 1: halaman buat/edit artikel mandiri (bukan modal) | `[SELESAI]` (16 Des 2026, sudah deploy) |
+| P1 | Autosave, working copy, dan revisi artikel | `[TERBUKA]` (rencana: `docs/BETA-2.0-CONTENT-MANAGEMENT-IMPLEMENTATION.md`) |
+| P2 | Update GitHub 22 Des 2026 (Misc, `show_soon`, redesign) belum di-deploy | `[TERBUKA]` (lihat `DEVELOPMENT_LOG.md` §21) |
+| P2 | Migration lokal baru (`show_soon`, `miscellaneous_apps`) belum dijalankan | `[TERBUKA]` (MySQL XAMPP lokal mati; backup DB dulu sebelum migrate) |
+| P2 | Runtime PHP terisolasi + verifikasi `ZipArchive` untuk aplikasi Miscellaneous | `[TERBUKA]` (aplikasi PHP sengaja belum dapat diaktifkan/disajikan) |
+| P2 | Loading screen beranda gaya referensi Endfield (tampil tiap reload, ~6 dtk, palet biru + kontur peta lokal + logo warna asli) | `[SELESAI - lokal]` (27 Des 2026; lihat `DEVELOPMENT_LOG.md` bagian 22-23; belum deploy) |
 
 ---
 
@@ -175,7 +169,19 @@ images/members/naufal.jpg
 images/members/salsajadul.jpeg
 ```
 
-Catatan: daftar ini dari source lokal. Produksi bisa berbeda; cek langsung. `[BELUM VERIFIKASI]`
+Catatan: daftar ini dari source lokal. Produksi bisa berbeda; hasil pemeriksaan produksi dicatat di bawah.
+
+**Verifikasi produksi (8 Desember 2026):**
+
+- `public/storage` sekarang symlink valid ke `storage/app/public`; direktori lama
+  dipertahankan sebagai `public/storage.legacy-20261208`.
+- URL turunan WebP memakai parameter versi untuk melewati cache 404 Cloudflare.
+- `/anggota`: 25/25 foto termuat. `/karya`: 19/20 gambar termuat.
+- Satu karya, **LOGO ADMINISTRATOR ANGKATAN 18**, masih 404 pada
+  `storage/works/5dnMCcWxVUwET4aa28QnG140j0nJrRHOm7Df9JQj.png`; file sumbernya
+  juga tidak ada di storage lokal. Perlu dipulihkan dari sumber asli.
+- Beberapa gambar galeri statis (`documentation.jpg`, `coding-night.jpg`,
+  `pilketum.jpeg`) masih 404; file sumber tidak tersedia lokal.
 
 **Pilihan penyelesaian:**
 
@@ -212,36 +218,37 @@ foreach ($r in $refs) {
 
 ### 2.3 Favicon di halaman error dan maintenance
 
-> **Status 16 Des 2026:** `resources/views/errors/smaga-layout.blade.php` sudah memiliki `<link rel="icon" type="image/png" href="{{ asset('images/logo-administrator.png') }}">` dan `<link rel="apple-touch-icon" ...>`. `public/favicon.ico` (363.130 byte) dan `public/images/logo-administrator.png` ada di lokal. Yang tersisa: verifikasi di produksi. `[BELUM VERIFIKASI]`
+**Status: `[SELESAI - source]`** (diverifikasi ulang 6 Desember 2026).
 
-**Gejala:** halaman 403/404/503 dan maintenance tidak menampilkan favicon. `(source)`
+Temuan source terbaru:
 
-**Penyebab:**
+- `resources/views/errors/smaga-layout.blade.php` **sudah** punya `<link rel="icon">` dan `apple-touch-icon` (baris 7-8) ke `images/logo-administrator.png`.
+- `404.blade.php` dan `503.blade.php` memakai `@extends('errors.smaga-layout')`, jadi favicon ikut tampil.
+- `403.blade.php` memakai `@extends('layouts.admin')`, yang juga punya link favicon.
+- Keempat layout kini **konsisten** memakai `asset('images/logo-administrator.png')`:
+  - `welcome.blade.php` (plus `/favicon.ico` di baris 455)
+  - `layouts/admin.blade.php`
+  - `layouts/public-articles.blade.php`
+  - `errors/smaga-layout.blade.php`
 
-- `resources/views/errors/smaga-layout.blade.php` tidak punya `<link rel="icon">`. `(source)`
-- `welcome.blade.php` memakai `favicon.png`, sedangkan layout admin/artikel memakai `images/logo-administrator.png`. `(source)`
-- Produksi pernah memiliki `favicon.ico` 0 byte dan tidak punya `favicon.png`. `(percakapan)`
+Sisa yang masih `[BELUM VERIFIKASI]` (produksi, bukan source):
 
-**Rencana perbaikan:**
+- Pastikan `public/images/logo-administrator.png` ada dan ukurannya > 0 di produksi.
+- `public/favicon.png` tidak ada di lokal; `public/favicon.ico` lokal valid (363.130 byte). Cek kondisi produksi.
 
-1. Tambahkan link favicon di `errors/smaga-layout.blade.php`, konsisten dengan layout lain:
+**Kriteria selesai:** tab browser menampilkan favicon di `/`, `/login`, dashboard, 404, 503; file yang dirujuk mengembalikan 200. Google tetap butuh waktu memperbarui favicon di hasil pencarian.
 
-   ```blade
-   <link rel="icon" type="image/png" href="{{ asset('images/logo-administrator.png') }}">
-   <link rel="apple-touch-icon" href="{{ asset('images/logo-administrator.png') }}">
-   ```
+### 2.4 Layanan MySQL produksi dihentikan OOM
 
-2. Pilih satu sumber favicon yang konsisten:
-   - Opsi A: semua layout memakai `favicon.ico` + `favicon.png` yang valid.
-   - Opsi B: semua layout memakai `images/logo-administrator.png` (rekomendasi sebelumnya).
-3. Pastikan file di produksi benar-benar ada dan ukurannya > 0.
-4. Jangan mengharapkan Google langsung memperbarui favicon; butuh waktu.
+**Status: `[SEBAGIAN]` (16 Desember 2026).**
 
-**Kriteria selesai:**
-
-- Tab browser menampilkan favicon di `/`, `/login`, dashboard, 404, 503.
-- `https://domain/favicon.ico` dan/atau logo mengembalikan 200 dengan ukuran wajar.
-- Google Search Console tidak melaporkan error favicon.
+- `mysqld.service` tercatat dihentikan oleh OOM killer; setelah itu Laravel gagal
+  menyambung ke MySQL di `127.0.0.1:3306` dan halaman dinamis membalas 500.
+- Layanan `mysql` dinyalakan kembali. `systemctl is-active mysql`, query `SELECT 1`,
+  status migrasi, serta pemeriksaan HTTP setelah pemulihan berhasil.
+- Perlu pantau penggunaan memori dan log layanan untuk mencari pemicu OOM agar
+  gangguan tidak berulang. Jangan mengubah konfigurasi atau mematikan service lain
+  tanpa diagnosis.
 
 ---
 
@@ -249,12 +256,12 @@ foreach ($r in $refs) {
 
 ### 3.1 2 test keamanan gagal karena `APP_URL`
 
-> **Catatan 16 Des 2026:** dengan `.env` lokal (`APP_URL=http://127.0.0.1:8000`), `SecurityTest` tidak lagi menjadi kegagalan. Hasil `php artisan test` terbaru: **114 lulus, 2 gagal** — `ArticleTest.php:177` (ekspektasi HugeRTE/impor Google Docs/upload handler lama di `/dashboard/articles`) dan `PublicSiteTest.php:235` (`toEndWith('.webp')` gagal karena URL turunan kini `...webp?v=<hash>`). Detail di bagian 0 dan `DEVELOPMENT_LOG.md` bagian 8. Teks di bawah adalah catatan historis 5 Des 2026.
+**Status: `[SELESAI]` (6 Desember 2026).** Perbaikan: `<env name="APP_URL" value="http://localhost"/>` ditambahkan ke `phpunit.xml`.
 
-**Gejala:**
+**Gejala (diverifikasi ulang 6 Desember 2026, setelah `php artisan route:clear`):**
 
 ```text
-Tests: 2 failed, 115 passed (1178 assertions)
+Tests: 2 failed, 114 passed (1172 assertions)
 - SecurityTest baris 43 (HSTS)
 - SecurityTest baris 71 (trusted proxy)
 ```
@@ -264,10 +271,16 @@ Tests: 2 failed, 115 passed (1178 assertions)
 - `SecurityTest` memakai `$this->get('/')`.
 - Laravel membentuk URL absolut dengan `url()`.
 - `url()` memakai `APP_URL`.
-- `.env` lokal berisi `APP_URL=https://administrator.sman3-slo.sch.id`.
+- Saat baseline, `.env` lokal berisi `APP_URL=https://administrator.sman3-slo.sch.id`. (Sudah diubah ke konfigurasi lokal 6 Des 2026; lihat `docs/LOCAL-DEPLOYMENT.md`.)
 - Akibatnya semua request test dianggap HTTPS: HSTS terkirim dan `isSecure()` true.
 
-**Perbaikan yang disarankan:**
+**Catatan penting saat verifikasi 6 Desember 2026:**
+
+- Awalnya muncul kegagalan ketiga di `LevelAccessTest` ("The files field is required") karena file cache route `bootstrap/cache/routes-v7.php` **stale**. Setelah `php artisan route:clear`, kegagalan itu hilang.
+- Artinya: bila hasil test aneh setelah mengubah route, bersihkan cache route dulu. Di produksi, **wajib** `php artisan optimize` (atau `route:cache`) ulang setiap deploy yang mengubah route.
+- Saat itu total 116 test (114 lulus + 2 gagal karena `APP_URL`). Setelah perbaikan + 2 test sitemap baru, total 118 test dan semuanya lulus.
+
+**Perbaikan yang diterapkan (6 Desember 2026):**
 
 Tambahkan di `phpunit.xml` (di dalam `<php>`):
 
@@ -289,19 +302,19 @@ php artisan test --filter=SecurityTest
 php artisan test
 ```
 
-**Kriteria selesai:**
+**Kriteria selesai (terpenuhi 6 Desember 2026):**
 
-- `SecurityTest` lulus semua.
-- Full suite 117 lulus.
-- Tidak mengubah perilaku produksi.
+- `SecurityTest` lulus semua (5 test).
+- Full suite lulus: **118 passed (1191 assertions)**, 0 gagal.
+- Tidak mengubah perilaku produksi (`APP_URL` hanya di `phpunit.xml`).
 
 **Catatan:** jangan mengubah test agar "menerima" HTTPS; perbaiki lingkungan test. Setelah itu, verifikasi juga perilaku `TRUSTED_PROXIES` di produksi.
 
 ---
 
-### 3.2 `resources/js/app.js` mengimpor modul yang tidak ada — `[SELESAI 16 Des 2026]`
+### 3.2 `resources/js/app.js` mengimpor modul yang tidak ada
 
-> **Status 16 Des 2026:** `resources/js/app.js` saat ini hanya mengimpor `./bootstrap`; komentar di file menyatakan import `./plugins/flappyBird` sudah dihapus. Build percobaan ke folder sementara sukses. Tidak perlu tindakan lebih lanjut untuk item ini; lihat 4.1 untuk status `public/build`.
+**Status: `[SELESAI]` (6 Desember 2026).** Import `./plugins/flappyBird` + instansiasi dihapus dari `resources/js/app.js`; Flappy tetap dimuat lewat `flappybird.blade.php` (include dashboard). `npm run build` sukses.
 
 **Gejala:** build Vite berpotensi gagal.
 
@@ -333,9 +346,9 @@ php artisan test
 
 ---
 
-### 3.3 Teks artefak di halaman 404 — `[SELESAI 16 Des 2026]`
+### 3.3 Teks artefak di halaman 404
 
-> **Status 16 Des 2026:** `resources/views/errors/404.blade.php` sudah tidak memuat karakter tersebut; render 404 kustom tidak menampilkan artefak `;..`. Tidak ada perubahan lebih lanjut.
+**Status: `[SELESAI]` (6 Desember 2026).** Karakter ` ;..` sudah dihapus dari `resources/views/errors/404.blade.php`.
 
 **Gejala:** karakter ` ;..` tampil setelah section di halaman 404.
 
@@ -351,6 +364,10 @@ php artisan test
 ---
 
 ### 3.4 Lorem ipsum sementara di kartu karya
+
+**Status: `[SELESAI - source]` (update remote 22 Des 2026, belum deploy).**
+Lorem ipsum dihapus dari kartu karya; `PublicSiteTest` mengunci "halaman publik
+bebas lorem ipsum dan gambar hilang memakai placeholder".
 
 **Gejala:** deskripsi karya yang kosong diisi lorem ipsum.
 
@@ -373,52 +390,52 @@ $smagaDesc = fn (string $desc) => trim($desc) !== '' ? $desc : $smagaSementaraDe
 
 ---
 
-### 3.5 Gambar body HugeRTE kehilangan `src` saat artikel disimpan (P1)
+### 3.5 Sitemap ikut terblokir saat maintenance
 
-**Gejala:** gambar yang disisipkan lewat toolbar Image di Article Studio hilang (hanya tersisa `<img alt="...">`) setelah artikel disimpan.
+**Status: `[SELESAI]` (6 Desember 2026).** Route `/sitemap.xml` dipindah ke luar group `PublicMaintenance`; ditambahkan `tests/Feature/SitemapTest.php` yang memverifikasi sitemap tetap 200 saat maintenance. Full suite lulus (118 test).
 
-**Penyebab (terverifikasi 16 Des 2026):**
+**Gejala:** saat `public_maintenance_enabled=1`, `/sitemap.xml` ikut mengembalikan 503. Dokumen lama menyatakan route sudah dipindah ke luar middleware `PublicMaintenance`, tetapi source saat ini **tidak** demikian.
 
-- `ArticleController::uploadImage()` mengembalikan `Storage::disk('public')->url($path)` → URL absolut `http://.../storage/article-images/...`.
-- `resources/views/admin/article-studio.blade.php` (`uploadHandler`) memakai `data.location` apa adanya sebagai `src` gambar di editor.
-- `App\Services\ArticleHtmlSanitizer::isSafeImage()` hanya menerima URL yang diawali `storage/`, `/storage/`, `images/`, atau `/images/`; URL absolut `http://...` ditolak sehingga atribut `src` dihapus saat `store()`/`update()`.
+**Bukti source:**
 
-**Opsi perbaikan (belum dieksekusi, perlu persetujuan):**
+- `routes/web.php` baris 31 membuka group `Route::middleware(PublicMaintenance::class)`.
+- `routes/web.php` baris 60 mendefinisikan `/sitemap.xml` **di dalam** group itu (group ditutup di baris 64).
+- `app/Http/Middleware/PublicMaintenance.php` mengembalikan 503 untuk **semua** request ketika maintenance aktif, tanpa pengecualian path.
+- `sitemap-fix.zip` di root ternyata berisi `routes/web.php` yang identik dengan source sekarang (sitemap tetap di dalam group), jadi ZIP itu tidak memperbaiki hal ini.
 
-1. Kembalikan path relatif `/storage/...` dari `uploadImage()` (dan sesuaikan test terkait), atau
-2. Terima URL absolut yang same-origin di sanitizer lalu normalkan menjadi path relatif `/storage/...`, atau
-3. Keduanya (paling aman).
+**Dampak:** ketika situs di-maintenance, Google/mesin pencari menerima 503 untuk sitemap. Ini bertentangan dengan tujuan awal (sitemap harus tetap 200 saat maintenance).
 
-**Kriteria selesai:** gambar yang diunggah lewat toolbar editor tetap tampil di editor, pratinjau, dan halaman publik setelah artikel disimpan; test regresi untuk upload gambar body lulus.
+**Perbaikan yang diterapkan (6 Desember 2026):**
 
----
+1. `Route::get('/sitemap.xml', ...)` dipindah ke luar group `PublicMaintenance`.
+2. Ditambahkan test: saat maintenance aktif, `/sitemap.xml` tetap 200, sedangkan `/` dan `/karya` 503.
+3. Setelah mengubah route, jalankan `php artisan route:clear` (lokal) dan `php artisan optimize` (produksi).
 
-### 3.6 `Ctrl+S` di Article Studio selalu menyimpan sebagai draf (P1)
+**Kriteria selesai:**
 
-**Gejala:** pada artikel berstatus terbit, menekan `Ctrl+S` memicu konfirmasi “Turunkan artikel ke draf?”; jika dikonfirmasi artikel turun dari publik.
-
-**Penyebab (source, 16 Des 2026):**
-
-- Handler `keydown` di `resources/views/admin/article-studio.blade.php` memanggil `save('draft')` untuk `Ctrl/Cmd+S`.
-- `save(status)` menampilkan konfirmasi turun draf bila `status === 'draft' && wasPublished`.
-
-**Rencana perbaikan:** simpan sesuai status artikel saat ini (draf → `save('draft')`; terbit → `save('published')` dengan konfirmasi “Simpan perubahan artikel terbit?”), lalu perjelas label/tooltip tombol. **Kriteria selesai:** `Ctrl+S` tidak pernah menurunkan artikel terbit ke draf tanpa aksi eksplisit “Turunkan ke draf”.
+- `/sitemap.xml` mengembalikan 200 saat maintenance aktif.
+- Halaman publik lain tetap 503.
+- Ada test yang mengunci perilaku ini.
 
 ---
 
 ## 4. P2 - Kualitas dan operasional
 
-### 4.1 Sinkronkan `public/build` `[SELESAI LOKAL 22 Des 2026]`
+### 4.1 Sinkronkan `public/build`
 
-- `npm run build` berhasil setelah entrypoint React Miscellaneous ditambahkan.
-- `resources/views/admin/miscellaneous.blade.php` memakai `@vite('resources/js/miscellaneous.jsx')`; halaman memakai manifest dan aset hasil build.
-- `public/build` tetap harus disertakan dalam paket rilis setelah build. Folder ini diabaikan Git, jadi pastikan proses packaging mengambil aset hasil build dari workspace.
-- Jangan mengunggah `node_modules/` atau mengedit file hasil build secara manual.
+**Status: `[SELESAI]` (rebuild ulang 23 Desember 2026 setelah update GitHub).**
+`npm install` + `npm run build` sukses; `public/build/manifest.json` + asset
+baru (termasuk `miscellaneous-*.js/css` dan font React95) tersedia.
+Deploy folder `public/build` bersama kode; jangan unggah `node_modules/`.
 
 ### 4.2 Verifikasi symlink `public/storage` produksi
 
 - Produksi pernah melaporkan "link already exists". `(percakapan)`
-- Belum dipastikan itu symlink valid. `[BELUM VERIFIKASI]`
+- **Selesai diverifikasi 8 Desember 2026:** `public/storage` adalah symlink valid
+  ke `/www/wwwroot/administrator.sman3-slo.sch.id/storage/app/public`.
+- Direktori lama dipertahankan sebagai `public/storage.legacy-20261208`;
+  backup `public/storage.backup-20261206` juga tidak dihapus.
+- **Temuan lokal (6 Desember 2026):** `public/storage` di lokal **bukan symlink/junction**, melainkan direktori nyata yang isinya duplikat `storage/app/public` (LinkType kosong). Upload baru ke `storage/app/public` bisa tidak muncul lewat `public/storage`; kondisi lokal ini masih perlu diperbaiki terpisah.
 - Cek:
 
   ```bash
@@ -436,6 +453,38 @@ $smagaDesc = fn (string $desc) => trim($desc) !== '' ? $desc : $smagaSementaraDe
   - `administrator_sman3_slo_sch_id`
 - Jangan menebak. Catat nama final, user, dan lokasi backup di dokumen internal yang aman.
 - Jangan menyimpan password di repo/dokumentasi publik.
+
+### 4.4 Sinkronisasi lokal dari backup deploy 14 Desember 2026
+
+**Status: `[SELESAI]` (16 Desember 2026).**
+
+- Source aplikasi yang aman dibandingkan dengan arsip deploy: **222 file identik**.
+  Dua perbedaan lokal sengaja dipertahankan: `tests/Feature/PublicSiteTest.php`
+  memiliki assertion CSRF/cache-busting yang lebih baru, dan `phpunit.xml`
+  menyimpan `APP_URL=http://localhost` untuk test lokal.
+- `public/build` dibuat ulang dengan `npm run build`; manifest dan nama aset
+  cocok dengan backup deploy.
+- Database lokal `administrator_sman3_slo_sch_id` dipulihkan dari dump
+  14 Desember setelah dump pemulihan database lokal dibuat. Hasil verifikasi:
+  37 tabel, 44 migration, 25 members, 24 works, 2 articles, 0 aspirations,
+  dan 1 recruitment application. `php artisan migrate:status` menunjukkan
+  seluruh migration `Ran`.
+- Hanya file media produksi yang belum ada di lokal yang ditambahkan ke
+  `storage/app/public` dan `public/storage`; file lokal lain tidak ditimpa atau
+  dihapus. Semua 152 file media dari backup tersedia pada kedua lokasi setelah
+  sinkronisasi. Direktori `public/storage` lokal tetap direktori biasa,
+  bukan symlink.
+- `public/images/activity/pilketum.jpeg` tersedia dari backup; dua aset statis
+  lain (`documentation.jpg` dan `coding-night.jpg`) tidak ada di backup.
+  Gambar karya `storage/works/5dnMCcWxVUwET4aa28QnG140j0nJrRHOm7Df9JQj.png`
+  juga tidak ada di backup.
+- Arsip `.env` produksi, `storage/logs`, `vendor`, `node_modules`, cache
+  bootstrap hasil deploy, dan `public/.user.ini` tidak disalin. `.env`,
+  log, `vendor`, dan `node_modules` lokal tetap dipertahankan.
+- Dump database lokal sebelum pemulihan disimpan di session state untuk
+  rollback; file backup maupun dump produksi tidak dimasukkan ke proyek.
+- Verifikasi otomatis: `PublicSiteTest` 9 lulus/73 assertions; test aspirasi
+  1 lulus/6 assertions.
 
 ### 4.4 Pastikan `memory_limit=512M` bertahan
 
@@ -455,8 +504,7 @@ $smagaDesc = fn (string $desc) => trim($desc) !== '' ? $desc : $smagaSementaraDe
 
 ### 4.5 Konsistensi favicon
 
-- Selaraskan `welcome.blade.php`, `layouts/admin.blade.php`, `layouts/public-articles.blade.php`, dan `errors/smaga-layout.blade.php`.
-- Pilih satu sumber kebenaran.
+**Status: `[SELESAI - source]`** (6 Desember 2026). Keempat layout sudah konsisten memakai `asset('images/logo-administrator.png')`; `welcome.blade.php` juga menambahkan `/favicon.ico`. Sisa: pastikan file di produksi ada dan > 0 byte.
 
 ### 4.6 Cek ulang metadata gambar
 
@@ -476,7 +524,13 @@ Tindakan:
 - Putuskan: diaktifkan, dihapus, atau dibiarkan.
 - Jika dihapus, buat migration baru dan dokumentasikan.
 
-### 4.8 Audit aset eksperimental
+### 4.8 Deployment lokal
+
+**Status: `[SELESAI]` (6 Desember 2026).** MySQL XAMPP + dump produksi diimpor ke DB lokal `administrator_sman3_slo_sch_id`; `.env` lokal diarahkan ke `http://127.0.0.1:8000`; `public/storage` dijadikan junction (backup `public/storage.backup-20261206`); server dijalankan via `scripts/start-local.ps1`. Panduan lengkap: `docs/LOCAL-DEPLOYMENT.md`.
+
+Catatan keamanan: `.env.local-backup` dan dump `.sql` berisi data/kredensial sensitif; jangan dimasukkan ke ZIP rilis.
+
+### 4.9 Audit aset eksperimental
 
 - `resources/js/plugin/burung.js`
 - `resources/js/gbemu.html`
@@ -485,27 +539,89 @@ Tindakan:
 Tidak ada route/referensi aktif. `(source)`
 Putuskan: hapus, arsipkan, atau integrasikan dengan benar.
 
-### 4.9 Panel penulis artikel baru & pratinjau (P2, temuan 16 Des 2026)
+### 4.10 Perbaikan bug dashboard & UI admin
 
-- **Penulis artikel baru:** `fillForm()` memakai fallback “Penulis artikel” karena response `store()` belum memuat relasi `user`; setelah redirect ke halaman edit baru tampil benar. Perbaiki dengan mengirim data user pada response `store()` atau memakai nama user yang dirender server.
-- **Pratinjau:** `buildPreviewHtml()` memakai HTML editor tanpa sanitasi di Blob tab baru. Pertimbangkan sanitasi server-side (mis. endpoint preview) atau sandbox iframe, dan tambahkan fallback/pesan yang jelas bila CDN HugeRTE gagal dimuat.
-- **Autosave/working copy:** belum ada; pertimbangkan draft lokal atau revisi bila disetujui user.
+**Status: `[SELESAI]` (6-7 Desember 2026).** Ditemukan lewat pengujian browser lokal (viewport 616×573, mode mobile).
 
-### 4.10 Konsistensi build dan aset `[SELESAI LOKAL 22 Des 2026]`
+- Grafik "Aktivitas 30 hari" tampil satu batang raksasa karena API hanya mengirim hari yang ada aktivitas. `DashboardController` kini selalu mengirim 30 hari (zero-filled). `(source)`
+- Pencarian menu: kata seperti "karya" berakhir "Tidak ketemu." karena menu link tidak ikut dicari. Menu yang cocok kini selalu disertakan saat q ≥ 2 karakter. `(source)`
+- Pesan validasi tampil bahasa Inggris (`The name field is required.`) karena `lang/` tidak ada. Ditambahkan `lang/id/validation.php` + `attributes`; `showFormErrors` memakai label Indonesia dan tidak lagi menampilkan key mentah. FormRequest lama tidak perlu diubah. `(source)`
+- Latar halaman tetap bisa di-scroll saat modal terbuka; kini `html/body.modal-open{overflow:hidden}` di-set dari `openModal()`/`closeModal()`.
+- Drawer mobile tidak menutup saat konten luar diklik; kini ditutup lewat listener klik (selain Esc dan klik nav).
+- Kontras `.tag.ok` dinaikkan (Lighthouse `color-contrast` gagal): Accessibility kini 1.0 (sebelumnya 0.96).
+- Placeholder pencarian terpotong di layar sempit; padding input dirapatkan pada ≤900px.
+- `tests/Feature/ValidationLocaleTest.php` ditambahkan (2 test) agar pesan Indonesia tidak regresi.
 
-Entrypoint Miscellaneous menggunakan Vite dan build lokal sudah sinkron. Pertahankan `npm run build` serta sertakan `public/build` pada paket rilis.
+Catatan: `lang/` wajib ikut ZIP rilis; lihat `AGENTS.md` bagian 10.1.
 
-### 4.11 Verifikasi ZIP dengan ekstensi `ZipArchive`
+### 4.11 Database produksi tertinggal migration & header artikel
 
-PHP CLI pada lingkungan ini tidak memiliki ekstensi ZIP. Jalur yang menolak ZIP dengan pesan yang jelas sudah tercakup test; ekstraksi ZIP valid serta kasus path traversal/symlink tetap perlu dijalankan pada lingkungan yang memiliki `ZipArchive`.
+**Status: `[SELESAI]` (7 Desember 2026).**
 
-### 4.12 Runtime PHP terisolasi untuk Miscellaneous
+- Dump produksi 7 Nov 2026 baru 41 migration; kolom `image_alt`, `focal_x`,
+  `focal_y` (dan `focal_zoom` di `works`) belum ada, sehingga simpan anggota,
+  karya, dan artikel dari dashboard gagal `SQLSTATE[42S22] Unknown column`.
+- Migration idempoten `2026_12_07_000001_ensure_media_metadata_columns.php`
+  menambah kolom yang hilang tanpa menyentuh data. **Wajib jalankan
+  `php artisan migrate --force` saat deploy.**
+- Test regresi `tests/Feature/SchemaMetadataTest.php` (2 test) menjaga skema.
+- Header artikel (`layouts/public-articles.blade.php`) disamakan dengan header
+  publik utama; menu **Artikel** ditambahkan di header desktop & mobile
+  (beranda dan artikel); header sticky di mobile (ganti `overflow-x:hidden`
+  menjadi `clip`).
+- Detail: `docs/TASK-DB-ARTIKEL-HEADER.md`.
 
-- File PHP diunggah ke penyimpanan privat, tetapi tidak dieksekusi dan tidak dapat diaktifkan.
-- Jangan menjalankan file tersebut melalui Laravel/PHP-FPM.
-- Implementasi hanya dapat dilanjutkan setelah runtime/container terisolasi tersedia dan endpoint integrasinya disepakati.
+### 4.12 Article Studio fase 1 (Beta 2.0)
+
+**Status: `[SELESAI]` (16 Desember 2026, sudah di-deploy ke produksi).**
+
+- Buat/edit artikel tidak lagi memakai modal. Ada route halaman `dashboard/articles/create` dan `dashboard/articles/{article}/edit` yang memakai `layouts.admin` dan view baru `resources/views/admin/article-studio.blade.php`.
+- `ArticleController` menambah `createPage()`/`editPage()`, memuat relasi `user:id,name` pada daftar, dan pencarian judul + slug.
+- Daftar artikel (`articles.blade.php`) sekarang menampilkan author, nomor halaman, debounce pencarian, dan tombol "Coba lagi" yang berfungsi.
+- Perbaikan bug pada paket patch asal: status artikel terbit kini bisa diturunkan ke draf (dengan konfirmasi), jadwal publikasi tidak lagi bergeser 7 jam (konversi UTC → waktu lokal), impor tempel teks Google Docs dan slider fokus gambar dipertahankan, input file direset setelah simpan.
+- Pratinjau artikel memakai Blob HTML di tab baru (client-side, tanpa endpoint baru); draf bisa dipratinjau tanpa menerbitkan.
+- QA browser lokal 16 Des 2026 selesai (login, daftar, buat, draf, terbit, turunkan ke draf, pratinjau, impor tempel, fokus gambar, hapus). Dua bug ditemukan & diperbaiki: tag penutup HTML literal di script inline (merusak halaman bila ada injektor skrip) dan label dialog konfirmasi yang selalu "Hapus". Lihat `DEVELOPMENT_LOG.md` 15.1.
+- Belum ada: autosave, working copy artikel terbit, revisi, collaborator, last editor (`updated_by`), self-host HugeRTE, preview server-side.
+- Rencana lengkap: `docs/BETA-2.0-CONTENT-MANAGEMENT-IMPLEMENTATION.md`.
+
+### 4.13 Redesign Studio + artikel publik + /karya (16 Desember 2026)
+
+**Status: `[SELESAI]` (16 Desember 2026, sudah di-deploy ke produksi).**
+
+- Studio: command bar sticky + status simpan, mode fokus, statistik kata/karakter/menit baca, counter judul & excerpt, judul auto-grow, dropzone gambar, titik fokus klik/seret pada pratinjau, pratinjau kartu artikel, tombol jadwal cepat, pintasan `Ctrl+S` / `Ctrl+Shift+P` / `Esc`, animasi masuk anime.js (CDN, hormati `prefers-reduced-motion`).
+- Halaman artikel: hero editorial, meta-bar pil kaca, kolom 68ch + drop cap, daftar isi akordeon (`<details>`), anchor subjudul, salin kode, lightbox gambar, kartu terkait memakai titik fokus.
+- `/karya`: hero "Dari ide, jadi karya." + statistik, kartu artikel dengan chip tanggal dan excerpt clamp.
+- Header publik diseragamkan (pil kaca + menu mobile) di beranda, artikel, `/karya`, dan halaman error 404/503.
+- Navbar publik dipindahkan ke partial bersama `partials/public-nav{,-style,-script}.blade.php` dan dipakai semua halaman publik (beranda, visi-misi, anggota, FAQ, karya, artikel, error 404/503); `/pendaftaran` tetap tanpa navbar. Status aktif mengikuti route, termasuk `/karya?filter=artikel` dan `/artikel/{slug}` → "Artikel". Detail: `DEVELOPMENT_LOG.md` §17.
+- Verifikasi: render Blade, `node --check` semua inline script, `php artisan test` → 124 passed (1255 assertions), QA browser desktop 1440 px & mobile 566 px (computed style nav identik + menu mobile buka/tutup), tema terang & gelap. Detail: `DEVELOPMENT_LOG.md` §16–§17.
+- Follow-up 16 Des: header beranda tidak mengikuti scroll karena aturan `overflow-x:hidden` di `body` membuat scroll container semu. Source diperbaiki ke `overflow-x:clip`, diuji, dan dideploy ke produksi melalui aaPanel. Detail: `DEVELOPMENT_LOG.md` §19.
+- Sisa: autosave/revisi/collaborator.
+
+### 4.14 Update GitHub 22 Desember 2026 (Miscellaneous, `show_soon`, redesign)
+
+**Status: `[SELESAI - lokal, belum deploy]` (23 Desember 2026).** Sumber:
+`arpaawasheree/admin@65844dd5` (22 Des 2026). Detail: `DEVELOPMENT_LOG.md` §21.
+
+- Miscellaneous: halaman dashboard desktop React95 untuk mengelola aplikasi
+  mini (unggah HTML/ZIP statis atau URL HTTPS; persetujuan Developer; viewer
+  tersandbox; CSP khusus konten). Aplikasi PHP disimpan privat tetapi belum
+  punya runtime terisolasi. Test: `MiscellaneousTest`.
+- Karya: kolom `works.show_soon` + tag "Segera hadir" untuk karya programming
+  tanpa Demo/Repo.
+- Artikel: fix `src` gambar relatif HugeRTE di `ArticleHtmlSanitizer`
+  (`normalizeImageSrc`), `ArticleController` memuat `user:id,name` dan path
+  upload relatif; test panel penulis, Ctrl+S, pratinjau tersanitasi.
+- UI/redesign dibersihkan; heading 503 diselaraskan dengan test remote;
+  README dibersihkan.
+- Verifikasi: `php -l` 166 file OK; `npm run build` sukses; full suite
+  **136 passed (1440 assertions)** per 27 Des 2026 (termasuk test loading screen beranda).
+- Migration baru belum dijalankan di DB lokal (MySQL XAMPP mati):
+  `2026_12_17_000001_add_show_soon_to_works_table`,
+  `2026_12_22_000001_create_miscellaneous_apps_table`. Backup DB lalu
+  `php artisan migrate --force` saat MySQL lokal dinyalakan.
 
 ---
+
 
 ## 5. P3 - Usulan (belum tentu dikerjakan)
 
@@ -530,6 +646,8 @@ PHP CLI pada lingkungan ini tidak memiliki ekstensi ZIP. Jalur yang menolak ZIP 
 
 ## 6. Checklist sebelum deploy berikutnya
 
+> Rencana lengkap + status SQLite → MySQL: `docs/PLAN-DEPLOY-AAPANEL-MYSQL.md`.
+
 1. Backup database (phpMyAdmin atau menu Backup).
 2. Backup `.env` produksi secara aman.
 3. Pastikan ZIP hanya berisi kode dan tidak menimpa:
@@ -538,9 +656,10 @@ PHP CLI pada lingkungan ini tidak memiliki ekstensi ZIP. Jalur yang menolak ZIP 
    - `public/storage`
    - `public/.user.ini`
 4. Jalankan test lokal:
+   - `php artisan route:clear` dulu (hindari cache route stale),
    - `php artisan test --filter=PublicSiteTest`
    - `php artisan test --filter=SitemapTest`
-   - `php artisan test` (setelah `APP_URL` test diperbaiki)
+   - `php artisan test` (target: 136 passed, 0 gagal)
 5. Build asset:
    - `npm run build`
    - pastikan `public/build/manifest.json` ada.
@@ -548,7 +667,9 @@ PHP CLI pada lingkungan ini tidak memiliki ekstensi ZIP. Jalur yang menolak ZIP 
    - `php -l <file>`
 7. Deploy.
 8. Di produksi:
-   - `php artisan migrate --force` (hanya jika ada migration baru),
+   - `php artisan migrate --force` (WAJIB bila belum: update 22 Des 2026
+     membawa `2026_12_17_000001_add_show_soon_to_works_table` dan
+     `2026_12_22_000001_create_miscellaneous_apps_table`; backup DB dulu),
    - `php artisan optimize`,
    - `php artisan storage:link` (hanya jika perlu),
    - cek `/up`,
@@ -569,6 +690,7 @@ PHP CLI pada lingkungan ini tidak memiliki ekstensi ZIP. Jalur yang menolak ZIP 
 - Jangan menghapus `storage/` atau `public/storage`.
 - Jangan menimpa `public/.user.ini`.
 - Jangan mengunggah `node_modules/` atau `vendor/` lokal.
+- Jangan menyertakan dump database (`*.sql`) atau `.env` lokal ke ZIP rilis; keduanya berisi data/kredensial sensitif.
 - Jangan menambahkan upload server-side ke alat kompres/jernih.
 - Jangan mengklaim fitur "Jernih" sebagai AI.
 - Jangan mengubah layout desktop saat memperbaiki mobile.
@@ -588,3 +710,13 @@ Sebuah pekerjaan dianggap selesai jika:
 - Tidak ada kredensial baru yang bocor.
 - `DEVELOPMENT_LOG.md` diperbarui.
 - Item terkait di `TODO.md` ditandai selesai atau diberi catatan.
+
+---
+
+## 9. Loading screen beranda (27 Desember 2026)
+
+- `[SELESAI - lokal]` Loading screen `/` ditulis ulang mengikuti referensi Endfield: latar gelap + kontur, aksen kuning `#fffa00`, progress vertikal (landscape) / horizontal (portrait), logo `gemini-svg.svg`, sprite `Sprite-0001 (1).gif`, persentase jujur dari aset nyata.
+- Tampil di **setiap reload** beranda (tanpa `sessionStorage`), durasi total ~6,1-6,7 dtk (min 4000 ms + tahan 250 ms + keluar 1900 ms), fail-safe aset 5000 ms dan fallback head 8000 ms, `prefers-reduced-motion` melewati loader.
+- Temuan audit `anti-slop/audit-001-2026-12-27.md` #1-#4 sudah ditindaklanjuti; detail di `DEVELOPMENT_LOG.md` bagian 22.
+- Belum di-deploy. Setelah deploy, cek visual desktop + mobile di produksi dan pastikan server tidak meng-cache HTML beranda secara agresif.
+- Catatan lingkungan: MySQL XAMPP lokal mati; backup DB lokal sebelum `php artisan migrate --force` (dua migration masih pending: `show_soon`, `miscellaneous_apps`).

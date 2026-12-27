@@ -55,6 +55,28 @@ test('public navigation and carousel controls are rendered accessibly', function
     $this->get('/anggota')->assertOk()->assertDontSee('href="/artikel"', false);
 });
 
+test('loading screen beranda hanya tampil di beranda dan memakai aset lokal', function () {
+    $response = $this->get('/');
+    $response->assertOk()
+        ->assertSee('id="homeLoader"', false)
+        ->assertSee('images/gemini-svg.svg', false)
+        ->assertSee('Sprite-0001%20%281%29.gif', false)
+        ->assertSee('role="progressbar"', false)
+        ->assertSee('role="dialog"', false)
+        ->assertSee('data-loader-caption', false)
+        ->assertSee('home-loader-pending', false)
+        // Loader tampil di setiap reload beranda, jadi tidak boleh ada penanda sesi.
+        ->assertDontSee('smaga_home_loader_seen', false)
+        ->assertDontSee('sessionStorage', false);
+
+    $this->get('/karya')
+        ->assertOk()
+        ->assertDontSee('id="homeLoader"', false);
+
+    expect(is_file(public_path('images/gemini-svg.svg')))->toBeTrue()
+        ->and(is_file(public_path('images/Sprite-0001 (1).gif')))->toBeTrue();
+});
+
 test('maintenance memblokir halaman publik tetapi dashboard tetap dapat mengaturnya', function () {
     Setting::create(['key' => 'public_maintenance_enabled', 'value' => '0']);
     $administrator = makePublicSiteAdmin();

@@ -513,6 +513,26 @@ if (!function_exists('smaga_tone')) { function smaga_tone($tone) {
         : asset('images/logo-administrator.png');
 ?>
 
+<?php if ($isHome): ?>
+<script>
+(() => {
+    try {
+        // Tampil di setiap reload beranda; pengguna reduced-motion langsung melihat konten.
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const root = document.documentElement;
+        root.classList.add('home-loader-pending', 'home-loader-lock');
+        // Fallback darurat bila skrip loader di body tidak pernah berjalan.
+        window.setTimeout(() => {
+            if (!root.classList.contains('home-loader-pending')) return;
+            root.classList.remove('home-loader-pending', 'home-loader-lock');
+            const loader = document.getElementById('homeLoader');
+            if (loader) loader.hidden = true;
+        }, 8000);
+    } catch (error) {}
+})();
+</script>
+<?php endif; ?>
+
 <title><?= smaga_e($seoTitle) ?></title>
 <meta name="description" content="<?= smaga_e($seoDesc) ?>">
 <link rel="canonical" href="<?= smaga_e($seoUrl) ?>">
@@ -899,6 +919,10 @@ if (!function_exists('smaga_tone')) { function smaga_tone($tone) {
 @endif
 </head>
 <body>
+
+<?php if ($isHome): ?>
+    @include('partials.home-loader')
+<?php endif; ?>
 
 <?php if ($page !== 'recruitment'): ?>
     @include('partials.public-nav')

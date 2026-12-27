@@ -22,7 +22,7 @@ h1{margin-top:.9rem}
       <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" stroke-width="5" stroke-dasharray="5.5 5.5" opacity=".55"/><circle cx="20" cy="20" r="10"/><circle cx="20" cy="20" r="3.5"/></svg>
     </div>
     <span class="status" role="status"><i aria-hidden="true"></i>Sedang pemeliharaan</span>
-    <h1>Sedang dalam pemeliharaan, mohon <em>bersabar.</em></h1>
+    <h1>Sedang dalam proses pemeliharaan, mohon <em>bersabar.</em></h1>
     <p>Administrator Smaga sedang diperbarui atau dirawat. Kami berusaha membukanya kembali secepatnya. Terima kasih sudah menunggu.</p>
     <div class="actions">
       <a class="btn btn-primary" href="{{ url()->current() }}">Muat ulang</a>
