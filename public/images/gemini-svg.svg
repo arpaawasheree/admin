@@ -2,7 +2,7 @@
   <defs>
     
     <pattern id="diagonalHatch" width="8" height="8" patternUnits="userSpaceOnUse">
-      <path d="M-2,6 L2,10 M0,0 L8,8 M6,-2 L10,2" stroke="#222222" stroke-width="1.6" stroke-linecap="square" />
+      <path d="M-2,6 L2,10 M0,0 L8,8 M6,-2 L10,2" stroke="#DCE6F0" stroke-width="1.6" stroke-linecap="square" />
     </pattern>
   </defs>
 
@@ -54,13 +54,13 @@
   
   <g>
     
-    <polygon points="728,456 888,456 914,482 754,482 754,642 728,616" fill="#0054A6" />
+    <polygon points="728,456 888,456 914,482 754,482 754,642 728,616" fill="#1565C0" />
     
-    <polygon points="910,456 940,456 940,486" fill="#0054A6" />
+    <polygon points="910,456 940,456 940,486" fill="#1565C0" />
     
-    <polygon points="728,638 728,668 758,668" fill="#0054A6" />
+    <polygon points="728,638 728,668 758,668" fill="#1565C0" />
     
-    <rect x="770" y="498" width="170" height="170" fill="#0054A6" />
+    <rect x="770" y="498" width="170" height="170" fill="#1565C0" />
     
     <path d="M796,544 L844,576 L796,608 L796,593 L822,576 L796,559 Z" fill="#FFFFFF" />
     <rect x="854" y="618" width="54" height="12" fill="#FFFFFF" />

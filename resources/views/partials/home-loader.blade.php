@@ -57,7 +57,7 @@
     /* Palet biru/cyan sesuai identitas situs; kontur peta dari aset lokal yang sudah dihaluskan. */
     html.home-loader-pending,html.home-loader-pending body{overflow:hidden}
     .home-loader{--loader-accent:#00a8e8;--loader-bar-x:clamp(10px,1.05vw,16px);--loader-line:rgba(158,216,255,.2);
-        --loader-ink-soft:rgba(190,226,255,.62);--loader-ink-faint:rgba(158,216,255,.36);
+        --loader-ink-soft:#7BA4C7;--loader-ink-faint:rgba(158,216,255,.36);
         position:fixed;inset:0;z-index:3000;display:none;overflow:hidden;background:#04101c;color:#fff;
         font-family:var(--font);opacity:1;visibility:visible;-webkit-font-smoothing:antialiased}
     .home-loader-pending .home-loader{display:block}
@@ -73,7 +73,7 @@
         user-select:none;-webkit-user-drag:none;pointer-events:none}
 
     /* Logo SVG memakai warna aslinya di atas kartu putih yang rapi, tanpa filter pembalik warna. */
-    .home-loader__logo{position:absolute;z-index:2;left:64.45%;top:38%;width:clamp(150px,15vw,236px);height:auto;
+    .home-loader__logo{position:absolute;z-index:2;left:64.45%;top:38%;width:clamp(150px,15vw,360px);height:auto;
         transform:translateY(-50%);border-radius:clamp(16px,1.8vw,26px);background:#fff;
         box-shadow:0 24px 60px rgba(0,8,20,.5),0 0 0 1px rgba(158,216,255,.22);
         user-select:none;-webkit-user-drag:none;pointer-events:none}
@@ -90,7 +90,7 @@
     .home-loader__divider{height:1px;width:min(72vw,860px);margin:18px 0 14px -16vw;
         background:linear-gradient(90deg,rgba(158,216,255,0) 0,rgba(158,216,255,.24) 50%,rgba(158,216,255,0) 100%)}
     .home-loader__tagline{margin:0;font-size:clamp(.82rem,1.02vw,1.08rem);font-weight:500;line-height:1.25;
-        letter-spacing:.02em;text-transform:uppercase;color:#eaf6ff;white-space:nowrap}
+        letter-spacing:.02em;text-transform:uppercase;color:#F2F6FA;white-space:nowrap}
 
     .home-loader__progress{position:absolute;z-index:3;left:0;top:0;bottom:0;width:var(--loader-bar-x);background:rgba(0,168,232,.14)}
     .home-loader__bar{position:absolute;left:0;bottom:0;display:block;width:100%;height:var(--p,0%);background:var(--loader-accent);box-shadow:0 0 18px rgba(0,168,232,.55)}
@@ -116,7 +116,7 @@
 
     @media (orientation:portrait){
         .home-loader__contours{object-position:52% 50%;opacity:.44}
-        .home-loader__logo{left:50%;top:35%;width:clamp(128px,36vw,180px);transform:translate(-50%,-50%)}
+        .home-loader__logo{left:50%;top:35%;width:clamp(180px,66vw,540px);transform:translate(-50%,-50%)}
         .home-loader__meta{left:clamp(16px,4.5vw,26px);top:auto;bottom:clamp(20px,3.2vh,32px);width:calc(100vw - 32px)}
         .home-loader__deco{gap:10px}
         .home-loader__sprite{width:34px}
@@ -142,6 +142,13 @@
         .home-loader__tagline{font-size:.72rem}
         .home-loader__percent{font-size:clamp(2.2rem,4.4vw,3rem)}
         .home-loader__accent{height:18px;margin-bottom:5px}
+    }
+    /* Desktop: logo, gif, dan teks di bawahnya dipusatkan; tampilan ponsel tidak berubah. */
+    @media (orientation:landscape) and (min-width:900px){
+        .home-loader__logo{left:50%;transform:translate(-50%,-50%)}
+        .home-loader__meta{left:50%;display:flex;flex-direction:column;align-items:center;text-align:center;transform:translateX(-50%)}
+        .home-loader__divider{width:min(54vw,620px);margin:18px 0 14px}
+        .home-loader__tagline{text-align:center}
     }
     @media (prefers-reduced-motion:reduce){
         .home-loader{display:none !important}
