@@ -7,10 +7,10 @@
   </defs>
 
   
-  <rect x="60" y="264" width="880" height="8" fill="#D1D1D1" />
+  <rect x="60" y="264" width="890" height="8" fill="#cfeeff" />
 
   
-  <g fill="#D1D1D1" fill-rule="evenodd">
+  <g fill="#FFFFFF" fill-rule="evenodd" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round">
     
     <path d="M60,432 L79,308 L101,308 L120,432 L107,432 L102.5,397 L77.5,397 L73,432 Z M90,322 L79.2,386 L100.8,386 Z" />
     
@@ -40,7 +40,7 @@
   </g>
 
   
-  <g fill="#D1D1D1" fill-rule="evenodd">
+  <g fill="#FFFFFF" fill-rule="evenodd" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round">
     
     <path d="M192,504 L164,509 C160,488 147,478 127,478 C105,478 92,489 92,507 C92,524 103,533 133,542 C173,554 196,569 196,608 C196,646 168,670 127,670 C85,670 62,647 60,612 L88,607 C91,632 105,645 128,645 C152,645 167,632 167,610 C167,590 155,580 123,570 C84,558 64,543 64,508 C64,474 90,454 127,454 C163,454 187,473 192,504 Z" />
     
@@ -52,15 +52,15 @@
   </g>
 
   
-  <g>
+  <g transform="translate(10 0)">
     
-    <polygon points="728,456 888,456 914,482 754,482 754,642 728,616" fill="#1565C0" />
+    <polygon points="728,456 888,456 914,482 754,482 754,642 728,616" fill="#00a8e8" />
     
-    <polygon points="910,456 940,456 940,486" fill="#1565C0" />
+    <polygon points="910,456 940,456 940,486" fill="#00a8e8" />
     
-    <polygon points="728,638 728,668 758,668" fill="#1565C0" />
+    <polygon points="728,638 728,668 758,668" fill="#00a8e8" />
     
-    <rect x="770" y="498" width="170" height="170" fill="#1565C0" />
+    <rect x="770" y="498" width="170" height="170" fill="#00a8e8" />
     
     <path d="M796,544 L844,576 L796,608 L796,593 L822,576 L796,559 Z" fill="#FFFFFF" />
     <rect x="854" y="618" width="54" height="12" fill="#FFFFFF" />
@@ -73,5 +73,5 @@
   <rect x="543" y="688" width="161" height="24" fill="url(#diagonalHatch)" />
 
   
-  <rect x="60" y="728" width="880" height="8" fill="#D1D1D1" />
+  <rect x="60" y="728" width="890" height="8" fill="#cfeeff" />
 </svg>
