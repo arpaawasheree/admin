@@ -374,5 +374,6 @@
 })();
 </script>
 @include('partials.article-loading')
+@include('partials.music-player', ['area' => 'public'])
 </body>
 </html>

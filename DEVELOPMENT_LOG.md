@@ -1096,5 +1096,52 @@ Belum di-commit dan belum di-push.
 - **Verifikasi ulang**: `follow-shots.js` (Edge CDP) menunjukkan di 1440x900 bar vs rule sejajar (`bar.top=304`, `rule.y=304` pada 71%; sprite y=23 di 100%), wide 1920x1080 sejajar (`bar.top=540`, `rule.y=540`), mobile 390x844 gauge tetap `y=649–693`, rule `y=653`, caption `y=718–743` di semua persen, tanpa overflow. `capture-100.js` memastikan 100% tanpa clipping di 1440x900, 1920x1080, 390x844, 360x640, 768x1024, 844x390. `verify2.js`: desktop selesai ~6,41 dtk (100% ~4,25 dtk, leaving ~4,52 dtk), reload 3x tampil, reduced motion `display:none`, sprite diblokir → "Sebagian aset tidak tersedia", aset menggantung keluar ~7,62 dtk, console error 0. `npm run build` sukses; `php artisan test --no-coverage`: 136 passed (1440 assertions).
 - Screenshot terbaru: `v6-desktop-71.png`, `v6-desktop-100.png` (diambil ulang via `v7-desktop-100.png`), `v7-desktop-100.png`, `v7-mobile-100.png`, `v7-wide-100.png`, `v7-small-100.png`, `v7-tablet-100.png`, `v7-short-100.png`, `v7-desktop-gauge.png`, `v7-mobile-gauge.png`.
 
+---
+
+## 25. Music Player Beta 2.0 (28 Desember 2026)
+
+Lokal, belum di-deploy. Dokumentasi teknis lengkap ada di `docs/MUSIC_PLAYER_AUDIT.md`, `MUSIC_PLAYER_IMPLEMENTATION_PLAN.md`, `MUSIC_PLAYER_ARCHITECTURE.md`, `MUSIC_PLAYER_CONFIGURATION.md`, `MUSIC_PLAYER_API.md`, dan `MUSIC_PLAYER_TESTING.md`.
+
+### 25.1 Ringkasan fitur
+
+- **Addon mandiri** di `addons/music-player`: React + Shadow DOM + CSS `?inline`, satu `DocumentHost`/satu `HTMLAudioElement` per dokumen, tidak bergantung pada layout CSS host. Host Blade hanya menyediakan mounting point, JSON config (`MusicPlayerHost`), dan adapter data (`resources/js/music-player/source.js`). Dipasang di beranda, halaman statis (kecuali pendaftaran), artikel, dan dashboard untuk pengguna berizin `music.view`.
+- **Backend**: permission `music.view` dan `music.manage`; library privat di `data/music` (JSON `tracks.json` dengan lock `flock` dan tulis atomic `.tmp`, audio/cover nama acak) di balik kontrak `MusicLibrary` agar dapat diganti ke Supabase. Audio divalidasi ekstensi + MIME finfo (MP3/M4A/OGG/WAV); cover di-decode ulang GD (JPEG/PNG/WebP, maks 2 MB, 4096x4096, 16 MP, orientasi EXIF); SVG ditolak. Streaming privat mendukung Range 206 dengan `nosniff` dan `Cache-Control: private, no-store`.
+- **Visibilitas**: publik hanya `status=published` + `show_public`; katalog player dashboard hanya `status != archived` + `show_dashboard`; halaman kelola (`music.view`) menampilkan semua lagu + `can_manage`. Endpoint dashboard dipisah: `/dashboard/music/tracks` (katalog player) dan `/dashboard/music/library` (daftar kelola).
+- **Halaman kelola** `/dashboard/music`: CRUD lagu, unggah audio/cover, lirik LRC, urutan, status, penempatan website/dashboard, durasi terdeteksi otomatis dari metadata browser (tetap dapat disunting), preview. Developer dan Penanggung Jawab boleh mengelola; Member hanya melihat daftar dan memutar. Mutasi memanggil `SmagaMusicPlayer.refresh()`; saat hapus, lagu aktif dilepas dan audio dihentikan (`removedId`).
+- **Pemutar**: parser LRC sendiri, waveform bar sintetis mengikuti posisi waktu, favorit lokal per browser, shuffle, pemulihan volume/posisi/lagu terakhir dalam keadaan paused, tema dashboard mengikuti `data-theme`, mobile 390px tanpa overflow horizontal.
+
+### 25.2 Bug dan perbaikan selama QA
+
+1. `JsonMusicLibrary`/`MusicCoverUpload` memakai `readonly string $root` promoted property sehingga error saat properti di-*trim*; diubah menjadi `private string $root` (jangan dikembalikan).
+2. `refreshBadges()` di `resources/views/layouts/admin.blade.php` selalu memanggil endpoint inbox/recruitment; akun Member tanpa izin memicu 403 di konsol. Kini hanya endpoint yang diizinkan (`inbox.view`/`recruitment.view`) yang dipanggil.
+3. Katalog pemutar dashboard masih basi setelah tambah/edit/hapus lagu. Ditambahkan `PlayerController::reloadTracks()` + API `SmagaMusicPlayer.refresh({ removedId })` + `AudioEngine.stop()`, dipanggil dari halaman kelola.
+4. Script verifikasi sempat menganggap baris "Memuat daftar..." sebagai baris lagu; wait diperketat agar menunggu judul lagu nyata.
+
+### 25.3 Verifikasi
+
+- `php artisan test --filter=MusicTest`: **6 passed (108 assertions)**.
+- `php artisan test --filter=LevelAccessTest`: **20 passed (754 assertions)** termasuk 25 izin Developer.
+- `php artisan test --filter=PublicSiteTest`: **13 passed (127 assertions)**.
+- Full suite `php artisan test --no-coverage`: **142 passed (1599 assertions)**, 0 gagal, durasi ~145,95 dtk.
+- `npm run build`: sukses (Vite 7); `public/build/manifest.json` memuat `addons/music-player/src/host.jsx` dan `resources/js/music-admin.jsx` (`host-*.js`, `music-admin-*.js`, `music-admin-*.css`).
+- Verifikasi browser Edge headless via CDP (server temp port 8011, SQLite temp, `MUSIC_STORAGE_PATH` temp, `.env` tidak disentuh): **9/9 skenario lulus, 0 error konsol, 0 HTTP >= 400, 0 request gagal**. Skenario: halaman kosong + nav Musik; tambah lagu dengan cover/lirik/durasi otomatis 6 dtk; preview + panel lirik + waveform; edit dengan validasi klien; putar di halaman publik (`isPlaying=true`, posisi berjalan); login Member hanya tombol Putar tanpa 403; mobile Member tanpa overflow; modal tambah mobile Developer; hapus lagu (dock hilang, katalog dashboard dan publik kosong). Artefak: `%TEMP%\opencode\music-verify\verification.json` dan `shots/`.
+- `php -l` bersih untuk file PHP baru/diubah.
+
+### 25.4 Berkas diubah/ditambah
+
+- Backend: `config/music.php`, `app/Services/Music/*`, `app/Http/Controllers/PublicMusicController.php`, `app/Http/Controllers/DashboardMusicController.php`, `app/Http/Controllers/Concerns/ServesMusicFiles.php`, `app/Http/Requests/{MusicTrackRequest,StoreMusicTrackRequest,UpdateMusicTrackRequest}.php`, `app/Support/MusicPlayerHost.php`, `app/Providers/AppServiceProvider.php`, `database/migrations/2026_12_28_000001_add_music_permissions.php`, `database/seeders/LevelAccessSeeder.php`, `routes/web.php`.
+- Addon/frontend: `addons/music-player/**`, `resources/js/music-admin.jsx`, `resources/js/music-player/source.js`, `resources/css/music-admin.css`, `resources/views/admin/music.blade.php`, `resources/views/partials/music-player.blade.php`, `resources/views/layouts/admin.blade.php`, `resources/views/layouts/public-articles.blade.php`, `resources/views/welcome.blade.php`, `vite.config.js`, `public/build/*`.
+- Repo/dokumen/test: `.gitignore`, `data/music/.gitkeep`, `tests/Feature/MusicTest.php`, `tests/Feature/LevelAccessTest.php`, `docs/MUSIC_PLAYER_*.md`, `PROJECT_OVERVIEW.md`, `PROJECT_CONTEXT.md`, `TECHNICAL_DECISIONS.md`, `DEVELOPMENT_LOG.md`, `TODO.md`.
+- `.env`, `storage/`, `public/storage`, `public/.user.ini` tidak diubah.
+
+### 25.5 Deploy dan migration pending
+
+- Migration yang belum dijalankan di DB lokal/produksi: `2026_12_17_000001_add_show_soon_to_works_table`, `2026_12_22_000001_create_miscellaneous_apps_table`, dan `2026_12_28_000001_add_music_permissions`. Backup database lebih dulu; jangan pernah `migrate:fresh`.
+- Folder `data/music` harus berada di luar `public/`, dapat ditulis user PHP, dan isinya tidak boleh tertimpa saat deploy kode. Sertakan `data/music/.gitkeep` dan `public/build`. Jangan unggah `.env`, `storage/`, `public/storage`, atau `public/.user.ini`.
+- Setelah deploy: jalankan `php artisan migrate --force` lalu `php artisan optimize`; uji login Developer/PJ/Member, tambah lagu uji, putar di dashboard dan halaman publik, cek Range audio, lalu hapus lagu uji.
+- Tahap berikutnya (belum dikerjakan): implementasi `MusicLibrary` berbasis Supabase, repeat mode, playlist multi-daftar, verifikasi beban multi-admin, transkode audio (keputusan terpisah).
+
+Belum di-deploy.
+
 
 

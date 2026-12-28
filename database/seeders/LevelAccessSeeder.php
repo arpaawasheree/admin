@@ -35,6 +35,8 @@ class LevelAccessSeeder extends Seeder
         'roles.manage' => 'Mengelola hak akses',
         'settings.manage' => 'Mengelola pengaturan',
         'backup.manage' => 'Mengelola backup',
+        'music.view' => 'Melihat daftar musik',
+        'music.manage' => 'Mengelola musik',
     ];
 
     public const PJ_PERMISSIONS = [
@@ -45,6 +47,7 @@ class LevelAccessSeeder extends Seeder
         'gallery.view', 'gallery.manage',
         'vision.manage',
         'recruitment.view', 'recruitment.manage',
+        'music.view', 'music.manage',
     ];
 
     public const MEMBER_PERMISSIONS = [
@@ -52,6 +55,7 @@ class LevelAccessSeeder extends Seeder
         'members.view',
         'works.view',
         'gallery.view',
+        'music.view',
     ];
 
     public function run(): void

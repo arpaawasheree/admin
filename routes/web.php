@@ -6,12 +6,14 @@ use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DashboardMusicController;
 use App\Http\Controllers\FaqController;
 use App\Http\Controllers\InboxController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\MiscellaneousController;
 use App\Http\Controllers\PublicArticleController;
+use App\Http\Controllers\PublicMusicController;
 use App\Http\Controllers\PublicWorksController;
 use App\Http\Controllers\RecruitmentController;
 use App\Http\Controllers\RoleController;
@@ -59,6 +61,11 @@ Route::middleware(PublicMaintenance::class)->group(function () {
 
     // Kotak Aspirasi anonim (throttle anti-spam).
     Route::post('/aspirasi', [SiteController::class, 'storeAspirasi'])->middleware('throttle:10,1')->name('aspirasi.store');
+
+    // Music Player publik: hanya lagu published yang ditempatkan untuk website utama.
+    Route::get('/musik/tracks', [PublicMusicController::class, 'index'])->middleware('throttle:60,1')->name('music.public.tracks');
+    Route::get('/musik/tracks/{track}/audio', [PublicMusicController::class, 'audio'])->name('music.public.audio');
+    Route::get('/musik/tracks/{track}/cover', [PublicMusicController::class, 'cover'])->name('music.public.cover');
 });
 
 // Peta situs untuk Google Search Console & mesin pencari.
@@ -91,6 +98,17 @@ Route::middleware(['auth', 'throttle:dashboard'])->prefix('dashboard')->name('da
         ->middleware(HasPermission::class.':dashboard.view')
         ->where('path', '.*')
         ->name('miscellaneous.content');
+
+    // Perpustakaan musik: semua level dengan music.view boleh melihat daftar;
+    // hanya Developer/Penanggung Jawab dengan music.manage yang boleh mengubah.
+    Route::get('music', [DashboardMusicController::class, 'index'])->middleware(HasPermission::class.':music.view')->name('music.index');
+    Route::get('music/library', [DashboardMusicController::class, 'library'])->middleware(HasPermission::class.':music.view')->name('music.library');
+    Route::get('music/tracks', [DashboardMusicController::class, 'tracks'])->middleware(HasPermission::class.':music.view')->name('music.tracks');
+    Route::post('music/tracks', [DashboardMusicController::class, 'store'])->middleware([HasPermission::class.':music.manage', 'throttle:30,1'])->name('music.store');
+    Route::put('music/tracks/{track}', [DashboardMusicController::class, 'update'])->middleware([HasPermission::class.':music.manage', 'throttle:30,1'])->name('music.update');
+    Route::delete('music/tracks/{track}', [DashboardMusicController::class, 'destroy'])->middleware([HasPermission::class.':music.manage', 'throttle:30,1'])->name('music.destroy');
+    Route::get('music/tracks/{track}/audio', [DashboardMusicController::class, 'audio'])->middleware(HasPermission::class.':music.view')->name('music.audio');
+    Route::get('music/tracks/{track}/cover', [DashboardMusicController::class, 'cover'])->middleware(HasPermission::class.':music.view')->name('music.cover');
 
     Route::get('media', [MediaController::class, 'index'])->middleware(HasPermission::class.':gallery.view')->name('media.index');
     Route::post('media', [MediaController::class, 'store'])->middleware(HasPermission::class.':gallery.manage')->name('media.store');

@@ -194,6 +194,13 @@ Project **bukan** repo Git (`(source)`: tidak ada `.git`). Karena itu, tidak ada
 - Sudah dibuat `favicon-fix.zip` berisi ICO valid 32/64 + PNG 64px, tetapi user menolak upload dan meminta kode saja. `(percakapan)`
 - Rekomendasi yang diberikan: pakai `images/logo-administrator.png` sebagai fallback (Option B). `(percakapan)`
 
+### 4.8 Music Player Beta 2.0 (28 Desember 2026)
+
+- User meminta addon Music Player mandiri untuk website publik dan dashboard admin dengan keputusan: arsitektur `DocumentHost` (satu player per dokumen) untuk beta, Developer dan Penanggung Jawab boleh mengelola, Member hanya melihat daftar dan memutar, lagu bisa ditempatkan untuk website utama dan/atau dashboard, penyimpanan beta di `./data/music` dan rencana berikutnya Supabase. `(percakapan)`
+- Implementasi: permission `music.view` dan `music.manage`; library JSON privat di `data/music` (`tracks.json` + `audio/` + `covers/`) di balik kontrak `MusicLibrary`; lirik LRC; favorit lokal; shuffle; durasi terdeteksi otomatis di browser dan tetap dapat disunting. `(source)`
+- Perbaikan sampingan: `refreshBadges()` di layout admin tidak memanggil endpoint inbox/recruitment bila pengguna tidak memiliki izin, menghilangkan 403 di konsol Member; katalog pemutar dashboard disegarkan setelah mutasi lewat `SmagaMusicPlayer.refresh()`. `(source)`
+- Detail lengkap: `docs/MUSIC_PLAYER_*.md` dan `DEVELOPMENT_LOG.md` bagian 25. Belum di-deploy; migration `2026_12_28_000001_add_music_permissions` belum dijalankan di DB lokal/produksi. `(source)`
+
 ---
 
 ## 5. Hal yang tidak boleh diubah tanpa persetujuan user
@@ -210,6 +217,7 @@ Project **bukan** repo Git (`(source)`: tidak ada `.git`). Karena itu, tidak ada
 10. **Batas akses Developer.** Modul user/role/backup tetap hanya untuk Developer.
 11. **CSP default Report-Only.** Jangan set `CSP_ENFORCE=true` tanpa meninjau pelanggaran di halaman nyata.
 12. **Struktur URL publik** yang sudah diindeks Google (`/`, `/visi-misi`, `/anggota`, `/faq`, `/karya`, `/pendaftaran`, `/artikel/{slug}`). Perubahan harus disertai redirect.
+13. **Privasi library musik beta.** Jangan memindahkan file musik ke `public/` atau `storage/app/public`; tetap di `data/music` (atau path privat lewat `MUSIC_STORAGE_PATH`) dan dilayani lewat controller dengan pengecekan visibilitas.
 
 ---
 
@@ -240,8 +248,8 @@ Project **bukan** repo Git (`(source)`: tidak ada `.git`). Karena itu, tidak ada
 
 ### 6.4 Test suite
 
-- Hasil terakhir (23 Desember 2026, setelah update GitHub 22 Des): **135 passed (1426 assertions)**, 0 gagal.
-- Riwayat: 118 passed (6 Des 2026) -> 124 passed/1255 assertions (16 Des 2026) -> 135 passed/1426 assertions (23 Des 2026).
+- Hasil terakhir (28 Desember 2026, setelah Music Player Beta 2.0): **142 passed (1599 assertions)**, 0 gagal.
+- Riwayat: 118 passed (6 Des 2026) -> 124 passed/1255 assertions (16 Des 2026) -> 135 passed/1426 assertions (23 Des 2026) -> 136 passed/1440 assertions (27 Des 2026, loading screen) -> 142 passed/1599 assertions (28 Des 2026, Music Player).
 - Perbaikan: `<env name="APP_URL" value="http://localhost"/>` ditambahkan ke `phpunit.xml`; ini menyelesaikan kegagalan lama `SecurityTest` baris 43 (HSTS) dan 71 (trusted proxy).
 - Catatan: kegagalan tambahan di `LevelAccessTest` sempat muncul karena cache route `bootstrap/cache/routes-v7.php` stale; hilang setelah `php artisan route:clear`. Jalankan `route:clear` bila hasil test aneh setelah mengubah route.
 - Penyebab yang teridentifikasi: `.env` lokal memakai `APP_URL=https://administrator.sman3-slo.sch.id`, sehingga helper `url()` di test membentuk URL HTTPS; akibatnya semua request test dianggap secure. Ini masalah konfigurasi lingkungan test, bukan bukti fitur produksi rusak. `(source: analisis kode test + `.env`)`

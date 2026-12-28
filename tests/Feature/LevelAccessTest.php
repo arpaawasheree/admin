@@ -112,7 +112,7 @@ test('throttle 5x per username+IP dan pesan sisa waktu', function () {
 test('developer mendapat semua izin baru dan level lain mengikuti matriks default', function () {
     $s = seedLevels();
     expect($s['dev']->hasPermission('backup.manage'))->toBeTrue()
-        ->and($s['dev']->role->permissions()->count())->toBe(23);
+        ->and($s['dev']->role->permissions()->count())->toBe(25);
     foreach (LevelAccessSeeder::PJ_PERMISSIONS as $p) {
         expect($s['penanggung']->hasPermission($p))->toBeTrue();
     }

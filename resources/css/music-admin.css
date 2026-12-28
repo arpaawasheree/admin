@@ -1,0 +1,389 @@
+/* Halaman kelola musik dashboard. Memakai variabel tema admin. */
+.music-admin {
+    color: var(--ink);
+    font-family: var(--font);
+}
+
+.music-admin *,
+.music-admin *::before,
+.music-admin *::after {
+    box-sizing: border-box;
+}
+
+.music-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.music-head h2 {
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+.music-head p {
+    margin: 4px 0 0;
+    font-size: .8rem;
+    color: var(--muted);
+}
+
+.music-notice {
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(0, 152, 242, .08);
+    font-size: .8rem;
+    color: var(--ink);
+}
+
+.music-alert {
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border: 1px solid rgba(180, 35, 24, .3);
+    border-radius: 14px;
+    background: rgba(180, 35, 24, .08);
+    font-size: .82rem;
+    color: #b42318;
+    font-weight: 600;
+}
+
+[data-theme="dark"] .music-alert {
+    color: #fca5a5;
+}
+
+.music-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.music-stat {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 5px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface-solid);
+    font-size: .74rem;
+    color: var(--muted);
+}
+
+.music-stat strong {
+    font-size: .9rem;
+    color: var(--ink);
+}
+
+.music-table-wrap {
+    overflow-x: auto;
+}
+
+.music-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .82rem;
+}
+
+.music-table th,
+.music-table td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+}
+
+.music-table th {
+    font-size: .7rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.music-table tbody tr {
+    transition: background .18s;
+}
+
+.music-table tbody tr:hover td {
+    background: rgba(0, 168, 232, .05);
+}
+
+.music-track-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 210px;
+}
+
+.music-cover {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 1px solid var(--line);
+    background: linear-gradient(135deg, rgba(0, 168, 232, .18), rgba(124, 58, 237, .18));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ocean);
+    overflow: hidden;
+}
+
+[data-theme="dark"] .music-cover {
+    color: #7ceaff;
+}
+
+.music-cover svg {
+    width: 20px;
+    height: 20px;
+}
+
+.music-track-cell strong {
+    display: block;
+    font-size: .86rem;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.music-track-cell small {
+    display: block;
+    margin-top: 2px;
+    font-size: .72rem;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+.music-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.music-badges .tag {
+    white-space: nowrap;
+}
+
+.music-badges .tag.off {
+    background: transparent;
+    color: var(--muted);
+    border: 1px dashed var(--line-strong, var(--line));
+}
+
+.music-badges .tag.pending {
+    background: rgba(180, 83, 9, .12);
+    color: #b45309;
+}
+
+[data-theme="dark"] .music-badges .tag.pending {
+    color: #fcd34d;
+}
+
+.music-badges .tag.muted {
+    background: rgba(107, 114, 128, .16);
+    color: var(--muted);
+}
+
+.music-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: flex-end;
+}
+
+.music-num {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.music-empty {
+    text-align: center;
+    padding: 34px 16px;
+    color: var(--muted);
+}
+
+.music-empty strong {
+    display: block;
+    color: var(--ink);
+    margin-bottom: 4px;
+}
+
+.music-foot {
+    margin: 12px 0 0;
+    font-size: .74rem;
+    color: var(--muted);
+}
+
+/* Modal formulir */
+.music-modal-back {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483050;
+    display: grid;
+    place-items: center;
+    background: rgba(2, 20, 32, .62);
+    padding: 16px;
+}
+
+.music-modal {
+    width: min(720px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--surface-solid);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+}
+
+.music-modal h2 {
+    margin: 0 0 4px;
+    font-size: 1.1rem;
+}
+
+.music-modal .music-modal-sub {
+    margin: 0 0 12px;
+    font-size: .78rem;
+    color: var(--muted);
+}
+
+.music-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 14px;
+}
+
+.music-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.music-field.full {
+    grid-column: 1 / -1;
+}
+
+.music-field label,
+.music-field .music-label {
+    font-size: .78rem;
+    font-weight: 800;
+}
+
+.music-field small {
+    font-size: .72rem;
+    color: var(--muted);
+    line-height: 1.4;
+}
+
+.music-field input[type="text"],
+.music-field input[type="number"],
+.music-field input[type="file"],
+.music-field select,
+.music-field textarea {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface-solid);
+    color: var(--ink);
+    padding: 0 12px;
+    min-height: 42px;
+    font: inherit;
+    font-size: .86rem;
+}
+
+.music-field input[type="file"] {
+    padding: 8px 10px;
+    font-size: .78rem;
+}
+
+.music-field textarea {
+    min-height: 150px;
+    padding: 10px 12px;
+    resize: vertical;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .78rem;
+    line-height: 1.5;
+}
+
+.music-field input[type="text"],
+.music-field input[type="number"],
+.music-field select {
+    height: 42px;
+}
+
+.music-checks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 14px;
+}
+
+.music-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-size: .8rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.music-check input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    margin-top: 1px;
+    accent-color: var(--ocean);
+}
+
+.music-check small {
+    display: block;
+    font-weight: 400;
+    font-size: .7rem;
+    color: var(--muted);
+}
+
+.music-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 18px;
+}
+
+@media (max-width: 720px) {
+    .music-col-optional {
+        display: none;
+    }
+
+    .music-form-grid,
+    .music-checks {
+        grid-template-columns: 1fr;
+    }
+
+    .music-modal {
+        padding: 18px 16px;
+        max-height: 94vh;
+    }
+
+    .music-modal-actions .btn {
+        flex: 1 1 140px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .music-admin *,
+    .music-admin *::before,
+    .music-admin *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}

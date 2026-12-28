@@ -478,6 +478,40 @@ Ditambahkan dari update GitHub 22 Des 2026 (lokal, belum deploy).
 - Frontend: React 19 + `@react95/core` + `98.css`, entry Vite
   `resources/js/miscellaneous.jsx`; UI desktop gaya Windows 95.
 
+### 9.7 Music Player Beta 2.0 (28 Desember 2026, lokal, belum deploy)
+
+- Addon mandiri di `addons/music-player` (React + Shadow DOM + CSS `?inline`),
+  satu instance per dokumen (`DocumentHost`), satu `HTMLAudioElement`.
+  Host Blade hanya menyediakan `#smaga-music-player-root`, JSON config dari
+  `App\Support\MusicPlayerHost`, dan entry Vite `addons/music-player/src/host.jsx`.
+- Backend tidak menambah tabel. Permission `music.view` / `music.manage`
+  ditambahkan lewat migration idempoten `2026_12_28_000001_add_music_permissions`
+  (Developer & Penanggung Jawab keduanya, Member hanya `music.view`; total 25 izin
+  Developer). Seeder `LevelAccessSeeder` ikut diperbarui.
+- Library beta memakai kontrak `App\Services\Music\MusicLibrary` dengan
+  implementasi `JsonMusicLibrary`: satu berkas `data/music/tracks.json` + lock
+  `flock` + tulis atomic `.tmp` + folder privat `audio/` dan `covers/`.
+  Mengganti ke Supabase cukup membuat implementasi baru dan mengubah binding di
+  `AppServiceProvider`.
+- Visibilitas: publik = `status=published` dan `show_public`; katalog player
+  dashboard = `status != archived` dan `show_dashboard`; halaman kelola
+  (`music.view`) melihat semua lagu. Endpoint file memeriksa aturan yang sama
+  dan mengembalikan 404 bila tidak lolos; file dilayani controller privat dengan
+  `Accept-Ranges: bytes`, `X-Content-Type-Options: nosniff`, dan `Cache-Control:
+  private, no-store`.
+- Audio divalidasi ekstensi + MIME finfo (MP3/M4A/OGG/WAV; M4A `video/mp4`
+  dinormalisasi ke `audio/mp4`), disimpan dengan nama acak. Cover di-decode ulang
+  via GD ke JPEG/PNG/WebP (maks 2 MB, 4096x4096, 16 MP, orientasi EXIF
+  dinormalisasi); SVG ditolak.
+- Addon memakai parser LRC sendiri, waveform bar sintetis yang mengikuti posisi
+  waktu, favorit lokal per browser, shuffle, dan pemulihan state dalam keadaan
+  paused. `PlayerController::reloadTracks()` menyegarkan antrean setelah mutasi
+  admin tanpa memutus lagu yang sedang berjalan.
+- Endpoint dashboard dipisah: `dashboard.music.tracks` untuk player dashboard
+  dan `dashboard.music.library` untuk daftar kelola (semua lagu + `can_manage`).
+- Layout admin hanya memanggil endpoint badge inbox/rekrutmen bila pengguna
+  memiliki izin terkait, sehingga Member tidak memicu 403 di konsol.
+
 ---
 
 ## 10. Struktur database
@@ -707,6 +741,7 @@ Ringkasan keputusan:
 15. **Backup via aplikasi** (CSV/JSON/ZIP) di samping backup hosting.
 16. **Miscellaneous memakai viewer tersandbox + CSP khusus**, bukan mengeksekusi PHP di web root; aplikasi baru wajib disetujui Developer dan berkas disimpan di disk privat.
 17. **Tag "Segera hadir" karya** dikendalikan kolom `show_soon` (default true) dan hanya tampil untuk karya tanpa Demo/Repo yang valid.
+18. **Music Player sebagai addon mandiri** dengan `DocumentHost`, Shadow DOM, dan kontrak `MusicLibrary`; library beta JSON di `data/music` (di luar `public/`) agar file privat tidak dapat diakses langsung dan mudah diganti ke Supabase.
 
 ---
 
@@ -730,3 +765,5 @@ Ringkasan keputusan:
 | ~~Teks ` ;..` di 404~~ | Sudah dihapus (6 Des 2026) | `errors/404.blade.php` |
 | Aplikasi PHP Misc belum punya runtime terisolasi | Unggahan PHP ditolak saat diaktifkan/disajikan | `MiscellaneousAppCatalog`, `MiscellaneousController` |
 | Ekstraksi ZIP Misc bergantung `ZipArchive` | ZIP ditolak jelas bila ekstensi tidak ada; perlu verifikasi di produksi | `MiscellaneousTest` |
+| Library musik beta masih JSON satu berkas | Tidak cocok untuk penulis paralel/volume besar; rencana ganti Supabase lewat `MusicLibrary` | `JsonMusicLibrary`, `docs/MUSIC_PLAYER_*.md` |
+| Repeat mode & jaket playlist musik belum ada | Fitur player masih terbatas pada shuffle + satu antrean | `PlayerController`, `TODO.md` |
