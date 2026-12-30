@@ -48,10 +48,11 @@ Status: `[TERBUKA]`, `[DIAGNOSIS]`, `[SEBAGIAN]`, `[USULAN]`.
 | P2 | Article Studio fase 1: halaman buat/edit artikel mandiri (bukan modal) | `[SELESAI]` (16 Des 2026, sudah deploy) |
 | P1 | Autosave, working copy, dan revisi artikel | `[TERBUKA]` (rencana: `docs/BETA-2.0-CONTENT-MANAGEMENT-IMPLEMENTATION.md`) |
 | P2 | Update GitHub 22 Des 2026 (Misc, `show_soon`, redesign) belum di-deploy | `[TERBUKA]` (lihat `DEVELOPMENT_LOG.md` §21) |
-| P2 | Migration lokal baru (`show_soon`, `miscellaneous_apps`, `add_music_permissions`) belum dijalankan | `[TERBUKA]` (MySQL XAMPP lokal mati; backup DB dulu sebelum migrate) |
-| P2 | Runtime PHP terisolasi + verifikasi `ZipArchive` untuk aplikasi Miscellaneous | `[TERBUKA]` (aplikasi PHP sengaja belum dapat diaktifkan/disajikan) |
+| P2 | Migration lokal baru (`show_soon`, `miscellaneous_apps`, `add_music_permissions`) belum dijalankan | `[SELESAI - lokal]` (30 Des 2026; backup `database/backups/pre-migrate-20261230-115830.sql`, `migrate --force` sukses; produksi belum) |
+| P2 | Runtime PHP terisolasi + verifikasi `ZipArchive` untuk aplikasi Miscellaneous | `[TERBUKA]` (aplikasi PHP sengaja tidak dapat diaktifkan/disajikan/diunduh; `ZipArchive` tersedia di lokal dan dipakai upload/unduh ZIP, tetap cek ekstensi di produksi) |
 | P2 | Loading screen beranda gaya referensi Endfield (tampil tiap reload, ~6 dtk, palet biru + kontur peta lokal + logo transparan `#D1D1D1` + gauge sprite di atas garis yang mengikuti ujung bar di desktop & mobile) | `[SELESAI - lokal]` (27 Des 2026; lihat `DEVELOPMENT_LOG.md` bagian 22-24; belum deploy) |
-| P2 | Music Player Beta 2.0 (addon mandiri publik + dashboard, kelola lagu, permission musik) | `[SELESAI - lokal, belum deploy]` (28 Des 2026; lihat `DEVELOPMENT_LOG.md` bagian 25; migration musik pending) |
+| P2 | Music Player Beta 2.0 (addon mandiri publik + dashboard, kelola lagu, permission musik) | `[SELESAI - lokal, belum deploy]` (28 Des 2026; lihat `DEVELOPMENT_LOG.md` bagian 25; migration musik sudah jalan di lokal 30 Des 2026) |
+| P2 | Miscellaneous: perbaikan bug tabel/CSS global, iframe fullscreen, badge tipe, unduh HTML (bukan PHP), YouTube/terintegrasi, sampel `contoh-gameboy` | `[SELESAI - lokal, belum deploy]` (30 Des 2026; lihat `DEVELOPMENT_LOG.md` bagian 26; perlu verifikasi `ZipArchive` dan visual di produksi) |
 
 ---
 

@@ -94,6 +94,9 @@ Route::middleware(['auth', 'throttle:dashboard'])->prefix('dashboard')->name('da
     Route::post('miscellaneous/apps', [MiscellaneousController::class, 'store'])->middleware([HasPermission::class.':dashboard.view', RequireDeveloper::class, 'throttle:10,1'])->name('miscellaneous.store');
     Route::patch('miscellaneous/apps/{app}/status', [MiscellaneousController::class, 'updateStatus'])->middleware([HasPermission::class.':dashboard.view', RequireDeveloper::class])->name('miscellaneous.status');
     Route::delete('miscellaneous/apps/{app}', [MiscellaneousController::class, 'destroy'])->middleware([HasPermission::class.':dashboard.view', RequireDeveloper::class, 'throttle:10,1'])->name('miscellaneous.destroy');
+    Route::get('miscellaneous/apps/{app}/download', [MiscellaneousController::class, 'download'])
+        ->middleware(HasPermission::class.':dashboard.view')
+        ->name('miscellaneous.download');
     Route::get('miscellaneous/apps/{app}/content/{path?}', [MiscellaneousController::class, 'content'])
         ->middleware(HasPermission::class.':dashboard.view')
         ->where('path', '.*')

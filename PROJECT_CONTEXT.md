@@ -155,7 +155,7 @@ Project **bukan** repo Git (`(source)`: tidak ada `.git`). Karena itu, tidak ada
   - `sql_administrator_sman3_slo_com` (pernah ada di `.env` lokal sebelum deployment lokal 6 Des 2026)
   - `administrator_sman3_slo_sch_id` (terlihat di phpMyAdmin)
   Jangan menebak; cek `.env` produksi dan daftar database di aaPanel/phpMyAdmin.
-- Update GitHub 22 Des 2026 membawa tabel `miscellaneous_apps` dan kolom `works.show_soon`; keduanya belum dimigrasikan di DB lokal karena MySQL XAMPP mati saat update. Backup DB lokal sebelum `php artisan migrate --force`.
+- Update GitHub 22 Des 2026 membawa tabel `miscellaneous_apps` dan kolom `works.show_soon`; ketiga migration pending lokal (`show_soon`, `miscellaneous_apps`, `add_music_permissions`) sudah dijalankan 30 Des 2026 setelah backup `database/backups/pre-migrate-20261230-115830.sql`. Produksi tetap perlu backup DB dan `php artisan migrate --force` saat deploy.
 
 ### 4.3 APP_KEY
 

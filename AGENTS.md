@@ -30,9 +30,9 @@ Jika waktu terbatas, minimal baca `PROJECT_CONTEXT.md` bagian 5 dan `TODO.md` ba
 - Cron produksi menjalankan `php artisan schedule:run` tiap menit; scheduler menjalankan `sessions:prune-anonymous` tiap 15 menit.
 - Tidak ada API publik terpisah. Admin memakai JSON endpoint di route yang sama.
 - `resources/views/welcome.blade.php` adalah view publik raksasa yang menangani beranda, visi-misi, anggota, FAQ, karya, dan pendaftaran.
-- Sejak update GitHub 22 Des 2026 (lokal, belum deploy): dashboard punya modul **Miscellaneous** (aplikasi mini HTML/ZIP/URL, React95; berkas di `storage/app/private/miscellaneous`; hanya Developer yang menyetujui; aplikasi PHP belum punya runtime terisolasi) dan karya punya kolom `show_soon` untuk tag "Segera hadir".
+- Sejak update GitHub 22 Des 2026 dan penyempurnaan 30 Des 2026 (lokal, belum deploy): dashboard punya modul **Miscellaneous** (aplikasi mini HTML/HTM/ZIP, URL HTTPS beda domain, embed YouTube, dan path internal terintegrasi; React95; berkas di `storage/app/private/miscellaneous`; jendela iframe dengan minimize/maximize/fullscreen; unduh HTML tunggal/ZIP tetapi PHP tidak; hanya Developer yang menyetujui; aplikasi PHP belum punya runtime terisolasi) dan karya punya kolom `show_soon` untuk tag "Segera hadir".
 - Music Player Beta 2.0 (28 Des 2026, lokal, belum deploy): addon mandiri `addons/music-player` di beranda/artikel/dashboard, halaman kelola `/dashboard/music`, permission `music.view`/`music.manage`, library privat `data/music` (JSON, di balik kontrak `MusicLibrary`). Detail: `docs/MUSIC_PLAYER_*.md`.
-- Migration baru yang belum dijalankan di DB lokal: `2026_12_17_000001_add_show_soon_to_works_table`, `2026_12_22_000001_create_miscellaneous_apps_table`, dan `2026_12_28_000001_add_music_permissions`. Backup DB lokal dulu sebelum `php artisan migrate --force`; jangan `migrate:fresh`.
+- Ketiga migration pending lokal (`2026_12_17_000001_add_show_soon_to_works_table`, `2026_12_22_000001_create_miscellaneous_apps_table`, `2026_12_28_000001_add_music_permissions`) sudah dijalankan 30 Des 2026 setelah backup `database/backups/pre-migrate-20261230-115830.sql`. Di produksi tetap backup DB dulu sebelum `php artisan migrate --force`; jangan `migrate:fresh`.
 
 ---
 
@@ -298,7 +298,7 @@ Catatan: `SitemapTest` ditambahkan 6 Desember 2026 (memverifikasi sitemap + peri
 
 ### 9.2 Kondisi saat ini
 
-- 142 test, 1599 assertions (diverifikasi 28 Desember 2026, setelah Music Player Beta 2.0; sebelumnya 136 test/1440 assertions per 27 Des 2026).
+- 145 test, 1671 assertions (diverifikasi 30 Desember 2026, setelah perbaikan Miscellaneous; sebelumnya 142 test/1599 assertions per 28 Des 2026).
 - Semua lulus (0 gagal). `APP_URL=http://localhost` sudah diset di `phpunit.xml` (memperbaiki 2 kegagalan lama di `SecurityTest`).
 - `SitemapTest` mencakup sitemap + perilaku maintenance.
 - Jika hasil test aneh setelah mengubah route: jalankan `php artisan route:clear` dulu (cache route stale pernah membuat `LevelAccessTest` gagal).
@@ -418,7 +418,7 @@ Lihat `TODO.md` untuk detail. Ringkas:
 
 - Login produksi `arpaa` belum beres.
 - Banyak gambar produksi hilang/rusak (30 dari 47 path `images/...` tidak ada di lokal).
-- Music Player Beta 2.0 (28 Des 2026, lokal, **belum deploy**): migration `2026_12_28_000001_add_music_permissions` belum dijalankan; folder `data/music` harus writable dan di luar `public/`; lihat `docs/MUSIC_PLAYER_*.md` dan `DEVELOPMENT_LOG.md` bagian 25.
+- Music Player Beta 2.0 (28 Des 2026, lokal, **belum deploy**): migration `2026_12_28_000001_add_music_permissions` sudah dijalankan di lokal (30 Des 2026) tetapi belum di produksi; folder `data/music` harus writable dan di luar `public/`; lihat `docs/MUSIC_PLAYER_*.md` dan `DEVELOPMENT_LOG.md` bagian 25.
 - Favicon: **sudah beres di source** (semua layout, termasuk error/maintenance); sisa verifikasi file produksi > 0 byte.
 - Article Studio fase 1 (16 Des 2026, lokal, **belum deploy**): buat/edit artikel lewat halaman `dashboard/articles/create` dan `dashboard/articles/{article}/edit`, bukan modal. Autosave, working copy artikel terbit, revisi, dan collaborator belum ada — lihat `docs/BETA-2.0-CONTENT-MANAGEMENT-IMPLEMENTATION.md`.
 - `public/build` sudah di-rebuild 6 Des 2026; ukuran CSS turun tajam (~62 KB -> ~17 KB) dan **belum diverifikasi visual** di produksi.

@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Models\MiscellaneousApp;
 use App\Models\User;
+use Illuminate\Http\Request as HttpRequest;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -43,7 +45,7 @@ class MiscellaneousAppCatalog
         $disk->makeDirectory($storagePath);
 
         try {
-            if ($extension === 'html') {
+            if (in_array($extension, ['html', 'htm'], true)) {
                 $this->storeFile($file->getRealPath(), $storagePath.'/index.html');
                 $sourceType = 'static';
                 $entrypoint = 'index.html';
@@ -86,6 +88,16 @@ class MiscellaneousAppCatalog
             ]);
         }
 
+        $currentHost = strtolower((string) request()->getHost());
+        if ($currentHost === '') {
+            $currentHost = strtolower((string) parse_url((string) config('app.url'), PHP_URL_HOST));
+        }
+        if (strtolower((string) $parts['host']) === $currentHost) {
+            throw ValidationException::withMessages([
+                'url' => 'URL deployment harus berada di domain yang berbeda dari dashboard.',
+            ]);
+        }
+
         return MiscellaneousApp::create([
             'name' => $name,
             'slug' => Str::slug($name).'-'.Str::lower(Str::random(8)),
@@ -94,6 +106,118 @@ class MiscellaneousAppCatalog
             'target_url' => $url,
             'created_by' => $creator->id,
         ]);
+    }
+
+    public function createFromYoutube(string $name, string $url, User $creator): MiscellaneousApp
+    {
+        $id = self::youtubeId($url);
+        if ($id === null) {
+            throw ValidationException::withMessages([
+                'url' => 'URL YouTube tidak valid. Tempel tautan video YouTube (watch, shorts, live, atau youtu.be).',
+            ]);
+        }
+
+        return MiscellaneousApp::create([
+            'name' => $name,
+            'slug' => Str::slug($name).'-'.Str::lower(Str::random(8)),
+            'source_type' => 'youtube',
+            'status' => 'pending',
+            'target_url' => 'https://www.youtube.com/watch?v='.$id,
+            'created_by' => $creator->id,
+        ]);
+    }
+
+    public function createIntegrated(string $name, string $path, User $creator): MiscellaneousApp
+    {
+        $path = $this->validatedIntegratedPath($path);
+
+        return MiscellaneousApp::create([
+            'name' => $name,
+            'slug' => Str::slug($name).'-'.Str::lower(Str::random(8)),
+            'source_type' => 'integrated',
+            'status' => 'pending',
+            'target_url' => $path,
+            'created_by' => $creator->id,
+        ]);
+    }
+
+    public static function youtubeId(string $url): ?string
+    {
+        $parts = parse_url(trim($url));
+        if (! is_array($parts)) {
+            return null;
+        }
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        if (! in_array($scheme, ['http', 'https'], true) || empty($parts['host'])) {
+            return null;
+        }
+
+        $host = strtolower((string) $parts['host']);
+        $host = preg_replace('/^www\./', '', $host) ?? $host;
+        $path = trim((string) ($parts['path'] ?? ''), '/');
+        $segments = $path === '' ? [] : explode('/', $path);
+        $id = null;
+
+        if ($host === 'youtu.be') {
+            $id = $segments[0] ?? null;
+        } elseif (in_array($host, ['youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtube-nocookie.com'], true)) {
+            if (($segments[0] ?? '') === 'watch') {
+                parse_str((string) ($parts['query'] ?? ''), $query);
+                $id = is_string($query['v'] ?? null) ? $query['v'] : null;
+            } elseif (in_array($segments[0] ?? '', ['embed', 'shorts', 'live', 'v'], true)) {
+                $id = $segments[1] ?? null;
+            }
+        }
+
+        return is_string($id) && preg_match('/^[A-Za-z0-9_-]{11}$/', $id) === 1 ? $id : null;
+    }
+
+    public static function youtubeEmbedUrl(string $url): ?string
+    {
+        $id = self::youtubeId($url);
+
+        return $id === null ? null : 'https://www.youtube.com/embed/'.$id.'?rel=0';
+    }
+
+    private function validatedIntegratedPath(string $path): string
+    {
+        $path = trim($path);
+        if (
+            $path === ''
+            || strlen($path) > 2048
+            || ! str_starts_with($path, '/')
+            || str_starts_with($path, '//')
+            || str_contains($path, '\\')
+            || str_contains($path, '?')
+            || str_contains($path, '#')
+            || preg_match('/[\x00-\x1F\x7F\s]/', $path)
+            || preg_match('/(^|\/)\.{1,2}(\/|$)/', $path)
+        ) {
+            throw ValidationException::withMessages([
+                'path' => 'Path aplikasi terintegrasi harus berupa path internal yang diawali satu garis miring.',
+            ]);
+        }
+
+        try {
+            $route = Route::getRoutes()->match(HttpRequest::create($path, 'GET'));
+        } catch (\Throwable) {
+            throw ValidationException::withMessages([
+                'path' => 'Path internal tidak ditemukan sebagai halaman GET di website ini.',
+            ]);
+        }
+
+        $routeName = $route->getName();
+        $blocked = ! is_string($routeName)
+            || $routeName === ''
+            || Str::startsWith($routeName, ['dashboard.miscellaneous.', 'dashboard.sessions', 'login', 'logout', 'admin.']);
+
+        if ($blocked) {
+            throw ValidationException::withMessages([
+                'path' => 'Path internal tersebut tidak boleh dipakai sebagai aplikasi terintegrasi.',
+            ]);
+        }
+
+        return $path;
     }
 
     public function setStatus(MiscellaneousApp $app, string $status, User $approver): MiscellaneousApp

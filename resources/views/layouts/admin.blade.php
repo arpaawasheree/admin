@@ -269,6 +269,7 @@
         }
         @media(prefers-reduced-motion:reduce){*{animation:none !important;transition-duration:.01ms !important}html{scroll-behavior:auto}}
     </style>
+    @stack('styles')
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">

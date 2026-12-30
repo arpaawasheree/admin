@@ -1144,4 +1144,57 @@ Lokal, belum di-deploy. Dokumentasi teknis lengkap ada di `docs/MUSIC_PLAYER_AUD
 Belum di-deploy.
 
 
+## 26. Perbaikan dan Penyempurnaan Miscellaneous (30 Desember 2026)
+
+Lokal, belum di-deploy. Melanjutkan modul Miscellaneous dari update 22 Des 2026.
+
+### 26.1 Bug yang diperbaiki
+
+1. **Tabel `miscellaneous_apps` belum ada** (`SQLSTATE[42S02]`): MySQL XAMPP lokal tadinya mati. Backup DB dibuat lebih dulu (`database/backups/pre-migrate-20261230-115830.sql`), lalu `php artisan migrate --force` menjalankan tiga migration pending: `2026_12_17_000001_add_show_soon_to_works_table`, `2026_12_22_000001_create_miscellaneous_apps_table`, dan `2026_12_28_000001_add_music_permissions`.
+2. **`98.css` global merusak shell admin** (tombol topbar, scrollbar, dark mode): import `98.css` dihapus. Font `Pixelated MS Sans Serif` disalin ke `resources/css/fonts/`, didefinisikan ulang via `@font-face` lokal, dan seluruh CSS Misc di-scope ke `.misc-app`. Style `.window`/`.window-body` direplikasi ter-scope. `@react95/core/themes/win95.css` hanya menyisakan variabel `:root` dan class `.r95_*`; tidak ada lagi aturan global `body`/`html`.
+3. **Kontras dark mode**: heading di luar jendela memakai `var(--ink)` shell admin; teks di dalam window/taskbar/start menu tetap gelap di latar abu-abu Win95.
+4. **Vite CSS Misc dipindah ke `<head>`**: `layouts/admin.blade.php` ditambah `@stack('styles')`; blade Misc mem-push `@vite(...)` ke stack tersebut dan `aria-live="polite"` dihapus dari `#misc-app`.
+
+### 26.2 Fitur baru/penyempurnaan
+
+- **Tipe aplikasi + badge**: `static` (HTML), `php` (PHP), `url` (URL), `youtube` (YouTube), `integrated` (Terintegrasi). `serializeApp()` mengirim `type_label`, `launch_url`, `open_url`, `download_url`, `runtime_available`.
+- **YouTube**: `kind=youtube` mem-parse URL `watch`, `shorts`, `live`, `embed`, `youtu.be` menjadi ID 11 karakter dan menampilkan embed `https://www.youtube.com/embed/{id}?rel=0`.
+- **Terintegrasi**: `kind=integrated` menerima path internal GET yang cocok dengan router; menolak path traversal/query/fragmen, route tidak dikenal, serta `dashboard.miscellaneous.*`, `dashboard.sessions*`, `login`, `logout`, `admin.*`. Ditampilkan dalam iframe `allow-same-origin`.
+- **URL deployment**: wajib HTTPS, tanpa kredensial di URL, dan host wajib berbeda dari host dashboard. Iframe URL memakai `allow-same-origin` (host dibatasi beda origin).
+- **Unduh**: route `GET miscellaneous/apps/{app}/download` hanya untuk `static` aktif. Satu berkas `index.html` diunduh sebagai `<nama>.html`; multi-berkas dibuat ZIP berisi berkas allowlist (PHP otomatis tidak ikut). PHP/pending/nonaktif 404. Tombol Unduh muncul di jendela dan daftar pengelola.
+- **Unggah**: `.htm` didukung dan disimpan sebagai `index.html`. Allowlist MIME diperluas (htm, csv, xml, webmanifest, avif, bmp, eot, wav, ogg, oga, m4a, mov, wasm).
+- **Jendela iframe**: drag titlebar (desktop), minimize tanpa mematikan iframe, maximize, fullscreen (Fullscreen API + fallback CSS `position: fixed` 100vw/100dvh; Escape keluar), muat ulang, loading overlay, start menu, taskbar, tombol buka tab baru. Iframe `static` tetap tanpa `allow-same-origin`.
+- **CSP**: route konten Misc memakai header `Content-Security-Policy` tegas `MISCELLANEOUS_CONTENT_POLICY` (`sandbox allow-scripts allow-forms allow-popups allow-modals allow-downloads`, `form-action 'self'`, tanpa akses jaringan keluar); route dashboard Misc memakai `frame-src 'self' https:`. Unduhan dan konten memakai `Referrer-Policy: no-referrer`.
+- **Sampel**: `resources/js/gbemu.html` disalin ke `storage/app/private/miscellaneous/contoh-gameboy/index.html`; auto-discovery membuat entri `Contoh Gameboy` dan di lokal sudah disetujui/aktif untuk pengujian. Sampel tidak ikut deploy (di luar paket rilis `storage/`).
+
+### 26.3 Verifikasi
+
+- `php -l` bersih untuk `SecurityHeaders.php`, `MiscellaneousController.php`, `MiscellaneousAppCatalog.php`, `routes/web.php`.
+- `php artisan test --filter=MiscellaneousTest --no-coverage`: **9 passed (126 assertions)** (6 test lama + 3 test baru: unduh HTML/ZIP vs PHP, validasi URL satu domain/YouTube/terintegrasi, non-Developer dilarang ubah status/hapus).
+- `npm run build`: sukses (Vite 7); `public/build/manifest.json` memuat `resources/js/miscellaneous.jsx` (`miscellaneous-*.js/css`, font lokal `ms_sans_serif*`). Tidak ada aturan global `body`/`html` di CSS hasil build.
+- Verifikasi browser (Chromium in-app, viewport 566x573, tema gelap): halaman Misc termuat tanpa error JS; entri sampel `Contoh Gameboy` muncul; persetujuan mengaktifkan aplikasi; jendela iframe memuat konten (`loading=false`, sandbox tanpa `allow-same-origin`); tombol fullscreen mengisi viewport (rect 0,0,566x573) dan Escape keluar; start menu berisi aplikasi; unduh mengembalikan 200 `text/html` `attachment; filename=contoh-gameboy.html`; dark mode tetap kontras (heading terang, jendela abu-abu teks gelap), `body` margin 0, tanpa overflow horizontal. Catatan: font Google di dalam sampel diblokir CSP konten (fallback font lokal) dan tidak memengaruhi fungsi.
+- Full suite `php artisan test --no-coverage`: **145 passed (1671 assertions)**, 0 gagal, durasi ~183 dtk.
+
+### 26.4 Berkas diubah/ditambah
+
+- `app/Http/Middleware/SecurityHeaders.php`
+- `app/Http/Controllers/MiscellaneousController.php`
+- `app/Services/MiscellaneousAppCatalog.php`
+- `routes/web.php`
+- `resources/css/miscellaneous.css`, `resources/css/fonts/ms_sans_serif*.woff*`
+- `resources/js/miscellaneous.jsx`
+- `resources/views/admin/miscellaneous.blade.php`, `resources/views/layouts/admin.blade.php`
+- `tests/Feature/MiscellaneousTest.php`
+- `public/build/*` (hasil `npm run build`, gitignored)
+- `storage/app/private/miscellaneous/contoh-gameboy/index.html` (sampel lokal, tidak di-commit)
+- Dokumentasi: `DEVELOPMENT_LOG.md`, `TODO.md`, `TECHNICAL_DECISIONS.md`, `PROJECT_OVERVIEW.md`, `PROJECT_CONTEXT.md`, `AGENTS.md`
+
+### 26.5 Deploy dan tindak lanjut
+
+- Sertakan `resources/css/fonts/` dan `public/build` dalam paket rilis; jalankan `npm run build` di lingkungan build bila perlu.
+- Pastikan ekstensi `zip` PHP tersedia di produksi (upload ZIP dan unduh multi-berkas bergantung `ZipArchive`).
+- Jalankan `php artisan migrate --force` setelah backup DB di produksi untuk ketiga migration pending.
+- Uji manual di produksi: unggah HTML, setujui, buka jendela, fullscreen, unduh; uji URL HTTPS beda domain, YouTube, path terintegrasi; cek shell admin (terutama dark mode) tidak berubah.
+- Runtime PHP terisolasi tetap belum ada; aplikasi PHP tidak dapat diaktifkan/disajikan/diunduh.
+
 
