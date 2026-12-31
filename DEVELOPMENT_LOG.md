@@ -1197,4 +1197,10 @@ Lokal, belum di-deploy. Melanjutkan modul Miscellaneous dari update 22 Des 2026.
 - Uji manual di produksi: unggah HTML, setujui, buka jendela, fullscreen, unduh; uji URL HTTPS beda domain, YouTube, path terintegrasi; cek shell admin (terutama dark mode) tidak berubah.
 - Runtime PHP terisolasi tetap belum ada; aplikasi PHP tidak dapat diaktifkan/disajikan/diunduh.
 
+## 27. Test regresi gambar fallback publik (31 Desember 2026)
+
+- Test fallback artikel/karya di `tests/Feature/PublicSiteTest.php` kini memastikan `public/images/karya/karya-jn.jpg` benar-benar tersedia, bukan hanya memastikan HTML menunjuk ke path tersebut.
+- Test menonaktifkan Vite khusus di skenario ini agar pemeriksaan tidak bergantung pada `public/build` yang tidak tersedia di workspace test.
+- Verifikasi: test terpilih menghasilkan 7 assertion; PHP lint bersih. Runner menampilkan warning karena file `.env` tidak tersedia di workspace ini.
+
 

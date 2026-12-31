@@ -322,6 +322,8 @@ test('halaman publik bebas lorem ipsum dan gambar hilang memakai placeholder', f
 });
 
 test('artikel dengan gambar yang tidak tersedia memakai gambar fallback yang ada', function () {
+    $this->withoutVite();
+
     Article::create([
         'title' => 'Artikel Gambar Hilang',
         'slug' => 'artikel-gambar-hilang',
@@ -340,6 +342,8 @@ test('artikel dengan gambar yang tidak tersedia memakai gambar fallback yang ada
     $this->get('/artikel/artikel-gambar-hilang')->assertOk()
         ->assertSee('images/karya/karya-jn.jpg')
         ->assertDontSee('article-images/hilang.jpg');
+
+    expect(is_file(public_path('images/karya/karya-jn.jpg')))->toBeTrue();
 });
 
 test('halaman publik menjaga viewport, breakpoint responsif, dan prefers-reduced-motion', function () {
