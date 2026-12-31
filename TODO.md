@@ -53,6 +53,7 @@ Status: `[TERBUKA]`, `[DIAGNOSIS]`, `[SEBAGIAN]`, `[USULAN]`.
 | P2 | Loading screen beranda gaya referensi Endfield (tampil tiap reload, ~6 dtk, palet biru + kontur peta lokal + logo transparan `#D1D1D1` + gauge sprite di atas garis yang mengikuti ujung bar di desktop & mobile) | `[SELESAI - lokal]` (27 Des 2026; lihat `DEVELOPMENT_LOG.md` bagian 22-24; belum deploy) |
 | P2 | Music Player Beta 2.0 (addon mandiri publik + dashboard, kelola lagu, permission musik) | `[SELESAI - lokal, belum deploy]` (28 Des 2026; lihat `DEVELOPMENT_LOG.md` bagian 25; migration musik sudah jalan di lokal 30 Des 2026) |
 | P2 | Miscellaneous: perbaikan bug tabel/CSS global, iframe fullscreen, badge tipe, unduh HTML (bukan PHP), YouTube/terintegrasi, sampel `contoh-gameboy` | `[SELESAI - lokal, belum deploy]` (30 Des 2026; lihat `DEVELOPMENT_LOG.md` bagian 26; perlu verifikasi `ZipArchive` dan visual di produksi) |
+| P3 | Minigame dashboard (Flappy Bird, 2048, Snake, Sliding Puzzle) + Typing Challenge Easter egg di menu Artikel | `[SELESAI - lokal, belum deploy]` (31 Des 2026; lihat `DEVELOPMENT_LOG.md` bagian 27) |
 
 ---
 

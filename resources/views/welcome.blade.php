@@ -2117,5 +2117,6 @@ try {
 @if(($page ?? 'home') !== 'recruitment')
     @include('partials.music-player', ['area' => 'public'])
 @endif
+@vite('resources/js/typing-challenge.js')
 </body>
 </html>

@@ -45,7 +45,9 @@
             menuToggle.setAttribute('aria-expanded', String(open));
             menuToggle.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
         });
-        mobileMenu.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
+        mobileMenu.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
+            if (!link.hasAttribute('data-typing-challenge-trigger')) closeMenu();
+        }));
         document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeMenu(); });
         document.addEventListener('click', (event) => {
             if (!mobileMenu.classList.contains('open')) return;

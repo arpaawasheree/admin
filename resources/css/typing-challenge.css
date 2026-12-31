@@ -1,0 +1,151 @@
+.typing-egg-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    display: grid;
+    place-items: center;
+    padding: 18px;
+    background: rgba(8, 29, 43, .76);
+    backdrop-filter: blur(8px);
+}
+
+.typing-egg-dialog {
+    position: relative;
+    width: min(520px, 100%);
+    max-height: min(720px, calc(100dvh - 36px));
+    overflow: auto;
+    padding: clamp(24px, 5vw, 42px);
+    border: 1px solid rgba(0, 119, 182, .18);
+    border-radius: 24px;
+    background: #f7fbfe;
+    color: #102a3a;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .28);
+}
+
+.typing-egg-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(0, 119, 182, .22);
+    border-radius: 50%;
+    background: #fff;
+    color: #075985;
+    cursor: pointer;
+    font: 700 1.5rem/1 system-ui, sans-serif;
+}
+
+.typing-egg-close:hover {
+    background: #eaf8ff;
+}
+
+.typing-egg-close:active,
+.typing-egg-restart:active {
+    transform: scale(.97);
+}
+
+.typing-egg-kicker {
+    margin: 0 0 8px;
+    color: #0077b6;
+    font-size: .75rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.typing-egg-dialog h2 {
+    margin: 0;
+    font-size: clamp(1.6rem, 6vw, 2.2rem);
+    line-height: 1.1;
+}
+
+.typing-egg-intro {
+    margin: 14px 0 20px;
+    color: #425b68;
+}
+
+.typing-egg-prompt {
+    min-height: 72px;
+    margin: 0 0 14px;
+    padding: 16px;
+    border: 1px solid rgba(0, 119, 182, .16);
+    border-radius: 14px;
+    background: #fff;
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.6;
+}
+
+.typing-egg-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: .85rem;
+    font-weight: 700;
+}
+
+.typing-egg-input {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 12px;
+    border: 1px solid rgba(0, 119, 182, .3);
+    border-radius: 12px;
+    background: #fff;
+    color: #102a3a;
+    font: inherit;
+}
+
+.typing-egg-input:focus-visible,
+.typing-egg-close:focus-visible,
+.typing-egg-restart:focus-visible {
+    outline: 3px solid #00a8e8;
+    outline-offset: 3px;
+}
+
+.typing-egg-input:hover {
+    border-color: #005f8c;
+}
+
+.typing-egg-input:disabled {
+    background: #e8eef2;
+    cursor: not-allowed;
+}
+
+.typing-egg-stats {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+    color: #075985;
+    font-size: .85rem;
+    font-weight: 800;
+}
+
+.typing-egg-status {
+    min-height: 1.5em;
+    margin: 12px 0;
+    color: #425b68;
+    font-size: .9rem;
+}
+
+.typing-egg-restart {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 12px;
+    background: #0077b6;
+    color: #fff;
+    cursor: pointer;
+    font: 700 .9rem system-ui, sans-serif;
+}
+
+.typing-egg-restart:hover {
+    background: #005e91;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .typing-egg-overlay {
+        backdrop-filter: none;
+    }
+}
