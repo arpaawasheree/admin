@@ -3,19 +3,34 @@
     $loaderLogoSrc = asset('images/gemini-svg.svg');
     $loaderSpriteSrc = asset('images/' . rawurlencode('Sprite-0001 (1).gif'));
     $loaderContourSrc = asset('images/home-loader-contours.svg');
+    $loaderPage = $loaderPage ?? ($page ?? 'home');
     $loaderAssets = [
         $loaderLogoSrc,
         $loaderSpriteSrc,
         $loaderContourSrc,
         asset('images/logo-administrator.png'),
     ];
-    $loaderHeroSrc = $smagaPublicImage($heroPhotos[0]['src'] ?? '');
-    if ($loaderHeroSrc !== '') {
-        $loaderAssets[] = $loaderHeroSrc;
+    // Beranda: ikut muat gambar utama beranda (hero, galeri, sorotan karya) agar tidak lag saat dijelajahi.
+    if ($loaderPage === 'home' && isset($smagaPublicImage) && is_callable($smagaPublicImage)) {
+        $loaderAddAsset = static function ($path) use (&$loaderAssets, $smagaPublicImage) {
+            $src = $smagaPublicImage($path ?? '');
+            if ($src !== '') {
+                $loaderAssets[] = $src;
+            }
+        };
+        foreach (($heroPhotos ?? []) as $hp) {
+            $loaderAddAsset($hp['src'] ?? '');
+        }
+        foreach (($gallery ?? []) as $g) {
+            $loaderAddAsset($g['image'] ?? '');
+        }
+        foreach (($spotlight ?? []) as $sp) {
+            $loaderAddAsset($sp['image'] ?? '');
+        }
     }
     $loaderAssets = array_values(array_unique($loaderAssets));
 @endphp
-<section class="home-loader" id="homeLoader" role="dialog" aria-modal="true" aria-label="Memuat beranda Administrator Smaga" tabindex="-1" data-assets="{{ json_encode($loaderAssets, JSON_UNESCAPED_SLASHES) }}">
+<section class="home-loader" id="homeLoader" role="dialog" aria-modal="true" aria-label="Memuat website Administrator Smaga" tabindex="-1" data-loader-page="{{ $loaderPage }}" data-assets="{{ json_encode($loaderAssets, JSON_UNESCAPED_SLASHES) }}">
     <div class="home-loader__bg" aria-hidden="true">
         {{-- Kontur peta dari aset lokal yang dihaluskan (bukan aset CDN); legenda sumber tidak diikutsertakan. --}}
         <img class="home-loader__contours" src="{{ $loaderContourSrc }}" alt="" aria-hidden="true" width="500" height="500" decoding="async">
@@ -34,7 +49,7 @@
         <p class="home-loader__tagline">SMAN 3 SURAKARTA</p>
     </div>
 
-    <div class="home-loader__progress" role="progressbar" aria-label="Kesiapan aset beranda" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-loader-bar>
+    <div class="home-loader__progress" role="progressbar" aria-label="Kesiapan aset website" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-loader-bar>
         <span class="home-loader__bar" data-loader-fill></span>
     </div>
 
@@ -48,11 +63,11 @@
         </div>
         <p class="home-loader__caption">
             <span class="home-loader__ticks"><i></i><i></i><i></i></span>
-            <span data-loader-caption>Memuat aset beranda</span>
+            <span data-loader-caption>Memuat aset website</span>
         </p>
     </div>
 
-    <p class="sr-only" data-loader-status role="status" aria-live="polite">Menyiapkan beranda.</p>
+    <p class="sr-only" data-loader-status role="status" aria-live="polite">Menyiapkan website.</p>
 </section>
 
 <style>
@@ -128,12 +143,6 @@
     .home-loader__ticks{display:inline-flex;gap:3px}
     .home-loader__ticks i{display:block;width:4px;height:4px;background:rgba(158,216,255,.46)}
 
-    /* Keluar: sapuan biru dari kiri lalu container memudar, seperti referensi. */
-    .home-loader.is-leaving{opacity:0;transition:opacity .7s ease 1.15s;pointer-events:none}
-    .home-loader.is-leaving::after{content:"";position:absolute;inset:0;z-index:9;background:var(--loader-accent);
-        transform-origin:left center;transform:scaleX(0);animation:home-loader-sweep .6s cubic-bezier(1,0,.7,1) .45s forwards}
-    @keyframes home-loader-sweep{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-
     @media (orientation:portrait){
         .home-loader{--loader-logo-top:34%;--loader-logo-drop:clamp(47.2px,16.992vw,132.2px);--loader-spot-y:34%}
         .home-loader__bg::after{background:radial-gradient(ellipse 64% 30% at 50% 34%,rgba(3,13,26,.9) 0%,rgba(3,13,26,.68) 45%,rgba(3,13,26,0) 100%)}
@@ -162,139 +171,105 @@
     }
     @media (prefers-reduced-motion:reduce){
         .home-loader{display:none !important}
-        .home-loader.is-leaving::after{animation:none}
     }
 </style>
 
 <script>
 (() => {
     const loader = document.getElementById('homeLoader');
-    if (!loader) return;
-    const root = document.documentElement;
-    if (!root.classList.contains('home-loader-pending')) return;
+    if (!loader || window.__smagaSiteLoader) return;
+    window.__smagaSiteLoader = true;
 
+    const root = document.documentElement;
     const bar = loader.querySelector('[data-loader-bar]');
     const percent = loader.querySelector('[data-loader-percent]');
     const caption = loader.querySelector('[data-loader-caption]');
     const status = loader.querySelector('[data-loader-status]');
-    const assets = (() => {
+    const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    // Satu kali di awal masuk: minimal 4 detik + tahan 250 ms di 100%, lalu keluar lewat transisi piksel.
+    const INITIAL_TIMING = { minVisible: 4000, hold: 250, leaveMs: 1500, assetTimeout: 6500, fetchTimeout: 3500 };
+    const SITE_LABEL = {
+        title: 'website',
+        caption: 'Memuat aset website',
+        aria: 'Memuat website Administrator Smaga',
+        readyStatus: 'Website siap.',
+        progressPrefix: 'Menyiapkan website, ',
+    };
+
+    // Saat masuk pertama, aset seluruh menu publik ikut dimuat; halaman artikel ditemukan dari sitemap.
+    const SITE_PAGES = ['/', '/visi-misi', '/anggota', '/faq', '/karya', '/pendaftaran'];
+    const MAX_SITE_PAGES = 16;
+    const MAX_ARTICLE_PAGES = 8;
+    const MAX_PARALLEL_PAGES = 4;
+    const SITEMAP_TIMEOUT = 4000;
+
+    const initialAssets = (() => {
         try { return JSON.parse(loader.dataset.assets || '[]'); } catch (error) { return []; }
     })();
+    const loaderOwnAssets = new Set();
+    loader.querySelectorAll('.home-loader__logo, .home-loader__sprite, .home-loader__contours').forEach((node) => {
+        if (node.src) loaderOwnAssets.add(node.src);
+    });
 
-    // Tampil minimal 4 detik + tahan 250 ms di 100%, lalu sapuan keluar ~1,85 detik.
-    const MIN_VISIBLE = 4000;
-    const HOLD_AT_FULL = 250;
-    const ASSET_TIMEOUT = 5000;
-    const LEAVE_MS = 1900;
+    let activeSession = null;
 
-    const start = performance.now();
-    const items = assets.map((src) => ({ src, state: 'pending' }));
-    items.push({ src: '', state: 'pending', font: true });
-
-    let failedCount = 0;
-    let lastShown = -1;
-    let rafId = 0;
-    let leaveScheduled = false;
-    let finished = false;
-    let holdTimer = 0;
-    let leaveTimer = 0;
-    let timeoutTimer = 0;
+    const isPublicPath = (pathname) => {
+        const clean = pathname.replace(/\/+$/, '') || '/';
+        if (clean === '/') return true;
+        if (clean === '/artikel' || /^\/artikel\/[^/]+$/.test(clean)) return true;
+        return /^\/(?:visi-misi|anggota|faq|karya|pendaftaran)$/.test(clean);
+    };
 
     // Kunci konten di belakang loader agar fokus keyboard dan pembaca layar tidak bocor.
-    // Dipanggil ulang setelah DOM selesai diparse karena nav/main ada setelah skrip ini.
-    const inerted = [];
-    const lockBackground = () => {
-        if (finished) return;
+    const lockBackground = (session) => {
+        if (session.finished) return;
         Array.from(document.body.children).forEach((node) => {
             if (node === loader || node.inert) return;
             if (/^(SCRIPT|STYLE|LINK|TEMPLATE|NOSCRIPT)$/.test(node.tagName)) return;
             node.inert = true;
-            inerted.push(node);
+            session.inerted.push(node);
         });
     };
-    const unlockBackground = () => {
-        inerted.forEach((node) => { node.inert = false; });
-        inerted.length = 0;
+    const unlockBackground = (session) => {
+        session.inerted.forEach((node) => { node.inert = false; });
+        session.inerted.length = 0;
     };
 
-    const readyCount = () => items.reduce((count, item) => count + (item.state === 'ok' ? 1 : 0), 0);
-    const allFailed = () => items.every((item) => item.state === 'fail');
-    const realPercent = () => {
-        if (allFailed()) return 0;
-        const effectiveTotal = Math.max(1, items.length - failedCount);
-        return (readyCount() / effectiveTotal) * 100;
-    };
-    const allResolved = () => items.every((item) => item.state !== 'pending');
-
-    const finishNow = () => {
-        if (finished) return;
-        finished = true;
-        window.cancelAnimationFrame(rafId);
-        window.clearTimeout(holdTimer);
-        window.clearTimeout(leaveTimer);
-        window.clearTimeout(timeoutTimer);
-        root.classList.remove('home-loader-pending', 'home-loader-lock');
-        loader.classList.remove('is-leaving');
-        loader.hidden = true;
-        unlockBackground();
+    const readyCount = (session) => session.items.reduce((count, item) => count + (item.state === 'ok' ? 1 : 0), 0);
+    const allFailed = (session) => session.items.length > 0 && session.items.every((item) => item.state === 'fail');
+    const allResolved = (session) => session.items.every((item) => item.state !== 'pending');
+    const realPercent = (session) => {
+        if (!session.items.length) return 100;
+        if (allFailed(session)) return 0;
+        const effectiveTotal = Math.max(1, session.items.length - session.failedCount);
+        return (readyCount(session) / effectiveTotal) * 100;
     };
 
-    const startLeave = () => {
-        if (finished) return;
-        const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (reduce) {
-            finishNow();
-            return;
-        }
-        loader.classList.add('is-leaving');
-        leaveTimer = window.setTimeout(finishNow, LEAVE_MS);
+    const settleItem = (session, item, state) => {
+        if (!item || item.state !== 'pending') return;
+        item.state = state;
+        if (state === 'fail') session.failedCount += 1;
     };
 
-    const scheduleLeave = () => {
-        if (leaveScheduled) return;
-        leaveScheduled = true;
-        holdTimer = window.setTimeout(startLeave, HOLD_AT_FULL);
-    };
-
-    const render = (now) => {
-        if (finished) return;
-        const elapsed = now - start;
-        // Angka mengikuti kesiapan aset nyata, tetapi tidak lebih cepat dari ritme minimum.
-        const pace = Math.min(1, elapsed / MIN_VISIBLE) * 100;
-        const value = Math.max(0, Math.min(100, Math.floor(Math.min(realPercent(), pace))));
-        if (value !== lastShown) {
-            lastShown = value;
-            loader.style.setProperty('--p', value + '%');
-            loader.style.setProperty('--pr', (value / 100).toFixed(4));
-            if (percent) percent.textContent = String(value);
-            if (bar) {
-                bar.setAttribute('aria-valuenow', String(value));
-                bar.setAttribute('aria-valuetext', value + ' persen');
-            }
-            if (status) {
-                status.textContent = value >= 100
-                    ? 'Beranda siap.'
-                    : 'Menyiapkan beranda, ' + value + ' persen.';
-            }
-        }
-        if (caption) {
-            caption.textContent = allFailed()
-                ? 'Aset tidak tersedia'
-                : (failedCount > 0 ? 'Sebagian aset tidak tersedia' : (value >= 100 ? 'Aset siap' : 'Memuat aset beranda'));
-        }
-        if (!leaveScheduled && elapsed >= MIN_VISIBLE && allResolved() && (value >= 100 || readyCount() === 0)) {
-            scheduleLeave();
-        }
-        if (!finished) rafId = requestAnimationFrame(render);
-    };
-
-    const probe = (item) => new Promise((resolve) => {
+    const probe = (session, item) => {
+        if (!item || item.state !== 'pending') return;
         if (item.font) {
             if (document.fonts && document.fonts.ready) {
-                document.fonts.ready.then(() => resolve('ok')).catch(() => resolve('fail'));
+                document.fonts.ready.then(() => settleItem(session, item, 'ok')).catch(() => settleItem(session, item, 'fail'));
             } else {
-                resolve('ok');
+                settleItem(session, item, 'ok');
             }
+            return;
+        }
+        if (item.kind === 'fetch') {
+            fetch(item.src, { credentials: 'same-origin' })
+                .then((response) => {
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+                    return response.text();
+                })
+                .then(() => settleItem(session, item, 'ok'))
+                .catch(() => settleItem(session, item, 'fail'));
             return;
         }
         const img = new Image();
@@ -302,45 +277,356 @@
         const done = (state) => {
             if (settled) return;
             settled = true;
-            resolve(state);
+            settleItem(session, item, state);
         };
-        img.onload = () => {
-            if (img.decode) img.decode().then(() => done('ok')).catch(() => done('ok'));
-            else done('ok');
-        };
+        // onload sudah menandakan gambar siap dipakai; decode() tidak ditunggu karena bisa menggantung di tab background.
+        img.onload = () => done('ok');
         img.onerror = () => done('fail');
         img.src = item.src;
         if (img.complete) {
             if (img.naturalWidth > 0) done('ok');
             else done('fail');
         }
-    });
-
-    const settleItem = (item, state) => {
-        if (item.state !== 'pending') return;
-        item.state = state;
-        if (state === 'fail') failedCount += 1;
     };
 
-    lockBackground();
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', lockBackground, { once: true });
+    const updateProgress = (session, value) => {
+        if (value === session.lastShown) return;
+        session.lastShown = value;
+        loader.style.setProperty('--p', value + '%');
+        loader.style.setProperty('--pr', (value / 100).toFixed(4));
+        if (percent) percent.textContent = String(value);
+        if (bar) {
+            bar.setAttribute('aria-valuenow', String(value));
+            bar.setAttribute('aria-valuetext', value + ' persen');
+        }
+        if (status) {
+            status.textContent = value >= 100
+                ? session.label.readyStatus
+                : session.label.progressPrefix + value + ' persen.';
+        }
+    };
+
+    const finishSession = (session) => {
+        if (session.finished) return;
+        session.finished = true;
+        window.clearInterval(session.timerId);
+        window.clearTimeout(session.holdTimer);
+        window.clearTimeout(session.leaveTimer);
+        window.clearTimeout(session.timeoutTimer);
+        if (activeSession === session) activeSession = null;
+        root.classList.remove('home-loader-pending', 'home-loader-lock');
+        loader.hidden = true;
+        unlockBackground(session);
+    };
+
+    const startLeave = (session) => {
+        if (session.finished) return;
+        if (reduceMotion) {
+            finishSession(session);
+            return;
+        }
+        // Keluar dari loading screen lewat transisi piksel: tutup penuh dulu, baru buka.
+        const pixel = window.SmagaPixel;
+        if (!pixel || typeof pixel.exitLoader !== 'function') {
+            finishSession(session);
+            return;
+        }
+        let covered = false;
+        const cover = () => {
+            if (covered) return;
+            covered = true;
+            finishSession(session);
+        };
+        session.leaveTimer = window.setTimeout(cover, session.timing.leaveMs);
+        const started = pixel.exitLoader({ dir: 1, onCovered: cover });
+        if (!started) cover();
+    };
+
+    const scheduleLeave = (session) => {
+        if (session.leaveScheduled) return;
+        session.leaveScheduled = true;
+        session.holdTimer = window.setTimeout(() => startLeave(session), session.timing.hold);
+    };
+
+    const render = (session, now) => {
+        if (session.finished) return;
+        const elapsed = now - session.start;
+        // Angka mengikuti kesiapan aset nyata, tetapi tidak lebih cepat dari ritme minimum dan tidak mundur
+        // saat aset halaman lain baru ditemukan.
+        const pace = Math.min(1, elapsed / session.timing.minVisible) * 100;
+        const real = Math.floor(Math.min(realPercent(session), pace));
+        const value = Math.max(session.lastShown, Math.max(0, Math.min(100, real)));
+        updateProgress(session, value);
+        if (caption) {
+            caption.textContent = allFailed(session)
+                ? 'Aset tidak tersedia'
+                : (session.failedCount > 0 ? 'Sebagian aset tidak tersedia' : (value >= 100 ? 'Aset siap' : session.label.caption));
+        }
+        if (!session.leaveScheduled && elapsed >= session.timing.minVisible && allResolved(session) && (value >= 100 || readyCount(session) === 0)) {
+            scheduleLeave(session);
+        }
+    };
+
+    // Fail-safe: aset lambat atau gagal tidak boleh menahan halaman; yang belum selesai dianggap gagal.
+    const armAssetTimeout = (session) => {
+        window.clearTimeout(session.timeoutTimer);
+        session.timeoutTimer = window.setTimeout(() => {
+            session.items.forEach((item) => {
+                if (item.kind !== 'html') settleItem(session, item, 'fail');
+            });
+        }, session.timing.assetTimeout);
+    };
+
+    const startSession = (opts) => {
+        if (activeSession) return activeSession;
+        const timing = opts.timing;
+        const items = (opts.assets || []).map((src) => ({ src, kind: 'image', state: 'pending' }));
+        items.push({ src: '', state: 'pending', font: true });
+
+        const session = {
+            timing,
+            label: opts.label,
+            items,
+            seen: new Set(items.map((item) => item.src).filter(Boolean)),
+            start: performance.now(),
+            finished: false,
+            leaveScheduled: false,
+            failedCount: 0,
+            lastShown: -1,
+            timerId: 0,
+            holdTimer: 0,
+            leaveTimer: 0,
+            timeoutTimer: 0,
+            inerted: [],
+        };
+        activeSession = session;
+
+        loader.hidden = false;
+        loader.removeAttribute('aria-hidden');
+        root.classList.add('home-loader-pending', 'home-loader-lock');
+        loader.style.setProperty('--p', '0%');
+        loader.style.setProperty('--pr', '0');
+        if (percent) percent.textContent = '0';
+        if (caption) caption.textContent = session.label.caption;
+        if (status) status.textContent = 'Menyiapkan ' + session.label.title + '.';
+        loader.setAttribute('aria-label', session.label.aria);
+        if (bar) {
+            bar.setAttribute('aria-label', 'Kesiapan aset ' + session.label.title);
+            bar.setAttribute('aria-valuenow', '0');
+            bar.setAttribute('aria-valuetext', '0 persen');
+        }
+        try { loader.focus({ preventScroll: true }); } catch (error) { try { loader.focus(); } catch (e) {} }
+
+        lockBackground(session);
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => lockBackground(session), { once: true });
+        }
+
+        items.forEach((item) => {
+            if (item.state === 'pending' && item.kind !== 'html') probe(session, item);
+        });
+
+        armAssetTimeout(session);
+        render(session, session.start);
+        // Timer (bukan rAF) agar progres tetap jalan meski tab sempat tidak aktif/tertutup sebentar.
+        session.timerId = window.setInterval(() => render(session, performance.now()), 50);
+        return session;
+    };
+
+    const collectAssets = (html, baseHref) => {
+        let base;
+        try { base = new URL(baseHref, location.href); } catch (error) { base = new URL(location.href); }
+        const found = new Map();
+        const add = (raw, kind) => {
+            if (raw == null) return;
+            const value = String(raw).trim();
+            if (!value || /^(?:data|blob|javascript):/i.test(value)) return;
+            let url;
+            try { url = new URL(value, base.href); } catch (error) { return; }
+            if (url.origin !== base.origin || !/^https?:$/.test(url.protocol)) return;
+            url.hash = '';
+            if (loaderOwnAssets.has(url.href)) return;
+            const key = kind + ':' + url.href;
+            if (!found.has(key)) found.set(key, { src: url.href, kind });
+        };
+        let doc = null;
+        try { doc = new DOMParser().parseFromString(html, 'text/html'); } catch (error) { doc = null; }
+        if (doc) {
+            doc.querySelectorAll('img[src]').forEach((el) => add(el.getAttribute('src'), 'image'));
+            doc.querySelectorAll('img[data-src]').forEach((el) => add(el.getAttribute('data-src'), 'image'));
+            doc.querySelectorAll('img[srcset], source[srcset]').forEach((el) => {
+                (el.getAttribute('srcset') || '').split(',').forEach((part) => {
+                    const candidate = part.trim().split(/\s+/)[0];
+                    if (candidate) add(candidate, 'image');
+                });
+            });
+            doc.querySelectorAll('[data-img]').forEach((el) => add(el.getAttribute('data-img'), 'image'));
+            doc.querySelectorAll('[data-member-img]').forEach((el) => add(el.getAttribute('data-member-img'), 'image'));
+            doc.querySelectorAll('video[poster]').forEach((el) => add(el.getAttribute('poster'), 'image'));
+            doc.querySelectorAll('link[rel="stylesheet"][href]').forEach((el) => add(el.getAttribute('href'), 'fetch'));
+            doc.querySelectorAll('script[src]').forEach((el) => add(el.getAttribute('src'), 'fetch'));
+        }
+        // URL gambar di dalam data JSON/skrip inline (mis. daftar coverflow beranda).
+        const plain = String(html || '').replace(/\\\//g, '/');
+        const imageRe = /https?:\/\/[^\s"'<>()]+?\.(?:jpe?g|png|gif|webp|avif|svg)(?:\?[^\s"'<>()]*)?/gi;
+        let match;
+        while ((match = imageRe.exec(plain)) !== null) add(match[0], 'image');
+        return Array.from(found.values());
+    };
+
+    const findArticlePages = (html, baseHref) => {
+        let base;
+        try { base = new URL(baseHref, location.href); } catch (error) { base = new URL(location.href); }
+        const links = [];
+        const plain = String(html || '').replace(/\\\//g, '/');
+        const re = /href=["']([^"'#]+)["']/gi;
+        let match;
+        while ((match = re.exec(plain)) !== null) {
+            try {
+                const url = new URL(match[1], base.href);
+                if (url.origin !== base.origin) continue;
+                if (/^\/artikel\/[^/]+$/.test(url.pathname.replace(/\/+$/, ''))) links.push(url.href);
+            } catch (error) {}
+        }
+        return links;
+    };
+
+    const addAssetItems = (session, assets) => {
+        let added = false;
+        (assets || []).forEach((asset) => {
+            if (!asset || !asset.src || session.seen.has(asset.src)) return;
+            session.seen.add(asset.src);
+            const item = { src: asset.src, kind: asset.kind === 'fetch' ? 'fetch' : 'image', state: 'pending' };
+            session.items.push(item);
+            probe(session, item);
+            added = true;
+        });
+        if (added) armAssetTimeout(session);
+    };
+
+    // Loading awal mencakup seluruh isi website: HTML semua menu publik + halaman artikel diambil,
+    // asetnya diekstrak lalu dimuat nyata sebelum situs ditampilkan.
+    const startSitePreload = (session) => {
+        const queue = [];
+        const queued = new Set();
+        let articleCount = 0;
+        let activeFetches = 0;
+
+        const enqueue = (raw, baseHref) => {
+            if (queued.size >= MAX_SITE_PAGES) return;
+            let url;
+            try { url = new URL(raw, baseHref || location.href); } catch (error) { return; }
+            if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) return;
+            if (!isPublicPath(url.pathname)) return;
+            url.hash = '';
+            if (queued.has(url.href)) return;
+            const isArticle = /^\/artikel\/[^/]+$/.test(url.pathname.replace(/\/+$/, ''));
+            if (isArticle) {
+                if (articleCount >= MAX_ARTICLE_PAGES) return;
+                articleCount += 1;
+            }
+            queued.add(url.href);
+            queue.push(url.href);
+        };
+
+        const fetchPage = (href) => {
+            const htmlItem = { kind: 'html', state: 'pending' };
+            session.items.push(htmlItem);
+            const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const abortTimer = window.setTimeout(() => {
+                try { if (controller) controller.abort(); } catch (error) {}
+            }, INITIAL_TIMING.fetchTimeout);
+            fetch(href, {
+                credentials: 'same-origin',
+                headers: { 'Accept': 'text/html,application/xhtml+xml' },
+                signal: controller ? controller.signal : undefined,
+            }).then((response) => {
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                const type = response.headers.get('content-type') || '';
+                if (type && !type.includes('text/html')) throw new Error('Bukan halaman HTML');
+                return response.text().then((html) => ({ html, finalUrl: response.url || href }));
+            }).then(({ html, finalUrl }) => {
+                window.clearTimeout(abortTimer);
+                if (session.finished) return;
+                settleItem(session, htmlItem, 'ok');
+                addAssetItems(session, collectAssets(html, finalUrl));
+                findArticlePages(html, finalUrl).forEach((link) => enqueue(link, finalUrl));
+            }).catch(() => {
+                window.clearTimeout(abortTimer);
+                settleItem(session, htmlItem, 'fail');
+            }).finally(() => {
+                activeFetches -= 1;
+                pump();
+            });
+        };
+
+        const pump = () => {
+            if (session.finished) return;
+            while (activeFetches < MAX_PARALLEL_PAGES && queue.length) {
+                activeFetches += 1;
+                fetchPage(queue.shift());
+            }
+        };
+
+        // Menu utama langsung diantrekan; sitemap menambahkan halaman artikel terbit.
+        SITE_PAGES.forEach((path) => enqueue(path));
+        pump();
+
+        const sitemapItem = { kind: 'html', state: 'pending' };
+        session.items.push(sitemapItem);
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const abortTimer = window.setTimeout(() => {
+            try { if (controller) controller.abort(); } catch (error) {}
+        }, SITEMAP_TIMEOUT);
+        fetch('/sitemap.xml', {
+            credentials: 'same-origin',
+            headers: { 'Accept': 'application/xml,text/xml' },
+            signal: controller ? controller.signal : undefined,
+        }).then((response) => {
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            return response.text();
+        }).then((xml) => {
+            window.clearTimeout(abortTimer);
+            if (session.finished) return;
+            settleItem(session, sitemapItem, 'ok');
+            const locs = String(xml || '').match(/<loc>([^<]+)<\/loc>/gi) || [];
+            locs.forEach((entry) => {
+                const value = entry.replace(/^<loc>/i, '').replace(/<\/loc>$/i, '').trim().replace(/&amp;/g, '&');
+                enqueue(value, location.href);
+            });
+            pump();
+        }).catch(() => {
+            window.clearTimeout(abortTimer);
+            // Sitemap hanya untuk menemukan halaman artikel (halaman juga ditemukan dari tautan menu);
+            // kegagalannya bukan aset hilang, jadi jangan dihitung gagal.
+            settleItem(session, sitemapItem, 'ok');
+            pump();
+        });
+    };
+
+    if (root.classList.contains('home-loader-pending')) {
+        const session = startSession({
+            timing: INITIAL_TIMING,
+            label: SITE_LABEL,
+            assets: initialAssets,
+        });
+        startSitePreload(session);
     }
-    root.classList.add('home-loader-lock');
-    try { loader.focus({ preventScroll: true }); } catch (error) { try { loader.focus(); } catch (e) {} }
-
-    items.forEach((item) => { probe(item).then((state) => settleItem(item, state)); });
-
-    // Fail-safe: aset lambat atau gagal tidak boleh menahan beranda; yang belum selesai dianggap gagal.
-    timeoutTimer = window.setTimeout(() => {
-        items.forEach((item) => settleItem(item, 'fail'));
-    }, ASSET_TIMEOUT);
-
-    render(start);
-    rafId = requestAnimationFrame(render);
 
     window.addEventListener('pageshow', (event) => {
-        if (event.persisted) finishNow();
+        if (!event.persisted) return;
+        const session = activeSession;
+        if (session) {
+            session.finished = true;
+            window.clearInterval(session.timerId);
+            window.clearTimeout(session.holdTimer);
+            window.clearTimeout(session.leaveTimer);
+            window.clearTimeout(session.timeoutTimer);
+            activeSession = null;
+            unlockBackground(session);
+        }
+        root.classList.remove('home-loader-pending', 'home-loader-lock');
+        loader.hidden = true;
     });
 })();
 </script>

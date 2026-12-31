@@ -650,7 +650,7 @@ Catatan: `lang/` wajib ikut ZIP rilis; lihat `AGENTS.md` bagian 10.1.
    - sitemap tetap 200 saat maintenance,
    - halaman publik 503 saat maintenance.
 5. **Tambahkan test bahwa favicon link ada di layout error**.
-6. **Tambahkan test bahwa file gambar fallback benar-benar ada**.
+6. **Tambahkan test bahwa file gambar fallback benar-benar ada**. `[SELESAI]` — `PublicSiteTest` memverifikasi file fallback artikel/karya.
 7. **Tambahkan panduan kontribusi** dan checklist rilis di `docs/`.
 8. **Aktifkan CSP bertahap** setelah inline script dipindahkan/nonce.
 9. **Optimasi gambar statis** (kompres `public/images` yang besar).

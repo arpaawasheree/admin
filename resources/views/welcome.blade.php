@@ -512,25 +512,7 @@ if (!function_exists('smaga_tone')) { function smaga_tone($tone) {
         : asset('images/logo-administrator.png');
 ?>
 
-<?php if ($isHome): ?>
-<script>
-(() => {
-    try {
-        // Tampil di setiap reload beranda; pengguna reduced-motion langsung melihat konten.
-        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const root = document.documentElement;
-        root.classList.add('home-loader-pending', 'home-loader-lock');
-        // Fallback darurat bila skrip loader di body tidak pernah berjalan.
-        window.setTimeout(() => {
-            if (!root.classList.contains('home-loader-pending')) return;
-            root.classList.remove('home-loader-pending', 'home-loader-lock');
-            const loader = document.getElementById('homeLoader');
-            if (loader) loader.hidden = true;
-        }, 8000);
-    } catch (error) {}
-})();
-</script>
-<?php endif; ?>
+@include('partials.home-loader-gate')
 
 <title><?= smaga_e($seoTitle) ?></title>
 <meta name="description" content="<?= smaga_e($seoDesc) ?>">
@@ -676,7 +658,7 @@ if (!function_exists('smaga_tone')) { function smaga_tone($tone) {
         .gallery-grid{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 18px;scrollbar-width:none}
         .gallery-grid::-webkit-scrollbar{display:none}
         .gallery-card{flex:0 0 min(360px,84%);scroll-snap-align:start;border-radius:22px;overflow:hidden;transition:transform .3s;min-height:0;background:transparent}
-        .gallery-card.reveal.in:hover{transform:translateY(-6px)}
+        .gallery-card:hover{transform:translateY(-6px)}
         .gallery-image{position:relative;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(140deg,#4fc3f7,#0288d1);border:0;width:100%;padding:0;cursor:pointer;display:block;text-align:left;color:inherit;font-family:var(--font);border-radius:22px}
         .gallery-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
         .gallery-placeholder{position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-align:center;padding:24px;z-index:1}
@@ -769,8 +751,11 @@ if (!function_exists('smaga_tone')) { function smaga_tone($tone) {
         .footer-meta{margin-top:34px;padding-top:16px;border-top:1px solid rgba(255,255,255,.15);display:flex;justify-content:space-between;color:rgba(255,255,255,.62);font-size:.7rem}
         .toast{position:fixed;left:50%;bottom:22px;z-index:120;transform:translate(-50%,22px);padding:.8rem 1rem;border-radius:999px;background:rgba(5,30,45,.92);color:#fff;font-size:.78rem;opacity:0;pointer-events:none;transition:.25s}
         .toast.show{transform:translate(-50%,0);opacity:1}
-        .reveal{opacity:0;transform:translateY(16px);transition:opacity .65s,transform .65s}
-        .reveal.in{opacity:1;transform:none}
+        /* Reveal aset (tersembunyi sejak paint pertama lalu naik bertahap saat piksel terbuka) diatur
+           oleh partial home-loader-gate + pixel-transition. Coverflow tidak dianimasikan ulang saat tiba. */
+        html.home-arrived .cover-slot[data-pos="center"] .cover-visual,
+        html.home-loader-pending .cover-slot[data-pos="center"] .cover-visual,
+        .cover-stage.is-settled .cover-slot[data-pos="center"] .cover-visual{animation:none}
         .lightbox{position:fixed;inset:0;z-index:200;background:rgba(2,22,34,.78);backdrop-filter:blur(16px);display:grid;place-items:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .25s;overflow:hidden;overscroll-behavior:contain}
         .lightbox.open{opacity:1;pointer-events:auto}
         .lightbox-panel{width:min(920px,100%);max-height:calc(100dvh - 48px);min-height:0;padding:14px;border-radius:28px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;overflow:hidden}
@@ -976,9 +961,8 @@ if (!function_exists('smaga_tone')) { function smaga_tone($tone) {
 </head>
 <body>
 
-<?php if ($isHome): ?>
-    @include('partials.home-loader')
-<?php endif; ?>
+@include('partials.home-loader', ['loaderPage' => $page])
+@include('partials.pixel-transition')
 
 <?php if ($page !== 'recruitment'): ?>
     @include('partials.public-nav')
@@ -1004,7 +988,7 @@ try {
     <!-- HERO -->
     <section class="section hero" id="beranda">
         <div class="wrap hero-grid">
-            <div class="hero-copy reveal">
+            <div class="hero-copy" data-rise-group>
                 <span class="eyebrow"><span class="eyebrow-dot"></span> <?= smaga_e($smagaCopy('home.hero.eyebrow', 'Jurnalistik × Desain Grafis × Programming')) ?></span>
                 <h1><?= smaga_e($smagaCopy('home.hero.title', 'Tempat siswa Smaga belajar dunia teknologi.')) ?></h1>
                 <p class="hero-sub"><?= smaga_e($smagaCopy('home.hero.description', 'Administrator adalah tempat siswa SMAGA mengeksplorasi ide, mengasah kreativitas, dan menciptakan sesuatu bersama melalui jurnalistik, desain grafis, dan programming.')) ?></p>
@@ -1060,7 +1044,7 @@ try {
     <!-- DIVISI -->
     <section class="section" id="divisi">
         <div class="wrap">
-            <div class="section-heading center reveal">
+            <div class="section-heading center reveal" data-rise-group>
                 <span class="section-kicker"><?= smaga_e($smagaCopy('home.divisions.eyebrow', '01 / THREE DIVISIONS')) ?></span>
                 <h2><?= smaga_e($smagaCopy('home.divisions.title', 'Tiga divisi menjadi satu kesatuan.')) ?></h2>
             </div>
@@ -1095,7 +1079,7 @@ try {
     <!-- GALERI -->
     <section class="section" id="galeri">
         <div class="wrap">
-            <div class="section-heading center reveal">
+            <div class="section-heading center reveal" data-rise-group>
                 <div><span class="section-kicker"><?= smaga_e($smagaCopy('home.gallery.eyebrow', 'GALERI')) ?></span><h2><?= smaga_e($smagaCopy('home.gallery.title', 'Jejak kegiatan yang membentuk Administrator.')) ?></h2></div>
             </div>
             <div class="filter-bar glass reveal gallery-filter" aria-label="Filter galeri">
@@ -1136,7 +1120,7 @@ try {
     <!-- SOROTAN KARYA (coverflow) -->
     <section class="section-sm" id="sorotan">
         <div class="wrap">
-            <div class="section-heading center reveal"><span class="section-kicker"><?= smaga_e($smagaCopy('home.spotlight.eyebrow', 'KARYA')) ?></span><h2><?= smaga_e($smagaCopy('home.spotlight.title', 'Beberapa Karya Administrator.')) ?></h2></div>
+            <div class="section-heading center reveal" data-rise-group><span class="section-kicker"><?= smaga_e($smagaCopy('home.spotlight.eyebrow', 'KARYA')) ?></span><h2><?= smaga_e($smagaCopy('home.spotlight.title', 'Beberapa Karya Administrator.')) ?></h2></div>
             <div class="cover-shell reveal">
                 <div class="cover-stage" id="coverStage">
                     <?php $spotN = count($spotlight); $spotInit = [[$spotN - 1, 'left', 'Foto sebelumnya'], [0, 'center', 'Perbesar foto'], [1, 'right', 'Foto berikutnya']]; ?>
@@ -1150,7 +1134,7 @@ try {
     </section>
 
     <?php if (!empty($testimonials)): ?>
-    <section class="section-sm"><div class="wrap"><div class="section-heading center reveal"><span class="section-kicker">TESTIMONI</span><h2>Kata mereka tentang <em>Administrator.</em></h2></div><?php $tCols = [array_slice($testimonials, 0, 2), array_slice($testimonials, 2, 2), array_slice($testimonials, 4, 2)]; $tDur = [24, 31, 27]; $tHide = ['', '', '']; ?>
+    <section class="section-sm"><div class="wrap"><div class="section-heading center reveal" data-rise-group><span class="section-kicker">TESTIMONI</span><h2>Kata mereka tentang <em>Administrator.</em></h2></div><?php $tCols = [array_slice($testimonials, 0, 2), array_slice($testimonials, 2, 2), array_slice($testimonials, 4, 2)]; $tDur = [24, 31, 27]; $tHide = ['', '', '']; ?>
 <div class="testi-cols reveal"><?php foreach ($tCols as $ci => $col): ?><div class="testi-col<?= $tHide[$ci] ?>" style="animation-duration:<?= (int)$tDur[$ci] ?>s"><?php for ($rep = 0; $rep < 2; $rep++): ?><?php foreach ($col as $t): $tParts = explode(' · ', $t['name']); ?><article class="testi-card"<?= $rep === 1 ? ' aria-hidden="true"' : '' ?>><div class="stars">★★★★★</div><p>"<?= smaga_e($t['text']) ?>"</p><div class="testi-who"><span class="testi-avatar"><?= smaga_e(mb_substr(trim($tParts[0]), 0, 1, 'UTF-8')) ?></span><span><strong><?= smaga_e(trim($tParts[0])) ?></strong><br><small class="muted"><?= smaga_e(trim($tParts[1] ?? '')) ?></small></span></div></article><?php endforeach; ?><?php endfor; ?></div><?php endforeach; ?></div></div></section>
     <?php endif; ?>
 
@@ -1158,7 +1142,7 @@ try {
     <!-- BLOG -->
     <section class="section-sm" id="blog">
         <div class="wrap">
-            <div class="section-heading center reveal"><span class="section-kicker">BLOG</span><h2>Tulisan <em>terbaru.</em></h2></div>
+            <div class="section-heading center reveal" data-rise-group><span class="section-kicker">BLOG</span><h2>Tulisan <em>terbaru.</em></h2></div>
             <div class="content-grid">
                 <?php foreach ($posts as $post): ?><article class="content-panel glass reveal"><span class="tiny-label"><?= smaga_e($post['date'] ?? '') ?></span><h2><?= smaga_e($post['title']) ?></h2><p><?= smaga_e($post['excerpt']) ?></p><?php if (($post['link'] ?? '#') !== '#'): ?><p><a class="btn btn-glass btn-small" href="<?= smaga_e($post['link']) ?>">Baca selengkapnya</a></p><?php endif; ?></article><?php endforeach; ?>
             </div>
@@ -1167,7 +1151,7 @@ try {
     <?php endif; ?>
 
 <?php elseif ($page === 'vision'): ?>
-    <section class="page-hero"><div class="wrap reveal in"><span class="section-kicker">VISI & MISI</span><h1><?= smaga_e($smagaCopy('vision.title', 'Bergerak dengan arah, berkarya dengan makna.')) ?></h1><p><?= smaga_e($smagaCopy('vision.description', 'Visi dan misi Administrator Smaga menjadi kompas untuk setiap cerita, visual, dan teknologi yang kami bangun bersama.')) ?></p></div></section>
+    <section class="page-hero"><div class="wrap" data-rise-group><span class="section-kicker">VISI & MISI</span><h1><?= smaga_e($smagaCopy('vision.title', 'Bergerak dengan arah, berkarya dengan makna.')) ?></h1><p><?= smaga_e($smagaCopy('vision.description', 'Visi dan misi Administrator Smaga menjadi kompas untuk setiap cerita, visual, dan teknologi yang kami bangun bersama.')) ?></p></div></section>
     <?php
     // FASE 3: kartu Visi/Misi + Pesan Ketua dari DB (markup/kelas identik).
     // Fallback per blok ke teks lama bila tidak ada baris tampil/error.
@@ -1186,7 +1170,7 @@ try {
     <section class="section-sm" style="padding-top:0"><div class="wrap"><div class="vm-grid"><div class="vm-col"><?php if ($vmMisi->isNotEmpty() || $vmChair): ?><?php foreach ($vmMisi as $vm): ?><article class="content-panel glass reveal vm-misi"><span class="section-kicker">MISI</span><h2><?= smaga_e($vm->headline) ?></h2><p><?= smaga_e($vm->body) ?></p></article><?php endforeach; ?><?php if ($vmChair): ?><article class="quote-card glass reveal vm-quote"><span class="quote-mark">"</span><span class="section-kicker">PESAN KETUA UMUM</span><p class="quote-text"><?= smaga_e($vmChair->quote) ?></p><div class="quote-by"><span class="quote-avatar"><?= smaga_e($vmInit) ?></span><span><strong><?= smaga_e($vmChair->name) ?></strong><br><small class="muted"><?= smaga_e($vmChair->title) ?></small></span></div></article><?php endif; ?><?php else: ?><article class="content-panel glass reveal vm-misi"><span class="section-kicker">MISI</span><h2>Belajar, berproses, lalu membagikan dampak.</h2><p>Mengembangkan kemampuan jurnalistik, desain grafis, programming, dan dokumentasi melalui praktik; membiasakan kolaborasi lintas divisi; serta menjaga integritas dalam setiap karya.</p></article><!-- TODO: pastikan kutipan Ketua Umum di bawah sudah disetujui yang bersangkutan. --><article class="quote-card glass reveal vm-quote"><span class="quote-mark">"</span><span class="section-kicker">PESAN KETUA UMUM</span><p class="quote-text">Administrator bukan hanya tentang siapa yang paling mahir. Ini tentang bagaimana kita bertumbuh bersama, berani mencoba, dan meninggalkan karya yang berarti bagi Smaga.</p><div class="quote-by"><span class="quote-avatar">MF</span><span><strong>Muhammad Farras</strong><br><small class="muted">Ketua Umum Administrator Smaga · Periode 2026/2027</small></span></div></article><?php endif; ?></div><div class="vm-col"><?php if ($vmVisi->isNotEmpty()): ?><?php $vmN = 0; foreach ($vmVisi as $vm): $vmN++; ?><article class="content-panel glass reveal vm-visi"><span class="vm-num" aria-hidden="true"><?= sprintf('%02d', $vmN) ?></span><span class="section-kicker">VISI</span><h2><?= smaga_e($vm->headline) ?></h2><p><?= smaga_e($vm->body) ?></p></article><?php endforeach; ?><?php else: ?><article class="content-panel glass reveal vm-visi"><span class="vm-num" aria-hidden="true">01</span><span class="section-kicker">VISI</span><h2>Menjadi ruang tumbuh kreatif yang adaptif dan berdampak.</h2><p>Membangun generasi yang mampu menyampaikan gagasan dengan jernih, menciptakan karya yang relevan, dan menggunakan teknologi untuk menjawab kebutuhan nyata di lingkungan sekolah.</p></article><?php endif; ?></div></div></div></section>
 
 <?php elseif ($page === 'members'): ?>
-    <section class="page-hero"><div class="wrap reveal in"><span class="section-kicker">ANGGOTA</span><h1><?= smaga_e($smagaCopy('members.title', 'Orang-orang di balik setiap karya.')) ?></h1><p><?= smaga_e($smagaCopy('members.description', 'Kenali anggota Administrator Smaga yang menghidupkan informasi, kreativitas, dan teknologi di sekolah.')) ?></p>
+    <section class="page-hero"><div class="wrap" data-rise-group><span class="section-kicker">ANGGOTA</span><h1><?= smaga_e($smagaCopy('members.title', 'Orang-orang di balik setiap karya.')) ?></h1><p><?= smaga_e($smagaCopy('members.description', 'Kenali anggota Administrator Smaga yang menghidupkan informasi, kreativitas, dan teknologi di sekolah.')) ?></p>
     <section class="section-sm"><div class="wrap"><div style="text-align:center;margin-bottom:18px"><span class="batch-title">ANGKATAN <?= smaga_e($members[0]['batch'] ?? '17') ?> · <?= count($members) ?> ANGGOTA</span></div><div class="member-filter reveal">
                 <div class="filter-bar glass" role="group" aria-label="Filter divisi anggota">
                     <button class="filter-btn m-filter active" type="button" data-division="all">Semua</button>
@@ -1211,7 +1195,7 @@ try {
                 else $orgDiv[$m['division']][] = $m;
             }
             ?>
-            <div class="section-heading center reveal" style="margin-top:44px"><span class="section-kicker">STRUKTUR</span><h2>Bagan <em>pengurus.</em></h2></div>
+            <div class="section-heading center reveal" data-rise-group style="margin-top:44px"><span class="section-kicker">STRUKTUR</span><h2>Bagan <em>pengurus.</em></h2></div>
             <div class="org-chart reveal">
                 <div class="org-tier"><span class="tiny-label">PIMPINAN</span><div class="focus-list"><?php foreach ($orgLead as $m): ?><span><?= smaga_e($m['name']) ?> · <?= smaga_e($m['role']) ?></span><?php endforeach; ?></div></div>
                 <div class="org-tier"><span class="tiny-label">PENGURUS INTI</span><div class="focus-list"><?php foreach ($orgCore as $m): ?><span><?= smaga_e($m['name']) ?> · <?= smaga_e($m['role']) ?></span><?php endforeach; ?></div></div>
@@ -1221,7 +1205,7 @@ try {
     </div></section>
 
 <?php elseif ($page === 'faq'): ?>
-    <section class="page-hero"><div class="wrap reveal in"><span class="section-kicker">TANYA JAWAB</span><h1><?= smaga_e($smagaCopy('faq.title', 'Ruang untuk bertanya dan menyampaikan.')) ?></h1><p><?= smaga_e($smagaCopy('faq.description', 'Temukan jawaban singkat tentang Administrator, atau kirimkan aspirasi secara anonim dan rahasia.')) ?></p></div></section>
+    <section class="page-hero"><div class="wrap" data-rise-group><span class="section-kicker">TANYA JAWAB</span><h1><?= smaga_e($smagaCopy('faq.title', 'Ruang untuk bertanya dan menyampaikan.')) ?></h1><p><?= smaga_e($smagaCopy('faq.description', 'Temukan jawaban singkat tentang Administrator, atau kirimkan aspirasi secara anonim dan rahasia.')) ?></p></div></section>
     <section class="section-sm"><div class="wrap faq-layout"><div class="faq-list"><?php foreach ($faqs as $faq): ?><details class="faq-item glass reveal"><summary><?= smaga_e($faq['q']) ?></summary><p><?= smaga_e($faq['a']) ?></p></details><?php endforeach; ?></div><form class="aspiration content-panel glass reveal" id="aspirationForm" action="<?= route('aspirasi.store') ?>" method="post"><span class="section-kicker">KOTAK ASPIRASI</span><h2>Suaramu tetap aman.</h2><p class="muted">Tidak perlu nama, email, atau akun. Tulis pesan yang ingin kamu sampaikan kepada Administrator.</p><label class="sr-only" for="aspirationMessage">Isi aspirasi</label><textarea id="aspirationMessage" name="message" required minlength="10" maxlength="1000" placeholder="Tulis aspirasi atau pertanyaanmu di sini (min. 10 karakter)..."></textarea><input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="privacy-note"><strong>100% anonim</strong><span>Pesan ini tidak meminta atau menampilkan identitas pribadi.</span></p><p class="form-status" id="aspirationStatus" role="status" aria-live="polite"></p><button class="btn btn-primary" type="submit" id="aspirationSubmit">Kirim aspirasi <span aria-hidden="true">→</span></button></form></div></section>
 
 <?php elseif ($page === 'works'): ?>
@@ -1236,14 +1220,14 @@ try {
 
     <section class="portfolio-hero" aria-labelledby="portfolioHeroTitle">
         <div class="wrap">
-            <div class="portfolio-hero-shell glass reveal">
+            <div class="portfolio-hero-shell glass">
                 <span class="portfolio-gridlines" aria-hidden="true"></span>
-                <div class="portfolio-hero-copy">
+                <div class="portfolio-hero-copy" data-rise-group>
                     <span class="section-kicker">KARYA &amp; ARTIKEL</span>
                     <h1 id="portfolioHeroTitle">Dari ide, <em>jadi karya.</em></h1>
                     <p>Jelajahi hasil kerja divisi Jurnalistik, Desain Grafis, dan Programming — termasuk artikel yang ditulis anggota Administrator Smaga.</p>
                 </div>
-                <div class="portfolio-hero-data" aria-label="Ringkasan jumlah konten">
+                <div class="portfolio-hero-data" aria-label="Ringkasan jumlah konten" data-rise>
                     <div><strong><?= count($works) ?></strong><span>KARYA</span></div>
                     <div><strong><?= $articles->count() ?></strong><span>ARTIKEL</span></div>
                     <div><strong>3</strong><span>DIVISI</span></div>
@@ -1386,9 +1370,9 @@ try {
         }
     </style>
     <section class="section-sm"><div class="wrap rec-wrap-pad">
-        <div class="section-heading center reveal in"><span class="section-kicker">PENDAFTARAN</span><h1>Gabung <em>Administrator.</em></h1></div>
+        <div class="section-heading center reveal" data-rise-group><span class="section-kicker">PENDAFTARAN</span><h1>Gabung <em>Administrator.</em></h1></div>
         <?php if ($recOpen): ?>
-        <form class="content-panel glass reveal in" id="recForm" action="<?= route('recruitment.store') ?>" method="post" style="max-width:720px;margin:0 auto">
+        <form class="content-panel glass reveal" id="recForm" action="<?= route('recruitment.store') ?>" method="post" style="max-width:720px;margin:0 auto">
             <div id="recFields">
             <?php foreach ($recQuestions as $rq): ?>
                 <div style="margin-bottom:16px">
@@ -1581,12 +1565,8 @@ try {
         return true;
     };
 
-    // Reveal + transisi cascade (kartu muncul berurutan dari bawah)
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .1 });
-    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-    document.querySelectorAll('.member-grid,.gallery-grid,.testi-col,.works-page-grid,.faq-list').forEach(grid => {
-        [...grid.children].forEach((child, idx) => { child.style.transitionDelay = Math.min(idx * 70, 560) + 'ms'; });
-    });
+    // Reveal aset (naik + stagger) diatur oleh mesin piksel; di sini cukup status "tiba" untuk counter & coverflow.
+    const arriving = document.documentElement.classList.contains('home-arrived') || document.documentElement.classList.contains('home-loader-pending') || window.__smagaPixelArrival !== undefined;
 
     // Scrollspy
     const links = [...document.querySelectorAll('#desktopNav a[href^="#"]')];
@@ -1622,7 +1602,7 @@ try {
     const covDots = document.getElementById('coverDots');
     const escapeHtml = (s) => String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     let covIdx = 0, covTimer = null, covDir = 1;
-    const covGo = (n, dir) => { covDir = dir >= 0 ? 1 : -1; covIdx = (n + covSrc.length) % covSrc.length; if (covStage) covStage.style.setProperty('--covdir', (covDir * 70) + 'px'); covRender(); covAuto(); };
+    const covGo = (n, dir) => { covDir = dir >= 0 ? 1 : -1; covIdx = (n + covSrc.length) % covSrc.length; if (covStage) { covStage.classList.remove('is-settled'); covStage.style.setProperty('--covdir', (covDir * 70) + 'px'); } covRender(); covAuto(); };
     const covFill = (slot, d) => {
         const img = d.image || '';
         slot.innerHTML = '<span class="cover-visual">' + (img ? '<img src="' + img.replace(/"/g, '') + '" alt="' + escapeHtml(d.title) + '" loading="lazy" decoding="async" onload="var ph=this.parentNode.querySelector(\'.cover-ph\');if(ph)ph.style.display=\'none\'" onerror="this.style.display=\'none\'">' : '')
@@ -1654,6 +1634,8 @@ try {
     };
     const covAuto = () => { clearInterval(covTimer); if (covSrc.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) covTimer = setInterval(() => covGo(covIdx + 1, 1), 6000); };
     if (covStage) {
+        // Arrival dari loading/wipe: tampilkan slide awal tanpa animasi coverIn; animasi kembali saat pengguna berpindah.
+        if (arriving) covStage.classList.add('is-settled');
         [...covStage.querySelectorAll('.cover-slot')].forEach(slot => slot.addEventListener('click', () => {
             const pos = slot.dataset.pos, d = slot._d;
             if (!d) return;
@@ -2039,10 +2021,10 @@ try {
         applyPortfolioFilter(initialFilter, '');
     }
 
-    // Statistik hitung naik (hormati reduced-motion).
+    // Statistik hitung naik (hormati reduced-motion). Saat tiba dari transisi, angka langsung final.
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const counters = document.querySelectorAll('[data-countup]');
-    if (counters.length && 'IntersectionObserver' in window && !reduceMotion) {
+    if (counters.length && 'IntersectionObserver' in window && !reduceMotion && !arriving) {
         const cio = new IntersectionObserver(entries => entries.forEach(entry => {
             if (!entry.isIntersecting) return;
             cio.unobserve(entry.target);
@@ -2059,6 +2041,8 @@ try {
     } else {
         counters.forEach(el => { el.textContent = el.dataset.countup || '0'; });
     }
+
+    document.documentElement.classList.remove('home-arrived');
 
     // Filter anggota (divisi + angkatan).
     const mFilters = [...document.querySelectorAll('.m-filter')];

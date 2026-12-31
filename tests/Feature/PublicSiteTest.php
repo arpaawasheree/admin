@@ -55,7 +55,7 @@ test('public navigation and carousel controls are rendered accessibly', function
     $this->get('/anggota')->assertOk()->assertDontSee('href="/artikel"', false);
 });
 
-test('loading screen beranda hanya tampil di beranda dan memakai aset lokal', function () {
+test('loading screen awal tersedia di semua halaman publik dan transisi antar-menu memakai piksel', function () {
     $response = $this->get('/');
     $response->assertOk()
         ->assertSee('id="homeLoader"', false)
@@ -64,14 +64,34 @@ test('loading screen beranda hanya tampil di beranda dan memakai aset lokal', fu
         ->assertSee('role="progressbar"', false)
         ->assertSee('role="dialog"', false)
         ->assertSee('data-loader-caption', false)
+        ->assertSee('Memuat aset website', false)
         ->assertSee('home-loader-pending', false)
-        // Loader tampil di setiap reload beranda, jadi tidak boleh ada penanda sesi.
+        ->assertSee('id="smagaPixelTransition"', false)
+        ->assertSee('smagaPixelHandoff', false)
+        ->assertSee('__smagaPixelEngine', false)
+        ->assertSee('__smagaSiteLoader', false)
+        // Tanpa penanda sesi: loading awal muncul saat masuk, transisi menu memakai overlay piksel.
         ->assertDontSee('smaga_home_loader_seen', false)
-        ->assertDontSee('sessionStorage', false);
+        ->assertDontSee('home-wipe-out', false)
+        ->assertDontSee('smagaWipe', false)
+        ->assertDontSee('is-wipe', false);
 
+    // Halaman menu lain juga bisa menjadi pintu masuk pertama dan memakai gate + piksel yang sama.
     $this->get('/karya')
         ->assertOk()
-        ->assertDontSee('id="homeLoader"', false);
+        ->assertSee('id="homeLoader"', false)
+        ->assertSee('data-loader-page="works"', false)
+        ->assertSee('id="smagaPixelTransition"', false)
+        ->assertSee('smaga-pixel-prepaint', false)
+        ->assertSee('__smagaSiteLoader', false)
+        ->assertSee('back_forward', false)
+        ->assertDontSee('home-wipe-out', false);
+
+    $this->get('/visi-misi')
+        ->assertOk()
+        ->assertSee('id="homeLoader"', false)
+        ->assertSee('data-loader-page="vision"', false)
+        ->assertSee('back_forward', false);
 
     expect(is_file(public_path('images/gemini-svg.svg')))->toBeTrue()
         ->and(is_file(public_path('images/Sprite-0001 (1).gif')))->toBeTrue();
@@ -322,6 +342,8 @@ test('halaman publik bebas lorem ipsum dan gambar hilang memakai placeholder', f
 });
 
 test('artikel dengan gambar yang tidak tersedia memakai gambar fallback yang ada', function () {
+    $this->withoutVite();
+
     Article::create([
         'title' => 'Artikel Gambar Hilang',
         'slug' => 'artikel-gambar-hilang',
@@ -340,6 +362,8 @@ test('artikel dengan gambar yang tidak tersedia memakai gambar fallback yang ada
     $this->get('/artikel/artikel-gambar-hilang')->assertOk()
         ->assertSee('images/karya/karya-jn.jpg')
         ->assertDontSee('article-images/hilang.jpg');
+
+    expect(is_file(public_path('images/karya/karya-jn.jpg')))->toBeTrue();
 });
 
 test('halaman publik menjaga viewport, breakpoint responsif, dan prefers-reduced-motion', function () {

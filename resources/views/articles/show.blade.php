@@ -128,7 +128,7 @@
 
 <div class="article-shell {{ count($toc) ? '' : 'no-toc' }}">
     <div class="article-main">
-        <article class="article-body">
+        <article class="article-body" data-reveal>
             {!! $bodyHtml !!}
         </article>
 
@@ -192,7 +192,7 @@
 
 @if($related->isNotEmpty())
     <section aria-labelledby="relatedTitle">
-        <div class="section-head">
+        <div class="section-head" data-reveal>
             <h2 id="relatedTitle">Artikel terkait</h2>
             <a href="{{ route('works', ['filter' => 'artikel']) }}">Lihat semua →</a>
         </div>
