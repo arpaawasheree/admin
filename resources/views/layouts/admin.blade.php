@@ -269,6 +269,7 @@
         }
         @media(prefers-reduced-motion:reduce){*{animation:none !important;transition-duration:.01ms !important}html{scroll-behavior:auto}}
     </style>
+    @stack('styles')
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -293,6 +294,7 @@
         <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
         <symbol id="i-badge" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.5 17c.6-2 2-3 3.5-3s2.9 1 3.5 3"/><path d="M14.5 9h5M14.5 13h5"/></symbol>
         <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9"/><path d="M10 13h4"/></symbol>
+        <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></symbol>
     </defs>
 </svg>
 <div class="shell">
@@ -302,6 +304,7 @@
         <nav>
             @if(auth()->user()?->hasPermission('dashboard.view'))<a href="{{ route('dashboard.index') }}" data-nav="dashboard"><svg class="ic"><use href="#i-grid"/></svg><span class="lbl">Dashboard</span></a>@endif
             @if(auth()->user()?->hasPermission('dashboard.view'))<a href="{{ route('dashboard.miscellaneous.index') }}" data-nav="miscellaneous"><svg class="ic"><use href="#i-grid"/></svg><span class="lbl">Miscellaneous</span></a>@endif
+            @if(auth()->user()?->hasPermission('music.view'))<a href="{{ route('dashboard.music.index') }}" data-nav="music"><svg class="ic"><use href="#i-music"/></svg><span class="lbl">Musik</span></a>@endif
             @if(auth()->user()?->hasPermission('members.view'))<a href="{{ route('dashboard.members.index') }}" data-nav="members"><svg class="ic"><use href="#i-badge"/></svg><span class="lbl">Anggota</span></a>@endif
             @if(auth()->user()?->hasPermission('users.view'))<a href="{{ route('dashboard.users.index') }}" data-nav="users"><svg class="ic"><use href="#i-users"/></svg><span class="lbl">Akun &amp; Level</span></a>@endif
             @if(auth()->user()?->hasPermission('roles.view'))<a href="{{ route('dashboard.roles.index') }}" data-nav="roles"><svg class="ic"><use href="#i-shield"/></svg><span class="lbl">Hak Akses</span></a>@endif
@@ -521,11 +524,14 @@
         bellDrop.hidden = !open;
         bellBtn.setAttribute('aria-expanded', String(open));
     }
+    const canBadgeInbox = @json(auth()->user()?->hasPermission('inbox.view') ?? false);
+    const canBadgeRecruitment = @json(auth()->user()?->hasPermission('recruitment.view') ?? false);
     async function refreshBadges() {
         try {
+            // Jangan memanggil endpoint badge yang tidak diizinkan agar tidak memicu 403 di konsol.
             const [a, r] = await Promise.all([
-                get('{{ route('dashboard.inbox.aspirasi') }}?filter=unread&per_page=1').catch(() => null),
-                get('{{ route('dashboard.recruitment.unread') }}').catch(() => null),
+                canBadgeInbox ? get('{{ route('dashboard.inbox.aspirasi') }}?filter=unread&per_page=1').catch(() => null) : null,
+                canBadgeRecruitment ? get('{{ route('dashboard.recruitment.unread') }}').catch(() => null) : null,
             ]);
             const na = a && a.data ? (a.data.total ?? 0) : 0;
             const nr = r && r.data ? (r.data.total ?? 0) : 0;
@@ -616,5 +622,10 @@
 })();
 </script>
 @stack('scripts')
+@auth
+    @if(auth()->user()->hasPermission('music.view'))
+        @include('partials.music-player', ['area' => 'dashboard'])
+    @endif
+@endauth
 </body>
 </html>

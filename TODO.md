@@ -48,9 +48,11 @@ Status: `[TERBUKA]`, `[DIAGNOSIS]`, `[SEBAGIAN]`, `[USULAN]`.
 | P2 | Article Studio fase 1: halaman buat/edit artikel mandiri (bukan modal) | `[SELESAI]` (16 Des 2026, sudah deploy) |
 | P1 | Autosave, working copy, dan revisi artikel | `[TERBUKA]` (rencana: `docs/BETA-2.0-CONTENT-MANAGEMENT-IMPLEMENTATION.md`) |
 | P2 | Update GitHub 22 Des 2026 (Misc, `show_soon`, redesign) belum di-deploy | `[TERBUKA]` (lihat `DEVELOPMENT_LOG.md` §21) |
-| P2 | Migration lokal baru (`show_soon`, `miscellaneous_apps`) belum dijalankan | `[TERBUKA]` (MySQL XAMPP lokal mati; backup DB dulu sebelum migrate) |
-| P2 | Runtime PHP terisolasi + verifikasi `ZipArchive` untuk aplikasi Miscellaneous | `[TERBUKA]` (aplikasi PHP sengaja belum dapat diaktifkan/disajikan) |
+| P2 | Migration lokal baru (`show_soon`, `miscellaneous_apps`, `add_music_permissions`) belum dijalankan | `[SELESAI - lokal]` (30 Des 2026; backup `database/backups/pre-migrate-20261230-115830.sql`, `migrate --force` sukses; produksi belum) |
+| P2 | Runtime PHP terisolasi + verifikasi `ZipArchive` untuk aplikasi Miscellaneous | `[TERBUKA]` (aplikasi PHP sengaja tidak dapat diaktifkan/disajikan/diunduh; `ZipArchive` tersedia di lokal dan dipakai upload/unduh ZIP, tetap cek ekstensi di produksi) |
 | P2 | Loading screen beranda gaya referensi Endfield (tampil tiap reload, ~6 dtk, palet biru + kontur peta lokal + logo transparan `#D1D1D1` + gauge sprite di atas garis yang mengikuti ujung bar di desktop & mobile) | `[SELESAI - lokal]` (27 Des 2026; lihat `DEVELOPMENT_LOG.md` bagian 22-24; belum deploy) |
+| P2 | Music Player Beta 2.0 (addon mandiri publik + dashboard, kelola lagu, permission musik) | `[SELESAI - lokal, belum deploy]` (28 Des 2026; lihat `DEVELOPMENT_LOG.md` bagian 25; migration musik sudah jalan di lokal 30 Des 2026) |
+| P2 | Miscellaneous: perbaikan bug tabel/CSS global, iframe fullscreen, badge tipe, unduh HTML (bukan PHP), YouTube/terintegrasi, sampel `contoh-gameboy` | `[SELESAI - lokal, belum deploy]` (30 Des 2026; lihat `DEVELOPMENT_LOG.md` bagian 26; perlu verifikasi `ZipArchive` dan visual di produksi) |
 
 ---
 
@@ -620,8 +622,21 @@ Catatan: `lang/` wajib ikut ZIP rilis; lihat `AGENTS.md` bagian 10.1.
   `2026_12_22_000001_create_miscellaneous_apps_table`. Backup DB lalu
   `php artisan migrate --force` saat MySQL lokal dinyalakan.
 
----
+### 4.15 Music Player Beta 2.0 (28 Desember 2026)
 
+**Status: `[SELESAI - lokal, belum deploy]`.** Detail: `docs/MUSIC_PLAYER_*.md` dan `DEVELOPMENT_LOG.md` bagian 25.
+
+- Addon mandiri `addons/music-player` (React + Shadow DOM + CSS `?inline`, satu `DocumentHost` + satu `HTMLAudioElement`) dipasang di beranda, halaman statis (kecuali pendaftaran), artikel, dan dashboard untuk pengguna `music.view`. Host hanya mounting point, config `MusicPlayerHost`, dan adapter data `resources/js/music-player/source.js`.
+- Permission `music.view` (Developer, Penanggung Jawab, Member) dan `music.manage` (Developer, Penanggung Jawab); migration idempoten `2026_12_28_000001_add_music_permissions`; `LevelAccessSeeder` memuat 25 izin Developer.
+- Library beta privat di `data/music` (`tracks.json` + `audio/` + `covers/`) lewat kontrak `MusicLibrary`/`JsonMusicLibrary` (lock + tulis atomic), tanpa tabel database. Audio divalidasi ekstensi + MIME (MP3/M4A/OGG/WAV); cover di-decode ulang GD (JPEG/PNG/WebP, maks 2 MB/4096x4096/16 MP, SVG ditolak). Streaming Range 206 dengan `nosniff` dan `private, no-store`.
+- Visibilitas: publik = `published` + `show_public`; katalog player dashboard = bukan `archived` + `show_dashboard`; halaman kelola = semua lagu + `can_manage`. Endpoint dipisah: `/dashboard/music/tracks` dan `/dashboard/music/library`.
+- Halaman `/dashboard/music`: CRUD, unggah audio/cover, lirik LRC, urutan, status, penempatan, preview, durasi otomatis dari metadata browser (dapat disunting). Member hanya melihat dan memutar; tombol mutasi tidak dirender untuk Member. Mutasi memanggil `SmagaMusicPlayer.refresh()`; hapus lagu melepas lagu aktif dan menghentikan audio.
+- Perbaikan sampingan: `refreshBadges()` layout admin tidak memanggil endpoint inbox/recruitment untuk pengguna tanpa izin (menghilangkan 403 di konsol Member).
+- Verifikasi: `MusicTest` 6 passed (108 assertions), `LevelAccessTest` 20 passed (754 assertions), `PublicSiteTest` 13 passed (127 assertions), full suite **142 passed (1599 assertions)**; `npm run build` sukses; Edge/CDP 9/9 skenario lulus (0 error, 0 HTTP >= 400, 0 request gagal).
+- Deploy: backup DB, pastikan `data/music` writable dan di luar `public/`, jalankan `php artisan migrate --force` (termasuk migration musik), `php artisan optimize`, sertakan `public/build`; jangan unggah `.env`, `storage/`, `public/storage`, `public/.user.ini`; jangan menimpa `data/music` saat deploy. Setelah deploy, uji tambah/putar/hapus lagu uji dengan akun Developer/PJ/Member lalu bersihkan.
+- Lanjutan (belum dikerjakan): library Supabase, repeat mode, playlist multi-daftar, verifikasi beban multi-admin, transkode audio (keputusan terpisah). **Belum di-deploy.**
+
+---
 
 ## 5. P3 - Usulan (belum tentu dikerjakan)
 
@@ -634,7 +649,7 @@ Catatan: `lang/` wajib ikut ZIP rilis; lihat `AGENTS.md` bagian 10.1.
    - sitemap tetap 200 saat maintenance,
    - halaman publik 503 saat maintenance.
 5. **Tambahkan test bahwa favicon link ada di layout error**.
-6. **Tambahkan test bahwa file gambar fallback benar-benar ada**.
+6. **Tambahkan test bahwa file gambar fallback benar-benar ada**. `[SELESAI]` — `PublicSiteTest` memverifikasi file fallback artikel/karya.
 7. **Tambahkan panduan kontribusi** dan checklist rilis di `docs/`.
 8. **Aktifkan CSP bertahap** setelah inline script dipindahkan/nonce.
 9. **Optimasi gambar statis** (kompres `public/images` yang besar).
@@ -657,28 +672,32 @@ Catatan: `lang/` wajib ikut ZIP rilis; lihat `AGENTS.md` bagian 10.1.
    - `public/.user.ini`
 4. Jalankan test lokal:
    - `php artisan route:clear` dulu (hindari cache route stale),
+   - `php artisan test --filter=MusicTest`
    - `php artisan test --filter=PublicSiteTest`
    - `php artisan test --filter=SitemapTest`
-   - `php artisan test` (target: 136 passed, 0 gagal)
+   - `php artisan test` (target: 142 passed, 0 gagal)
 5. Build asset:
    - `npm run build`
-   - pastikan `public/build/manifest.json` ada.
+   - pastikan `public/build/manifest.json` ada dan memuat entry `addons/music-player/src/host.jsx` serta `resources/js/music-admin.jsx`.
 6. Cek sintaks file yang diubah:
    - `php -l <file>`
-7. Deploy.
-8. Di produksi:
+7. Pastikan folder `data/music` ada di luar `public/`, dapat ditulis user PHP, dan tidak ikut tertimpa isi library saat deploy (sertakan `data/music/.gitkeep`).
+8. Deploy.
+9. Di produksi:
    - `php artisan migrate --force` (WAJIB bila belum: update 22 Des 2026
      membawa `2026_12_17_000001_add_show_soon_to_works_table` dan
-     `2026_12_22_000001_create_miscellaneous_apps_table`; backup DB dulu),
+     `2026_12_22_000001_create_miscellaneous_apps_table`; Music Player
+     membawa `2026_12_28_000001_add_music_permissions`; backup DB dulu),
    - `php artisan optimize`,
    - `php artisan storage:link` (hanya jika perlu),
    - cek `/up`,
    - cek login,
    - cek gambar,
    - cek sitemap,
-   - cek halaman error/maintenance.
-9. Catat perubahan di `DEVELOPMENT_LOG.md`.
-10. Perbarui `TODO.md` (tandai item selesai).
+   - cek halaman error/maintenance,
+   - cek `/musik/tracks` (JSON 200) dan alur tambah/putar/hapus lagu uji di `/dashboard/music` dengan akun Developer/PJ/Member (lalu bersihkan data uji).
+10. Catat perubahan di `DEVELOPMENT_LOG.md`.
+11. Perbarui `TODO.md` (tandai item selesai).
 
 ---
 
@@ -696,6 +715,7 @@ Catatan: `lang/` wajib ikut ZIP rilis; lihat `AGENTS.md` bagian 10.1.
 - Jangan mengubah layout desktop saat memperbaiki mobile.
 - Jangan menghapus tabel/data tanpa backup.
 - Jangan menaruh password/kredensial di dokumentasi atau kode.
+- Jangan memindahkan file musik ke `public/` atau `storage/app/public`, dan jangan menimpa folder `data/music` saat deploy.
 
 ---
 
@@ -719,4 +739,4 @@ Sebuah pekerjaan dianggap selesai jika:
 - Tampil di **setiap reload** beranda (tanpa `sessionStorage`), durasi total ~6,1-6,7 dtk (min 4000 ms + tahan 250 ms + keluar 1900 ms), fail-safe aset 5000 ms dan fallback head 8000 ms, `prefers-reduced-motion` melewati loader.
 - Temuan audit `anti-slop/audit-001-2026-12-27.md` #1-#4 sudah ditindaklanjuti; detail di `DEVELOPMENT_LOG.md` bagian 22.
 - Belum di-deploy. Setelah deploy, cek visual desktop + mobile di produksi dan pastikan server tidak meng-cache HTML beranda secara agresif.
-- Catatan lingkungan: MySQL XAMPP lokal mati; backup DB lokal sebelum `php artisan migrate --force` (dua migration masih pending: `show_soon`, `miscellaneous_apps`).
+- Catatan lingkungan: MySQL XAMPP lokal mati; backup DB lokal sebelum `php artisan migrate --force` (tiga migration masih pending: `show_soon`, `miscellaneous_apps`, `add_music_permissions`).

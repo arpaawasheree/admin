@@ -2098,5 +2098,8 @@ try {
 })();
 </script>
 @include('partials.article-loading')
+@if(($page ?? 'home') !== 'recruitment')
+    @include('partials.music-player', ['area' => 'public'])
+@endif
 </body>
 </html>

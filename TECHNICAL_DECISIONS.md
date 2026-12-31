@@ -401,7 +401,8 @@ Status: konsistensi source `[SELESAI - source]`. Sisa: verifikasi file produksi 
 
 - `X-Frame-Options: SAMEORIGIN`
 - `X-Content-Type-Options: nosniff`
-- `Referrer-Policy: strict-origin-when-cross-origin`
+- `Referrer-Policy: strict-origin-when-cross-origin`, kecuali route konten/
+  unduhan Miscellaneous memakai `no-referrer`.
 - `Permissions-Policy` (mematikan kamera, mikrofon, geolokasi, dll.)
 - CSP:
   - default Report-Only (`CSP_ENFORCE=false`),
@@ -411,7 +412,15 @@ Status: konsistensi source `[SELESAI - source]`. Sisa: verifikasi file produksi 
   - `font-src 'self' https://fonts.gstatic.com data:`,
   - `img-src 'self' data: blob: https:`,
   - `media-src 'self' blob:`,
-  - `frame-ancestors 'self'`.
+  - `frame-ancestors 'self'`,
+  - `form-action 'self'`.
+  - Halaman dashboard Miscellaneous memakai `frame-src 'self' https:` agar
+    iframe aplikasi URL/YouTube diizinkan.
+- Route konten Miscellaneous memakai CSP ditegakkan `MISCELLANEOUS_CONTENT_POLICY`
+  (`sandbox allow-scripts allow-forms allow-popups allow-modals
+  allow-downloads`; `default-src 'self' data: blob:`; `style-src 'self'
+  'unsafe-inline'`; `script-src 'self' 'unsafe-inline'`; `connect-src 'self'`)
+  dan tidak memakai header Report-Only.
 - HSTS hanya jika request secure dan `security.hsts.enabled`.
 - Hapus `X-Powered-By`.
 
@@ -452,18 +461,27 @@ Banyak halaman memakai `<script>` inline dan `style` inline. Karena itu CSP defa
 
 ### 9.6 Miscellaneous (aplikasi mini)
 
-Ditambahkan dari update GitHub 22 Des 2026 (lokal, belum deploy).
+Ditambahkan dari update GitHub 22 Des 2026; diperbarui 30 Des 2026 (lokal,
+belum deploy).
 
 - Tabel `miscellaneous_apps`; berkas disimpan di disk `local` pada
   `storage/app/private/miscellaneous/{uuid}` (bukan `public`).
-- Sumber aplikasi: `static` (HTML/ZIP berisi `index.html`), `url` (wajib
-  HTTPS, tanpa kredensial di URL), atau `php` (berkas PHP/ZIP berisi
-  `index.php`, disimpan privat tetapi **tidak dapat diaktifkan/disajikan**
-  karena belum ada runtime PHP terisolasi).
+- Sumber aplikasi: `static` (HTML/HTM atau ZIP berisi `index.html`), `url`
+  (wajib HTTPS, tanpa kredensial, host wajib berbeda dari host dashboard),
+  `youtube` (parse ID video ke embed `youtube.com/embed/{id}?rel=0`),
+  `integrated` (path GET internal yang sudah ada di router), atau `php`
+  (berkas PHP/ZIP berisi `index.php`, disimpan privat tetapi **tidak dapat
+  diaktifkan/disajikan/diunduh** karena belum ada runtime PHP terisolasi).
+- Path `integrated` divalidasi sebagai path internal diawali `/` tanpa query/
+  fragmen/traversal, cocok dengan route GET, dan tidak boleh mengarah ke
+  `dashboard.miscellaneous.*`, `dashboard.sessions*`, `login`, `logout`, atau
+  `admin.*`.
 - Semua aplikasi baru berstatus `pending`; hanya Developer
   (`RequireDeveloper`) yang dapat menyetujui/menonaktifkan/menghapus.
   Pengguna dengan `dashboard.view` hanya melihat aplikasi `active` bertipe
-  `static`/`url`.
+  `static`/`url`/`youtube`/`integrated`. Setiap aplikasi diserialisasi dengan
+  `type_label` (HTML/PHP/URL/YouTube/Terintegrasi), `launch_url`, `open_url`,
+  `download_url`, dan `runtime_available`.
 - Ekstraksi ZIP: `ZipArchive` wajib ada, batas 300 file dan 100 MB
   tidak terkompresi, path traversal ditolak; bila ekstensi tidak tersedia,
   unggahan ZIP ditolak dengan pesan jelas.
@@ -472,11 +490,60 @@ Ditambahkan dari update GitHub 22 Des 2026 (lokal, belum deploy).
   ekstensi dibatasi allowlist; header `Content-Type` sesuai ekstensi,
   `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`,
   `Referrer-Policy: no-referrer`, `Cache-Control: private, no-store`, dan
-  CSP khusus `MISCELLANEOUS_CONTENT_POLICY` (tanpa akses jaringan keluar).
+  CSP khusus `MISCELLANEOUS_CONTENT_POLICY` yang ditegakkan lewat header
+  `Content-Security-Policy` dengan `sandbox allow-scripts allow-forms
+  allow-popups allow-modals allow-downloads` dan `form-action 'self'`.
+- Unduhan: route `miscellaneous.download` hanya untuk `static` berstatus
+  `active`. Satu file `index.html` diunduh sebagai `.html`; multi-berkas
+  dibuat ZIP berisi berkas dengan ekstensi allowlist (PHP otomatis tidak
+  ikut). PHP/pending/nonaktif mendapat 404. `ZipArchive` diperlukan untuk
+  unduhan multi-berkas.
 - Halaman dashboard Misc memakai CSP utama dengan `frame-src 'self' https:`
-  agar aplikasi URL dapat dibuka di viewer tersandbox.
-- Frontend: React 19 + `@react95/core` + `98.css`, entry Vite
-  `resources/js/miscellaneous.jsx`; UI desktop gaya Windows 95.
+  agar aplikasi URL/YouTube dapat dibuka di viewer tersandbox. iframe `static`
+  memakai `sandbox` tanpa `allow-same-origin`; `url`/`integrated` memakai
+  `allow-same-origin` (URL dibatasi beda host dari dashboard).
+- Frontend: React 19 + `@react95/core`, entry Vite
+  `resources/js/miscellaneous.jsx`; UI desktop gaya Windows 95. `98.css`
+  global **tidak lagi diimpor**; font `Pixelated MS Sans Serif` disalin ke
+  `resources/css/fonts/` dan seluruh CSS Misc di-scope ke `.misc-app` agar
+  tidak merusak shell admin. Jendela mendukung drag, minimize (iframe tetap
+  hidup), maximize, fullscreen (Fullscreen API + fallback CSS `position:
+  fixed`, Escape keluar), muat ulang, loading overlay, start menu, dan badge
+  tipe/status.
+
+### 9.7 Music Player Beta 2.0 (28 Desember 2026, lokal, belum deploy)
+
+- Addon mandiri di `addons/music-player` (React + Shadow DOM + CSS `?inline`),
+  satu instance per dokumen (`DocumentHost`), satu `HTMLAudioElement`.
+  Host Blade hanya menyediakan `#smaga-music-player-root`, JSON config dari
+  `App\Support\MusicPlayerHost`, dan entry Vite `addons/music-player/src/host.jsx`.
+- Backend tidak menambah tabel. Permission `music.view` / `music.manage`
+  ditambahkan lewat migration idempoten `2026_12_28_000001_add_music_permissions`
+  (Developer & Penanggung Jawab keduanya, Member hanya `music.view`; total 25 izin
+  Developer). Seeder `LevelAccessSeeder` ikut diperbarui.
+- Library beta memakai kontrak `App\Services\Music\MusicLibrary` dengan
+  implementasi `JsonMusicLibrary`: satu berkas `data/music/tracks.json` + lock
+  `flock` + tulis atomic `.tmp` + folder privat `audio/` dan `covers/`.
+  Mengganti ke Supabase cukup membuat implementasi baru dan mengubah binding di
+  `AppServiceProvider`.
+- Visibilitas: publik = `status=published` dan `show_public`; katalog player
+  dashboard = `status != archived` dan `show_dashboard`; halaman kelola
+  (`music.view`) melihat semua lagu. Endpoint file memeriksa aturan yang sama
+  dan mengembalikan 404 bila tidak lolos; file dilayani controller privat dengan
+  `Accept-Ranges: bytes`, `X-Content-Type-Options: nosniff`, dan `Cache-Control:
+  private, no-store`.
+- Audio divalidasi ekstensi + MIME finfo (MP3/M4A/OGG/WAV; M4A `video/mp4`
+  dinormalisasi ke `audio/mp4`), disimpan dengan nama acak. Cover di-decode ulang
+  via GD ke JPEG/PNG/WebP (maks 2 MB, 4096x4096, 16 MP, orientasi EXIF
+  dinormalisasi); SVG ditolak.
+- Addon memakai parser LRC sendiri, waveform bar sintetis yang mengikuti posisi
+  waktu, favorit lokal per browser, shuffle, dan pemulihan state dalam keadaan
+  paused. `PlayerController::reloadTracks()` menyegarkan antrean setelah mutasi
+  admin tanpa memutus lagu yang sedang berjalan.
+- Endpoint dashboard dipisah: `dashboard.music.tracks` untuk player dashboard
+  dan `dashboard.music.library` untuk daftar kelola (semua lagu + `can_manage`).
+- Layout admin hanya memanggil endpoint badge inbox/rekrutmen bila pengguna
+  memiliki izin terkait, sehingga Member tidak memicu 403 di konsol.
 
 ---
 
@@ -705,8 +772,9 @@ Ringkasan keputusan:
 13. **WebGL + fallback** untuk menjaga kompatibilitas perangkat.
 14. **Database session/cache/queue** agar tidak bergantung Redis.
 15. **Backup via aplikasi** (CSV/JSON/ZIP) di samping backup hosting.
-16. **Miscellaneous memakai viewer tersandbox + CSP khusus**, bukan mengeksekusi PHP di web root; aplikasi baru wajib disetujui Developer dan berkas disimpan di disk privat.
+16. **Miscellaneous memakai viewer tersandbox + CSP khusus**, bukan mengeksekusi PHP di web root; aplikasi baru wajib disetujui Developer dan berkas disimpan di disk privat. Tipe URL/YouTube/Terintegrasi didukung lewat iframe; unduhan hanya untuk HTML statis aktif (tunggal `.html` atau ZIP multi-berkas), PHP tidak pernah diunduh/dijalankan.
 17. **Tag "Segera hadir" karya** dikendalikan kolom `show_soon` (default true) dan hanya tampil untuk karya tanpa Demo/Repo yang valid.
+18. **Music Player sebagai addon mandiri** dengan `DocumentHost`, Shadow DOM, dan kontrak `MusicLibrary`; library beta JSON di `data/music` (di luar `public/`) agar file privat tidak dapat diakses langsung dan mudah diganti ke Supabase.
 
 ---
 
@@ -730,3 +798,5 @@ Ringkasan keputusan:
 | ~~Teks ` ;..` di 404~~ | Sudah dihapus (6 Des 2026) | `errors/404.blade.php` |
 | Aplikasi PHP Misc belum punya runtime terisolasi | Unggahan PHP ditolak saat diaktifkan/disajikan | `MiscellaneousAppCatalog`, `MiscellaneousController` |
 | Ekstraksi ZIP Misc bergantung `ZipArchive` | ZIP ditolak jelas bila ekstensi tidak ada; perlu verifikasi di produksi | `MiscellaneousTest` |
+| Library musik beta masih JSON satu berkas | Tidak cocok untuk penulis paralel/volume besar; rencana ganti Supabase lewat `MusicLibrary` | `JsonMusicLibrary`, `docs/MUSIC_PLAYER_*.md` |
+| Repeat mode & jaket playlist musik belum ada | Fitur player masih terbatas pada shuffle + satu antrean | `PlayerController`, `TODO.md` |

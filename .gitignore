@@ -1,5 +1,10 @@
 *.log
 .DS_Store
+/data/music/tracks.json
+/data/music/tracks.json.tmp
+/data/music/.lock
+/data/music/audio/
+/data/music/covers/
 .env
 .env.backup
 .env.production

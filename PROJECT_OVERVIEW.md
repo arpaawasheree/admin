@@ -55,6 +55,7 @@ Halaman publik:
 | Detail artikel | `/artikel/{slug}` | Artikel kaya: metadata, daftar isi, share, artikel terkait, navigasi sebelumnya/berikutnya. |
 | Sitemap | `/sitemap.xml` | Sitemap XML dinamis (halaman statis + artikel terbit). **Diperbaiki 6 Des 2026:** route berada di luar group `PublicMaintenance`, tetap 200 saat maintenance. |
 | Health check | `/up` | Endpoint kesehatan bawaan Laravel. |
+| Music Player (beta 2.0) | `/musik/tracks` (+ audio/cover) | Addon pemutar musik mandiri di beranda, halaman statis (kecuali pendaftaran), dan artikel; hanya lagu `published` + `show_public`. Lihat `docs/MUSIC_PLAYER_*.md`. |
 
 ### 2.2 Panel admin
 
@@ -81,7 +82,8 @@ Prefix `/dashboard`, memakai session login dan permission.
 | Backup | Ekspor tabel CSV/JSON dan ZIP semua data. Hanya Developer. | `[SELESAI]` |
 | Log | Log aktivitas admin + ekspor. | `[SELESAI]` |
 | Sesi | Daftar/revoke sesi login. Hanya Developer. | `[SELESAI]` |
-| Miscellaneous | Halaman desktop React95 untuk aplikasi mini: unggah HTML/ZIP statis atau URL HTTPS; setujui/nonaktifkan/hapus (Developer); viewer tersandbox. Aplikasi PHP disimpan privat tetapi belum dapat dijalankan. | `[SELESAI - lokal, belum deploy]` (update 22 Des 2026) |
+| Miscellaneous | Halaman desktop React95 untuk aplikasi mini: unggah HTML/HTM/ZIP statis, URL HTTPS beda domain, embed YouTube, atau path internal terintegrasi; badge tipe/status, jendela iframe dengan minimize/maximize/fullscreen, unduh HTML (tunggal/ZIP; PHP tidak), setujui/nonaktifkan/hapus (Developer). Aplikasi PHP disimpan privat tetapi belum dapat dijalankan/diunduh. | `[SELESAI - lokal, belum deploy]` (update 22 Des 2026, disempurnakan 30 Des 2026) |
+| Musik (beta 2.0) | Kelola lagu untuk pemutar di website utama dan dashboard: CRUD, unggah audio/cover, lirik LRC, urutan, status, penempatan. Developer/PJ boleh kelola; Member hanya lihat & putar. Library beta di `data/music` (JSON, belum Supabase). | `[SELESAI - lokal, belum deploy]` (28 Des 2026) |
 | `/admin/aspirasi` lama | Halaman aspirasi lama dengan HTTP Basic Auth. | `[SELESAI]` (legacy) |
 
 ### 2.3 Alat media client-side ("Kompres Media")
@@ -134,7 +136,7 @@ Prinsip yang tidak boleh dilanggar:
 | `motion` | `^13.4.0` | `package.json` |
 | `animejs` | `^5.1.0` | `package.json` |
 | React / React DOM | `19.2.0` | `package.json` |
-| `@react95/core` | `10.4.11` + `98.css` `0.1.21` (UI Miscellaneous) | `package.json` |
+| `@react95/core` | `10.4.11` (UI Miscellaneous; `98.css` masih terpasang di `package.json` tetapi tidak lagi diimpor global) | `package.json` |
 | `@vitejs/plugin-react` | `5.2.0` | `package.json` |
 | Axios | `^1.11.0` | `package.json` |
 | Database produksi | MySQL/MariaDB | `.env`, `config/database.php`, docs deploy |
@@ -169,6 +171,9 @@ config/                                         # admin, security, trustedproxy,
 database/migrations/                            # 46 migration
 database/seeders/                               # 10 seeder
 docs/DEPLOYMENT-AAPANEL.md                      # panduan deploy
+docs/MUSIC_PLAYER_*.md                          # dokumen Music Player Beta 2.0 (6 file)
+addons/music-player/                            # addon mandiri Music Player (UI, core, styles)
+data/music/                                     # library musik privat (gitignored kecuali .gitkeep)
 public/
   build/                                        # hasil Vite (rebuild 23 Des 2026)
   images/                                       # aset gambar statis
@@ -207,6 +212,8 @@ tests/Feature/                                  # 20 file feature + 1 unit (Pest
 - `GET /artikel` -> `articles.public.index` (redirect ke karya)
 - `GET /artikel/{slug}` -> `articles.public.show`
 - `POST /aspirasi` -> `aspirasi.store` (throttle 10/menit, honeypot)
+- `GET /musik/tracks` -> `music.public.tracks` (throttle 60/menit; katalog publik)
+- `GET /musik/tracks/{track}/audio`, `/cover` -> `music.public.audio`, `music.public.cover`
 
 ### Di luar maintenance
 
@@ -242,7 +249,8 @@ Semua di prefix `/dashboard`, middleware `auth` + `throttle:dashboard`, lalu per
 - Rekrutmen: `/dashboard/recruitment/*`
 - Inbox: `/dashboard/inbox/aspirasi`
 - Log: `/dashboard/logs`, `/dashboard/logs-page`
-- Miscellaneous: `/dashboard/miscellaneous`, `/dashboard/miscellaneous/apps`, `/dashboard/miscellaneous/apps/{app}/content/{path?}` (kelola khusus Developer)
+- Miscellaneous: `/dashboard/miscellaneous`, `/dashboard/miscellaneous/apps`, `/dashboard/miscellaneous/apps/{app}/status`, `/dashboard/miscellaneous/apps/{app}`, `/dashboard/miscellaneous/apps/{app}/download`, `/dashboard/miscellaneous/apps/{app}/content/{path?}` (kelola khusus Developer)
+- Musik: `/dashboard/music` (halaman kelola), `/dashboard/music/library`, `/dashboard/music/tracks` (CRUD + audio/cover), `music.view` untuk baca/putar, `music.manage` untuk mutasi
 
 ---
 
@@ -256,8 +264,9 @@ Semua di prefix `/dashboard`, middleware `auth` + `throttle:dashboard`, lalu per
 - Rekrutmen dinamis.
 - Aspirasi anonim.
 - Media compressor + Jernih gambar + Jernih video (client-side).
-- Miscellaneous (update GitHub 22 Des 2026, sudah diuji lokal, belum deploy): pengelolaan aplikasi mini HTML/ZIP/URL di dashboard dengan React95; runtime PHP terisolasi belum ada.
+- Miscellaneous (update GitHub 22 Des 2026, disempurnakan 30 Des 2026, sudah diuji lokal, belum deploy): pengelolaan aplikasi mini HTML/ZIP/URL/YouTube/terintegrasi di dashboard dengan React95, jendela iframe fullscreen, unduh HTML (bukan PHP); runtime PHP terisolasi belum ada.
 - Karya `show_soon` ("Segera hadir") dan placeholder gambar/lorem ipsum sudah dibersihkan (update 22 Des 2026, belum deploy).
+- Music Player Beta 2.0 (28 Des 2026, lokal, belum deploy): addon mandiri di beranda/artikel/dashboard, halaman kelola musik, permission `music.view`/`music.manage`, library beta `data/music` (JSON). Lihat `docs/MUSIC_PLAYER_*.md`.
 - SEO dasar: meta, Open Graph, canonical, sitemap, robots.
 - Google Search Console sudah terverifikasi dan sitemap berstatus "Sukses" (7 halaman ditemukan) menurut riwayat percakapan. `[BELUM VERIFIKASI]` untuk status terbaru.
 - Perbaikan memory limit produksi dan pipeline gambar.
@@ -269,7 +278,7 @@ Semua di prefix `/dashboard`, middleware `auth` + `throttle:dashboard`, lalu per
 - Banyak gambar produksi dilaporkan hilang/rusak (30 dari 47 path `images/...` tidak ada di lokal).
 - **Sudah beres 6 Des 2026:** sitemap tetap 200 saat maintenance; `APP_URL` test diset di `phpunit.xml` (118 test lulus); impor Flappy di `app.js` dihapus; teks artefak 404 dihapus; `public/build` di-rebuild.
 - Favicon di layout error/maintenance: **sudah beres di source** (semua layout konsisten memakai `images/logo-administrator.png`); sisa verifikasi file produksi > 0 byte.
-- `public/build` sudah di-rebuild 23 Des 2026 setelah update GitHub (termasuk aset Miscellaneous/React95); perubahan 22-23 Des belum di-deploy dan perlu cek visual di produksi.
+- `public/build` sudah di-rebuild 30 Des 2026 (termasuk aset Miscellaneous yang di-scope ulang); perubahan 22 Des-30 Des belum di-deploy dan perlu cek visual di produksi.
 
 ### Direncanakan / belum ada implementasi
 
@@ -297,3 +306,4 @@ Semua di prefix `/dashboard`, middleware `auth` + `throttle:dashboard`, lalu per
 - `TODO.md` - pekerjaan tersisa, bug, prioritas.
 - `AGENTS.md` - aturan kerja untuk AI berikutnya.
 - `docs/DEPLOYMENT-AAPANEL.md` - panduan deploy produksi.
+- `docs/MUSIC_PLAYER_AUDIT.md`, `IMPLEMENTATION_PLAN`, `ARCHITECTURE`, `CONFIGURATION`, `API`, `TESTING` - dokumentasi Music Player Beta 2.0.

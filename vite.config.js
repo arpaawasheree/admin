@@ -7,7 +7,13 @@ export default defineConfig({
     plugins: [
         react(),
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/miscellaneous.jsx'],
+            input: [
+                'resources/css/app.css',
+                'resources/js/app.js',
+                'resources/js/miscellaneous.jsx',
+                'resources/js/music-admin.jsx',
+                'addons/music-player/src/host.jsx',
+            ],
             refresh: true,
         }),
         tailwindcss(),

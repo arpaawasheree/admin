@@ -3,9 +3,9 @@
 
 @section('content')
 <script id="misc-config" type="application/json">@json($clientConfig)</script>
-<div id="misc-app" aria-live="polite"></div>
+<div id="misc-app"></div>
 @endsection
 
-@push('scripts')
+@push('styles')
     @vite('resources/js/miscellaneous.jsx')
 @endpush

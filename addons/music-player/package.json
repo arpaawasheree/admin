@@ -1,0 +1,16 @@
+{
+    "name": "@smaga/music-player",
+    "version": "1.0.0-beta.1",
+    "private": true,
+    "description": "Addon Music Player mandiri untuk Administrator SMAGA (beta).",
+    "type": "module",
+    "main": "src/index.jsx",
+    "exports": {
+        ".": "./src/index.jsx",
+        "./lrc": "./src/core/lrc.js"
+    },
+    "peerDependencies": {
+        "react": "^19.0.0",
+        "react-dom": "^19.0.0"
+    }
+}

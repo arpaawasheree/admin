@@ -10,19 +10,21 @@ class SecurityHeaders
 {
     private const CONTENT_SECURITY_POLICY = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://cdn.jsdelivr.net; media-src 'self' blob:; frame-src 'self'";
 
-    private const MISCELLANEOUS_CONTENT_POLICY = "default-src 'self' data: blob:; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; font-src 'self' data:";
+    private const MISCELLANEOUS_CONTENT_POLICY = "sandbox allow-scripts allow-forms allow-popups allow-modals allow-downloads; default-src 'self' data: blob:; base-uri 'none'; object-src 'none'; form-action 'self'; frame-ancestors 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; font-src 'self' data:";
 
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         $response->headers->set('X-Content-Type-Options', 'nosniff');
+        $isMiscContent = $request->routeIs('dashboard.miscellaneous.content');
+        $isMiscFile = $isMiscContent || $request->routeIs('dashboard.miscellaneous.download');
         $response->headers->set(
             'Referrer-Policy',
-            $request->routeIs('dashboard.miscellaneous.content') ? 'no-referrer' : 'strict-origin-when-cross-origin'
+            $isMiscFile ? 'no-referrer' : 'strict-origin-when-cross-origin'
         );
         $response->headers->set('Permissions-Policy', 'accelerometer=(), autoplay=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()');
-        if ($request->routeIs('dashboard.miscellaneous.content')) {
+        if ($isMiscContent) {
             $response->headers->set('Content-Security-Policy', self::MISCELLANEOUS_CONTENT_POLICY);
             $response->headers->remove('Content-Security-Policy-Report-Only');
         } else {

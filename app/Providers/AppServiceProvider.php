@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Services\Music\JsonMusicLibrary;
+use App\Services\Music\MusicLibrary;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -14,7 +16,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Beta: metadata lagu di ./data/music. Ganti binding ini untuk Supabase.
+        $this->app->singleton(MusicLibrary::class, function (): MusicLibrary {
+            return new JsonMusicLibrary((string) config('music.storage_path'));
+        });
     }
 
     /**

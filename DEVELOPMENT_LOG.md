@@ -1096,5 +1096,111 @@ Belum di-commit dan belum di-push.
 - **Verifikasi ulang**: `follow-shots.js` (Edge CDP) menunjukkan di 1440x900 bar vs rule sejajar (`bar.top=304`, `rule.y=304` pada 71%; sprite y=23 di 100%), wide 1920x1080 sejajar (`bar.top=540`, `rule.y=540`), mobile 390x844 gauge tetap `y=649–693`, rule `y=653`, caption `y=718–743` di semua persen, tanpa overflow. `capture-100.js` memastikan 100% tanpa clipping di 1440x900, 1920x1080, 390x844, 360x640, 768x1024, 844x390. `verify2.js`: desktop selesai ~6,41 dtk (100% ~4,25 dtk, leaving ~4,52 dtk), reload 3x tampil, reduced motion `display:none`, sprite diblokir → "Sebagian aset tidak tersedia", aset menggantung keluar ~7,62 dtk, console error 0. `npm run build` sukses; `php artisan test --no-coverage`: 136 passed (1440 assertions).
 - Screenshot terbaru: `v6-desktop-71.png`, `v6-desktop-100.png` (diambil ulang via `v7-desktop-100.png`), `v7-desktop-100.png`, `v7-mobile-100.png`, `v7-wide-100.png`, `v7-small-100.png`, `v7-tablet-100.png`, `v7-short-100.png`, `v7-desktop-gauge.png`, `v7-mobile-gauge.png`.
 
+---
+
+## 25. Music Player Beta 2.0 (28 Desember 2026)
+
+Lokal, belum di-deploy. Dokumentasi teknis lengkap ada di `docs/MUSIC_PLAYER_AUDIT.md`, `MUSIC_PLAYER_IMPLEMENTATION_PLAN.md`, `MUSIC_PLAYER_ARCHITECTURE.md`, `MUSIC_PLAYER_CONFIGURATION.md`, `MUSIC_PLAYER_API.md`, dan `MUSIC_PLAYER_TESTING.md`.
+
+### 25.1 Ringkasan fitur
+
+- **Addon mandiri** di `addons/music-player`: React + Shadow DOM + CSS `?inline`, satu `DocumentHost`/satu `HTMLAudioElement` per dokumen, tidak bergantung pada layout CSS host. Host Blade hanya menyediakan mounting point, JSON config (`MusicPlayerHost`), dan adapter data (`resources/js/music-player/source.js`). Dipasang di beranda, halaman statis (kecuali pendaftaran), artikel, dan dashboard untuk pengguna berizin `music.view`.
+- **Backend**: permission `music.view` dan `music.manage`; library privat di `data/music` (JSON `tracks.json` dengan lock `flock` dan tulis atomic `.tmp`, audio/cover nama acak) di balik kontrak `MusicLibrary` agar dapat diganti ke Supabase. Audio divalidasi ekstensi + MIME finfo (MP3/M4A/OGG/WAV); cover di-decode ulang GD (JPEG/PNG/WebP, maks 2 MB, 4096x4096, 16 MP, orientasi EXIF); SVG ditolak. Streaming privat mendukung Range 206 dengan `nosniff` dan `Cache-Control: private, no-store`.
+- **Visibilitas**: publik hanya `status=published` + `show_public`; katalog player dashboard hanya `status != archived` + `show_dashboard`; halaman kelola (`music.view`) menampilkan semua lagu + `can_manage`. Endpoint dashboard dipisah: `/dashboard/music/tracks` (katalog player) dan `/dashboard/music/library` (daftar kelola).
+- **Halaman kelola** `/dashboard/music`: CRUD lagu, unggah audio/cover, lirik LRC, urutan, status, penempatan website/dashboard, durasi terdeteksi otomatis dari metadata browser (tetap dapat disunting), preview. Developer dan Penanggung Jawab boleh mengelola; Member hanya melihat daftar dan memutar. Mutasi memanggil `SmagaMusicPlayer.refresh()`; saat hapus, lagu aktif dilepas dan audio dihentikan (`removedId`).
+- **Pemutar**: parser LRC sendiri, waveform bar sintetis mengikuti posisi waktu, favorit lokal per browser, shuffle, pemulihan volume/posisi/lagu terakhir dalam keadaan paused, tema dashboard mengikuti `data-theme`, mobile 390px tanpa overflow horizontal.
+
+### 25.2 Bug dan perbaikan selama QA
+
+1. `JsonMusicLibrary`/`MusicCoverUpload` memakai `readonly string $root` promoted property sehingga error saat properti di-*trim*; diubah menjadi `private string $root` (jangan dikembalikan).
+2. `refreshBadges()` di `resources/views/layouts/admin.blade.php` selalu memanggil endpoint inbox/recruitment; akun Member tanpa izin memicu 403 di konsol. Kini hanya endpoint yang diizinkan (`inbox.view`/`recruitment.view`) yang dipanggil.
+3. Katalog pemutar dashboard masih basi setelah tambah/edit/hapus lagu. Ditambahkan `PlayerController::reloadTracks()` + API `SmagaMusicPlayer.refresh({ removedId })` + `AudioEngine.stop()`, dipanggil dari halaman kelola.
+4. Script verifikasi sempat menganggap baris "Memuat daftar..." sebagai baris lagu; wait diperketat agar menunggu judul lagu nyata.
+
+### 25.3 Verifikasi
+
+- `php artisan test --filter=MusicTest`: **6 passed (108 assertions)**.
+- `php artisan test --filter=LevelAccessTest`: **20 passed (754 assertions)** termasuk 25 izin Developer.
+- `php artisan test --filter=PublicSiteTest`: **13 passed (127 assertions)**.
+- Full suite `php artisan test --no-coverage`: **142 passed (1599 assertions)**, 0 gagal, durasi ~145,95 dtk.
+- `npm run build`: sukses (Vite 7); `public/build/manifest.json` memuat `addons/music-player/src/host.jsx` dan `resources/js/music-admin.jsx` (`host-*.js`, `music-admin-*.js`, `music-admin-*.css`).
+- Verifikasi browser Edge headless via CDP (server temp port 8011, SQLite temp, `MUSIC_STORAGE_PATH` temp, `.env` tidak disentuh): **9/9 skenario lulus, 0 error konsol, 0 HTTP >= 400, 0 request gagal**. Skenario: halaman kosong + nav Musik; tambah lagu dengan cover/lirik/durasi otomatis 6 dtk; preview + panel lirik + waveform; edit dengan validasi klien; putar di halaman publik (`isPlaying=true`, posisi berjalan); login Member hanya tombol Putar tanpa 403; mobile Member tanpa overflow; modal tambah mobile Developer; hapus lagu (dock hilang, katalog dashboard dan publik kosong). Artefak: `%TEMP%\opencode\music-verify\verification.json` dan `shots/`.
+- `php -l` bersih untuk file PHP baru/diubah.
+
+### 25.4 Berkas diubah/ditambah
+
+- Backend: `config/music.php`, `app/Services/Music/*`, `app/Http/Controllers/PublicMusicController.php`, `app/Http/Controllers/DashboardMusicController.php`, `app/Http/Controllers/Concerns/ServesMusicFiles.php`, `app/Http/Requests/{MusicTrackRequest,StoreMusicTrackRequest,UpdateMusicTrackRequest}.php`, `app/Support/MusicPlayerHost.php`, `app/Providers/AppServiceProvider.php`, `database/migrations/2026_12_28_000001_add_music_permissions.php`, `database/seeders/LevelAccessSeeder.php`, `routes/web.php`.
+- Addon/frontend: `addons/music-player/**`, `resources/js/music-admin.jsx`, `resources/js/music-player/source.js`, `resources/css/music-admin.css`, `resources/views/admin/music.blade.php`, `resources/views/partials/music-player.blade.php`, `resources/views/layouts/admin.blade.php`, `resources/views/layouts/public-articles.blade.php`, `resources/views/welcome.blade.php`, `vite.config.js`, `public/build/*`.
+- Repo/dokumen/test: `.gitignore`, `data/music/.gitkeep`, `tests/Feature/MusicTest.php`, `tests/Feature/LevelAccessTest.php`, `docs/MUSIC_PLAYER_*.md`, `PROJECT_OVERVIEW.md`, `PROJECT_CONTEXT.md`, `TECHNICAL_DECISIONS.md`, `DEVELOPMENT_LOG.md`, `TODO.md`.
+- `.env`, `storage/`, `public/storage`, `public/.user.ini` tidak diubah.
+
+### 25.5 Deploy dan migration pending
+
+- Migration yang belum dijalankan di DB lokal/produksi: `2026_12_17_000001_add_show_soon_to_works_table`, `2026_12_22_000001_create_miscellaneous_apps_table`, dan `2026_12_28_000001_add_music_permissions`. Backup database lebih dulu; jangan pernah `migrate:fresh`.
+- Folder `data/music` harus berada di luar `public/`, dapat ditulis user PHP, dan isinya tidak boleh tertimpa saat deploy kode. Sertakan `data/music/.gitkeep` dan `public/build`. Jangan unggah `.env`, `storage/`, `public/storage`, atau `public/.user.ini`.
+- Setelah deploy: jalankan `php artisan migrate --force` lalu `php artisan optimize`; uji login Developer/PJ/Member, tambah lagu uji, putar di dashboard dan halaman publik, cek Range audio, lalu hapus lagu uji.
+- Tahap berikutnya (belum dikerjakan): implementasi `MusicLibrary` berbasis Supabase, repeat mode, playlist multi-daftar, verifikasi beban multi-admin, transkode audio (keputusan terpisah).
+
+Belum di-deploy.
+
+
+## 26. Perbaikan dan Penyempurnaan Miscellaneous (30 Desember 2026)
+
+Lokal, belum di-deploy. Melanjutkan modul Miscellaneous dari update 22 Des 2026.
+
+### 26.1 Bug yang diperbaiki
+
+1. **Tabel `miscellaneous_apps` belum ada** (`SQLSTATE[42S02]`): MySQL XAMPP lokal tadinya mati. Backup DB dibuat lebih dulu (`database/backups/pre-migrate-20261230-115830.sql`), lalu `php artisan migrate --force` menjalankan tiga migration pending: `2026_12_17_000001_add_show_soon_to_works_table`, `2026_12_22_000001_create_miscellaneous_apps_table`, dan `2026_12_28_000001_add_music_permissions`.
+2. **`98.css` global merusak shell admin** (tombol topbar, scrollbar, dark mode): import `98.css` dihapus. Font `Pixelated MS Sans Serif` disalin ke `resources/css/fonts/`, didefinisikan ulang via `@font-face` lokal, dan seluruh CSS Misc di-scope ke `.misc-app`. Style `.window`/`.window-body` direplikasi ter-scope. `@react95/core/themes/win95.css` hanya menyisakan variabel `:root` dan class `.r95_*`; tidak ada lagi aturan global `body`/`html`.
+3. **Kontras dark mode**: heading di luar jendela memakai `var(--ink)` shell admin; teks di dalam window/taskbar/start menu tetap gelap di latar abu-abu Win95.
+4. **Vite CSS Misc dipindah ke `<head>`**: `layouts/admin.blade.php` ditambah `@stack('styles')`; blade Misc mem-push `@vite(...)` ke stack tersebut dan `aria-live="polite"` dihapus dari `#misc-app`.
+
+### 26.2 Fitur baru/penyempurnaan
+
+- **Tipe aplikasi + badge**: `static` (HTML), `php` (PHP), `url` (URL), `youtube` (YouTube), `integrated` (Terintegrasi). `serializeApp()` mengirim `type_label`, `launch_url`, `open_url`, `download_url`, `runtime_available`.
+- **YouTube**: `kind=youtube` mem-parse URL `watch`, `shorts`, `live`, `embed`, `youtu.be` menjadi ID 11 karakter dan menampilkan embed `https://www.youtube.com/embed/{id}?rel=0`.
+- **Terintegrasi**: `kind=integrated` menerima path internal GET yang cocok dengan router; menolak path traversal/query/fragmen, route tidak dikenal, serta `dashboard.miscellaneous.*`, `dashboard.sessions*`, `login`, `logout`, `admin.*`. Ditampilkan dalam iframe `allow-same-origin`.
+- **URL deployment**: wajib HTTPS, tanpa kredensial di URL, dan host wajib berbeda dari host dashboard. Iframe URL memakai `allow-same-origin` (host dibatasi beda origin).
+- **Unduh**: route `GET miscellaneous/apps/{app}/download` hanya untuk `static` aktif. Satu berkas `index.html` diunduh sebagai `<nama>.html`; multi-berkas dibuat ZIP berisi berkas allowlist (PHP otomatis tidak ikut). PHP/pending/nonaktif 404. Tombol Unduh muncul di jendela dan daftar pengelola.
+- **Unggah**: `.htm` didukung dan disimpan sebagai `index.html`. Allowlist MIME diperluas (htm, csv, xml, webmanifest, avif, bmp, eot, wav, ogg, oga, m4a, mov, wasm).
+- **Jendela iframe**: drag titlebar (desktop), minimize tanpa mematikan iframe, maximize, fullscreen (Fullscreen API + fallback CSS `position: fixed` 100vw/100dvh; Escape keluar), muat ulang, loading overlay, start menu, taskbar, tombol buka tab baru. Iframe `static` tetap tanpa `allow-same-origin`.
+- **CSP**: route konten Misc memakai header `Content-Security-Policy` tegas `MISCELLANEOUS_CONTENT_POLICY` (`sandbox allow-scripts allow-forms allow-popups allow-modals allow-downloads`, `form-action 'self'`, tanpa akses jaringan keluar); route dashboard Misc memakai `frame-src 'self' https:`. Unduhan dan konten memakai `Referrer-Policy: no-referrer`.
+- **Sampel**: `resources/js/gbemu.html` disalin ke `storage/app/private/miscellaneous/contoh-gameboy/index.html`; auto-discovery membuat entri `Contoh Gameboy` dan di lokal sudah disetujui/aktif untuk pengujian. Sampel tidak ikut deploy (di luar paket rilis `storage/`).
+
+### 26.3 Verifikasi
+
+- `php -l` bersih untuk `SecurityHeaders.php`, `MiscellaneousController.php`, `MiscellaneousAppCatalog.php`, `routes/web.php`.
+- `php artisan test --filter=MiscellaneousTest --no-coverage`: **9 passed (126 assertions)** (6 test lama + 3 test baru: unduh HTML/ZIP vs PHP, validasi URL satu domain/YouTube/terintegrasi, non-Developer dilarang ubah status/hapus).
+- `npm run build`: sukses (Vite 7); `public/build/manifest.json` memuat `resources/js/miscellaneous.jsx` (`miscellaneous-*.js/css`, font lokal `ms_sans_serif*`). Tidak ada aturan global `body`/`html` di CSS hasil build.
+- Verifikasi browser (Chromium in-app, viewport 566x573, tema gelap): halaman Misc termuat tanpa error JS; entri sampel `Contoh Gameboy` muncul; persetujuan mengaktifkan aplikasi; jendela iframe memuat konten (`loading=false`, sandbox tanpa `allow-same-origin`); tombol fullscreen mengisi viewport (rect 0,0,566x573) dan Escape keluar; start menu berisi aplikasi; unduh mengembalikan 200 `text/html` `attachment; filename=contoh-gameboy.html`; dark mode tetap kontras (heading terang, jendela abu-abu teks gelap), `body` margin 0, tanpa overflow horizontal. Catatan: font Google di dalam sampel diblokir CSP konten (fallback font lokal) dan tidak memengaruhi fungsi.
+- Full suite `php artisan test --no-coverage`: **145 passed (1671 assertions)**, 0 gagal, durasi ~183 dtk.
+
+### 26.4 Berkas diubah/ditambah
+
+- `app/Http/Middleware/SecurityHeaders.php`
+- `app/Http/Controllers/MiscellaneousController.php`
+- `app/Services/MiscellaneousAppCatalog.php`
+- `routes/web.php`
+- `resources/css/miscellaneous.css`, `resources/css/fonts/ms_sans_serif*.woff*`
+- `resources/js/miscellaneous.jsx`
+- `resources/views/admin/miscellaneous.blade.php`, `resources/views/layouts/admin.blade.php`
+- `tests/Feature/MiscellaneousTest.php`
+- `public/build/*` (hasil `npm run build`, gitignored)
+- `storage/app/private/miscellaneous/contoh-gameboy/index.html` (sampel lokal, tidak di-commit)
+- Dokumentasi: `DEVELOPMENT_LOG.md`, `TODO.md`, `TECHNICAL_DECISIONS.md`, `PROJECT_OVERVIEW.md`, `PROJECT_CONTEXT.md`, `AGENTS.md`
+
+### 26.5 Deploy dan tindak lanjut
+
+- Sertakan `resources/css/fonts/` dan `public/build` dalam paket rilis; jalankan `npm run build` di lingkungan build bila perlu.
+- Pastikan ekstensi `zip` PHP tersedia di produksi (upload ZIP dan unduh multi-berkas bergantung `ZipArchive`).
+- Jalankan `php artisan migrate --force` setelah backup DB di produksi untuk ketiga migration pending.
+- Uji manual di produksi: unggah HTML, setujui, buka jendela, fullscreen, unduh; uji URL HTTPS beda domain, YouTube, path terintegrasi; cek shell admin (terutama dark mode) tidak berubah.
+- Runtime PHP terisolasi tetap belum ada; aplikasi PHP tidak dapat diaktifkan/disajikan/diunduh.
+
+## 27. Test regresi gambar fallback publik (31 Desember 2026)
+
+- Test fallback artikel/karya di `tests/Feature/PublicSiteTest.php` kini memastikan `public/images/karya/karya-jn.jpg` benar-benar tersedia, bukan hanya memastikan HTML menunjuk ke path tersebut.
+- Test menonaktifkan Vite khusus di skenario ini agar pemeriksaan tidak bergantung pada `public/build` yang tidak tersedia di workspace test.
+- Verifikasi: test terpilih menghasilkan 7 assertion; PHP lint bersih. Runner menampilkan warning karena file `.env` tidak tersedia di workspace ini.
 
 
