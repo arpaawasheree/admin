@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('partials.home-loader-gate')
     <meta name="description" content="@yield('description', 'Artikel Administrator Smaga')">
     <meta name="robots" content="index, follow">
     <meta name="google-site-verification" content="lfLgYemc6xP7Nu9jZGOnXhdPFzsVAUs0ADgcqV_u_GU" />
@@ -277,6 +278,8 @@
     @include('partials.public-nav-style')
 </head>
 <body>
+@include('partials.home-loader', ['loaderPage' => 'artikel'])
+@include('partials.pixel-transition')
 <a class="skip" href="#konten">Lompat ke konten</a>
 <div class="progress" aria-hidden="true"><i id="readProgress"></i></div>
 
@@ -324,7 +327,6 @@
 
 <button class="to-top" id="toTop" type="button" aria-label="Kembali ke atas">↑</button>
 <div class="toast" id="articleToast" role="status" aria-live="polite"></div>
-<script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
 @stack('scripts')
 @include('partials.public-nav-script')
 <script>
@@ -339,38 +341,8 @@
         else if (mq.addListener) mq.addListener(syncToc);
     }
 
-    // Animasi masuk bertahap (anime.js) — dilewati bila pengguna meminta reduced motion.
-    const reduce = (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
-    if (window.anime && !reduce) {
-        const heroTargets = document.querySelectorAll('[data-reveal]');
-        try {
-            window.anime({
-                targets: '[data-reveal]',
-                opacity: [0, 1],
-                translateY: [14, 0],
-                duration: 520,
-                delay: window.anime.stagger(70),
-                easing: 'easeOutQuad'
-            });
-            window.setTimeout(() => heroTargets.forEach((node) => { node.style.opacity = ''; node.style.transform = ''; }), 1600);
-        } catch (e) {}
-
-        // Kartu terkait / penulis / CTA muncul saat masuk viewport.
-        const revealNodes = document.querySelectorAll('.rel-card, .author-card, .cta');
-        if (revealNodes.length && 'IntersectionObserver' in window) {
-            revealNodes.forEach((node) => { node.style.opacity = '0'; node.style.transform = 'translateY(14px)'; });
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach((entry) => {
-                    if (!entry.isIntersecting) return;
-                    observer.unobserve(entry.target);
-                    try {
-                        window.anime({ targets: entry.target, opacity: [0, 1], translateY: [14, 0], duration: 460, easing: 'easeOutQuad' });
-                    } catch (e) { entry.target.style.opacity = ''; entry.target.style.transform = ''; }
-                });
-            }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
-            revealNodes.forEach((node) => observer.observe(node));
-        }
-    }
+    // Animasi naik aset (hero, kartu terkait, penulis, CTA) diatur oleh partial pixel-transition
+    // memakai [data-reveal] / .rel-card / .author-card / .cta dengan stagger dan IntersectionObserver.
 })();
 </script>
 @include('partials.article-loading')

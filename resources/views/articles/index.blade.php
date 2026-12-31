@@ -5,14 +5,14 @@
 
 @section('content')
 <header>
-    <p class="muted">Administrator Smaga · Publikasi</p>
-    <h1>Artikel</h1>
-    <p class="lede">Tulisan yang telah dipublikasikan.</p>
+    <p class="muted" data-reveal>Administrator Smaga · Publikasi</p>
+    <h1 data-reveal>Artikel</h1>
+    <p class="lede" data-reveal>Tulisan yang telah dipublikasikan.</p>
 </header>
 
 <div class="grid">
     @forelse($articles as $article)
-        <article class="card">
+        <article class="card" data-reveal>
             @if($article->featured_image)
                 @php
                     $imageUrl = str_starts_with($article->featured_image, 'images/')
