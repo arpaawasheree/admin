@@ -988,16 +988,16 @@ try {
     <!-- HERO -->
     <section class="section hero" id="beranda">
         <div class="wrap hero-grid">
-            <div class="hero-copy" data-rise-group>
-                <span class="eyebrow"><span class="eyebrow-dot"></span> <?= smaga_e($smagaCopy('home.hero.eyebrow', 'Jurnalistik × Desain Grafis × Programming')) ?></span>
-                <h1><?= smaga_e($smagaCopy('home.hero.title', 'Tempat siswa Smaga belajar dunia teknologi.')) ?></h1>
-                <p class="hero-sub"><?= smaga_e($smagaCopy('home.hero.description', 'Administrator adalah tempat siswa SMAGA mengeksplorasi ide, mengasah kreativitas, dan menciptakan sesuatu bersama melalui jurnalistik, desain grafis, dan programming.')) ?></p>
-                <div class="hero-actions">
+            <div class="hero-copy">
+                <span class="eyebrow" data-rise><span class="eyebrow-dot"></span> <?= smaga_e($smagaCopy('home.hero.eyebrow', 'Jurnalistik × Desain Grafis × Programming')) ?></span>
+                <h1 data-rise><?= smaga_e($smagaCopy('home.hero.title', 'Tempat siswa Smaga belajar dunia teknologi.')) ?></h1>
+                <p class="hero-sub" data-rise><?= smaga_e($smagaCopy('home.hero.description', 'Administrator adalah tempat siswa SMAGA mengeksplorasi ide, mengasah kreativitas, dan menciptakan sesuatu bersama melalui jurnalistik, desain grafis, dan programming.')) ?></p>
+                <div class="hero-actions" data-rise-group>
                     <?php $recHero = ['label' => 'Gabung Menjadi Administrator', 'countdown' => '']; try { $recHero = \App\Http\Controllers\RecruitmentController::heroState(); } catch (\Throwable $e) {} ?>
-                    <a class="btn <?= !empty($recHero['open']) ? 'btn-primary' : 'btn-closed' ?>" href="<?= route('recruitment') ?>"><?= smaga_e($recHero['label']) ?></a>
-                    <a class="btn btn-glass" href="<?= route('works') ?>">Lihat Hasil Karya</a>
+                    <a class="btn <?= !empty($recHero['open']) ? 'btn-primary' : 'btn-closed' ?>" data-rise href="<?= route('recruitment') ?>"><?= smaga_e($recHero['label']) ?></a>
+                    <a class="btn btn-glass" data-rise href="<?= route('works') ?>">Lihat Hasil Karya</a>
                 </div>
-                <?php if (!empty($recHero['countdown'])): ?><p class="hero-countdown muted" style="font-size:.82rem;font-weight:700;margin-top:10px"><?= smaga_e($recHero['countdown']) ?></p><?php endif; ?>
+                <?php if (!empty($recHero['countdown'])): ?><p class="hero-countdown muted" data-rise style="font-size:.82rem;font-weight:700;margin-top:10px"><?= smaga_e($recHero['countdown']) ?></p><?php endif; ?>
             </div>
             <div class="hero-media reveal">
                 <div class="hero-frame">

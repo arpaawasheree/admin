@@ -3,37 +3,26 @@
     $pixelLogoSrc = asset('images/gemini-svg.svg');
 @endphp
 <style>
-    /* Layar sementara sebelum skrip piksel siap: menutup halaman tujuan agar tidak sempat terlihat. */
-    html.smaga-pixel-prepaint{background:var(--pixel-navy,#06182c)}
-    html.smaga-pixel-prepaint::after{content:"";position:fixed;inset:0;z-index:2147483000;background:#06182c;pointer-events:auto}
     html.smaga-pixel-prepaint,html.smaga-pixel-prepaint body,
     html.smaga-transitioning,html.smaga-transitioning body{overflow:hidden}
 
-    /* Overlay piksel: satu canvas fullscreen + logo SVG yang sama dengan loading screen. */
     .pixel-transition{position:fixed;inset:0;z-index:2147483000;display:none;overflow:hidden;background:transparent;pointer-events:none;contain:strict}
     .pixel-transition.is-active{display:block}
     .pixel-transition.is-blocking{pointer-events:auto}
     .pixel-transition__canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 
     .pixel-transition__logo{position:absolute;left:50%;top:50%;width:clamp(190px,min(36vw,56vh),320px);aspect-ratio:1;
-        transform:translate(-50%,-50%);opacity:0;pointer-events:none;will-change:opacity;
-        transition:opacity var(--smaga-logo-fade,56ms) linear}
+        transform:translate(-50%,-50%);opacity:0;pointer-events:none}
     .pixel-transition.has-logo .pixel-transition__logo{opacity:1}
-    .pixel-transition.has-logo.is-logo-out .pixel-transition__logo{opacity:0}
-
-    /* Setiap lapisan memakai aset logo yang sama dengan loading screen, dipotong per bagian agar muncul bertahap. */
-    .pt-logo__layer{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;opacity:0;
+    .pixel-transition.is-opening.has-logo .pixel-transition__logo{
+        animation:smagaPixelLogoFade var(--smaga-logo-fade-duration) cubic-bezier(.4,0,.2,1) var(--smaga-logo-fade-delay) both
+    }
+    @keyframes smagaPixelLogoFade{from{opacity:1}to{opacity:0}}
+    .pixel-transition__logo-image{position:absolute;inset:0;display:block;width:100%;height:auto;
         pointer-events:none;user-select:none;-webkit-user-drag:none}
-    .pt-logo__line-top{clip-path:inset(24.8% 5% 70.4% 6%)}
-    .pt-logo__line-bottom{clip-path:inset(71.6% 5% 25.4% 6%)}
-    .pt-logo__text-admin{clip-path:inset(29.5% 5% 55.5% 5%)}
-    .pt-logo__text-sma3{clip-path:inset(44.5% 40% 32% 5%)}
-    .pt-logo__text-term{clip-path:inset(44.5% 5% 32% 70%)}
-    .pt-logo__bars{clip-path:inset(68.5% 29.5% 28.5% 6%)}
     .pt-logo__tagline{position:absolute;left:50%;top:76%;margin:0;transform:translate(-50%,10px);opacity:0;
         font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12px;font-weight:500;line-height:1.3;
         letter-spacing:3px;text-transform:uppercase;color:#8fd8f5;white-space:nowrap;text-shadow:0 1px 10px rgba(2,10,20,.5)}
-    .pixel-transition__logo.is-static .pt-logo__layer{opacity:1;transform:none}
     .pixel-transition__logo.is-static .pt-logo__tagline{opacity:1;transform:translate(-50%,0)}
 
     /* Reduced motion: tanpa piksel, hanya fade pendek 160 ms. */
@@ -49,12 +38,12 @@
 <div class="pixel-transition" id="smagaPixelTransition" aria-hidden="true" data-state="idle">
     <canvas class="pixel-transition__canvas" aria-hidden="true"></canvas>
     <div class="pixel-transition__logo" aria-hidden="true">
-        <img class="pt-logo__layer pt-logo__line-top" src="{{ $pixelLogoSrc }}" alt="" decoding="async" draggable="false">
-        <img class="pt-logo__layer pt-logo__line-bottom" src="{{ $pixelLogoSrc }}" alt="" decoding="async" draggable="false">
-        <img class="pt-logo__layer pt-logo__text-admin" src="{{ $pixelLogoSrc }}" alt="" decoding="async" draggable="false">
-        <img class="pt-logo__layer pt-logo__text-sma3" src="{{ $pixelLogoSrc }}" alt="" decoding="async" draggable="false">
-        <img class="pt-logo__layer pt-logo__text-term" src="{{ $pixelLogoSrc }}" alt="" decoding="async" draggable="false">
-        <img class="pt-logo__layer pt-logo__bars" src="{{ $pixelLogoSrc }}" alt="" decoding="async" draggable="false">
+        @include('partials.site-logo-mark', [
+            'logoClass' => 'pixel-transition__logo-image',
+            'logoSource' => $pixelLogoSrc,
+            'logoAlt' => '',
+            'logoFetchPriority' => 'high',
+        ])
         <span class="pt-logo__tagline">SMAN 3 SURAKARTA</span>
     </div>
 </div>
@@ -65,68 +54,44 @@
     const overlay = document.getElementById('smagaPixelTransition');
     if (!overlay) return;
 
-    // Semua parameter transisi piksel dikumpulkan di satu objek.
     const CONFIG = {
-        duration: 1400,
+        timing: {
+            closeMs: 1000,
+            logoHoldMinMs: 350,
+            logoHoldMaxMs: 1500,
+            openMs: 1000,
+            logoFadeMs: 300,
+            assetTimeoutMs: 1500,
+            navigationFallbackMs: 15000,
+            reducedFadeMs: 170,
+        },
         cell: {
-            minPx: 40,
-            maxPx: 72,
-            vwRatio: 0.05,
-            maxDpr: 2,
-            maxCells: 1600,
+            minCssPx: 56,
+            maxCssPx: 96,
+            vwRatio: 0.06,
+            frontNoise: 0.15,
+            navyDelayMs: 75,
+            popMs: 180,
         },
         colors: {
             cyan: '#00b4e6',
             navy: '#06182c',
         },
-        phases: {
-            cyanIn: [0.04, 0.32],
-            navyIn: [0.10, 0.48],
-            logoIn: [0.46, 0.64],
-            logoOut: [0.64, 0.68],
-            swap: 0.58,
-            navyOut: [0.68, 0.92],
-            cyanOut: [0.70, 1.00],
-        },
-        popRatio: 0.06,
-        navyJitterRatio: 0.02,
-        logo: {
-            staggerMs: 16,
-            lineMs: 110,
-            textMs: 100,
-            barMs: 110,
-            taglineMs: 90,
-            fadeMs: 56,
-            layers: [
-                { sel: '.pt-logo__line-top', kind: 'clip', dur: 'lineMs', delay: 0, from: 'inset(24.8% 94% 70.4% 6%)', to: 'inset(24.8% 5% 70.4% 6%)' },
-                { sel: '.pt-logo__line-bottom', kind: 'clip', dur: 'lineMs', delay: 1, from: 'inset(71.6% 94% 25.4% 6%)', to: 'inset(71.6% 5% 25.4% 6%)' },
-                { sel: '.pt-logo__text-admin', kind: 'rise', dur: 'textMs', delay: 1, from: 'translateY(12px)' },
-                { sel: '.pt-logo__text-sma3', kind: 'rise', dur: 'textMs', delay: 2, from: 'translateY(12px)' },
-                { sel: '.pt-logo__text-term', kind: 'rise', dur: 'textMs', delay: 2, from: 'translateY(10px)' },
-                { sel: '.pt-logo__bars', kind: 'clip', dur: 'barMs', delay: 3, from: 'inset(68.5% 94% 28.5% 6%)', to: 'inset(68.5% 29.5% 28.5% 6%)' },
-                { sel: '.pt-logo__tagline', kind: 'rise', dur: 'taglineMs', delay: 4, from: 'translateY(8px)' },
-            ],
-        },
-        // Tahap 2: animasi naik aset (opacity 0->1, translateY 32px->0) yang mulai saat piksel ~76% terbuka.
         reveal: {
-            startAt: 0.76,
-            duration: 800,
+            startAt: 0.70,
+            durationMs: 1000,
             distance: 32,
-            stagger: 70,
-            maxStagger: 600,
+            staggerMs: 80,
+            maxStaggerMs: 700,
             ease: 'cubic-bezier(.22,1,.36,1)',
             foldRatio: 0.96,
             threshold: 0.02,
             rootMargin: '0px 0px -6% 0px',
         },
-        loaderExitHoldMs: 160,
-        arrivalHoldMs: 140,
-        assetTimeoutMs: 1500,
         handoffKey: 'smagaPixelHandoff',
         handoffMaxAgeMs: 15000,
         lastPathKey: 'smagaPixelLastPath',
         lastDirKey: 'smagaPixelLastDir',
-        reducedFadeMs: 170,
     };
 
     const root = document.documentElement;
@@ -141,11 +106,11 @@
     let activeState = null;
     let rafId = 0;
     let locked = false;
-    let logoAnims = [];
     let resizeTimer = 0;
 
-    root.style.setProperty('--smaga-logo-fade', CONFIG.logo.fadeMs + 'ms');
     root.style.setProperty('--smaga-rise-distance', CONFIG.reveal.distance + 'px');
+    root.style.setProperty('--smaga-logo-fade-duration', CONFIG.timing.logoFadeMs + 'ms');
+    root.style.setProperty('--smaga-logo-fade-delay', (CONFIG.timing.openMs - CONFIG.timing.logoFadeMs) + 'ms');
 
     const clamp = (value, min, max) => (value < min ? min : value > max ? max : value);
     const frac = (value) => value - Math.floor(value);
@@ -173,7 +138,9 @@
             return calc(clamp(t, 0, 1), y1, y2);
         };
     };
-    const easePop = makeCubicBezier(0.65, 0, 0.35, 1);
+    const easeSweep = makeCubicBezier(0.65, 0, 0.35, 1);
+    const easeOutCubic = (progress) => 1 - Math.pow(1 - progress, 3);
+    const easeInCubic = (progress) => progress * progress * progress;
 
     const isPublicPath = (pathname) => {
         const clean = normalizePath(pathname);
@@ -225,44 +192,23 @@
         root.classList.remove('smaga-transitioning');
     };
 
-    const cancelLogoAnims = () => {
-        logoAnims.forEach((anim) => { try { anim.cancel(); } catch (error) {} });
-        logoAnims = [];
-    };
     const resetLogo = () => {
-        cancelLogoAnims();
-        overlay.classList.remove('has-logo', 'is-logo-out');
+        overlay.classList.remove('has-logo');
         logo.classList.remove('is-static');
     };
     const showLogoStatic = () => {
-        cancelLogoAnims();
-        overlay.classList.remove('is-logo-out');
         overlay.classList.add('has-logo');
         logo.classList.add('is-static');
     };
-    const showLogoStaged = () => {
-        cancelLogoAnims();
-        overlay.classList.remove('is-logo-out');
-        overlay.classList.add('has-logo');
-        logo.classList.remove('is-static');
-        const ease = 'cubic-bezier(.22,1,.36,1)';
-        CONFIG.logo.layers.forEach((layer) => {
-            const node = logo.querySelector(layer.sel);
-            if (!node) return;
-            const delay = layer.delay * CONFIG.logo.staggerMs;
-            const duration = CONFIG.logo[layer.dur];
-            const keyframes = layer.kind === 'clip'
-                ? [{ clipPath: layer.from, opacity: 1 }, { clipPath: layer.to, opacity: 1 }]
-                : [{ opacity: 0, transform: layer.from }, { opacity: 1, transform: 'translateY(0)' }];
-            try {
-                const anim = node.animate(keyframes, { duration, delay, easing: ease, fill: 'both' });
-                logoAnims.push(anim);
-            } catch (error) {}
-        });
-    };
-    const fadeLogoOut = () => {
-        overlay.classList.add('has-logo', 'is-logo-out');
-        return wait(CONFIG.logo.fadeMs + 12);
+    const adoptHandoffLogo = () => {
+        const handoffLogo = window.__smagaHandoffLogo;
+        if (!(handoffLogo instanceof HTMLImageElement)) return;
+        const currentLogo = logo.querySelector('.pixel-transition__logo-image');
+        if (currentLogo) currentLogo.remove();
+        handoffLogo.removeAttribute('id');
+        handoffLogo.className = 'pixel-transition__logo-image';
+        logo.prepend(handoffLogo);
+        window.__smagaHandoffLogo = null;
     };
 
     const showOverlay = (background) => {
@@ -286,7 +232,7 @@
             if (activeState.navFallbackTimer) window.clearTimeout(activeState.navFallbackTimer);
         }
         activeState = null;
-        overlay.classList.remove('is-active', 'is-blocking', 'has-logo', 'is-logo-out');
+        overlay.classList.remove('is-active', 'is-blocking', 'has-logo', 'is-opening');
         overlay.style.background = 'transparent';
         overlay.dataset.state = 'idle';
         overlay.setAttribute('aria-hidden', 'true');
@@ -300,27 +246,23 @@
     };
 
     const buildGrid = () => {
-        const width = Math.max(1, Math.round(window.innerWidth));
-        const height = Math.max(1, Math.round(window.innerHeight));
-        // Sisi kotak persegi: clamp(40px, 5vw, 72px). Kotak terakhir boleh terpotong tepi viewport.
-        let side = Math.min(CONFIG.cell.maxPx, Math.max(CONFIG.cell.minPx, width * CONFIG.cell.vwRatio));
-        let cols = Math.max(1, Math.ceil(width / side));
-        let rows = Math.max(1, Math.ceil(height / side));
-        let guard = 0;
-        while (cols * rows > CONFIG.cell.maxCells && guard < 10) {
-            side *= 1.08;
-            cols = Math.max(1, Math.ceil(width / side));
-            rows = Math.max(1, Math.ceil(height / side));
-            guard += 1;
-        }
-        const dpr = Math.min(CONFIG.cell.maxDpr, window.devicePixelRatio || 1);
-        const pixelW = Math.max(1, Math.round(width * dpr));
-        const pixelH = Math.max(1, Math.round(height * dpr));
+        if (!ctx) return;
+        const width = Math.max(1, window.innerWidth);
+        const height = Math.max(1, window.innerHeight);
+        const dpr = Math.max(1, window.devicePixelRatio || 1);
+        const pixelW = Math.max(1, Math.ceil(width * dpr));
+        const pixelH = Math.max(1, Math.ceil(height * dpr));
+        const side = Math.max(1, Math.round(clamp(width * CONFIG.cell.vwRatio, CONFIG.cell.minCssPx, CONFIG.cell.maxCssPx) * dpr));
+        const cols = Math.max(1, Math.ceil(pixelW / side));
+        const rows = Math.max(1, Math.ceil(pixelH / side));
         if (canvas.width !== pixelW || canvas.height !== pixelH) {
             canvas.width = pixelW;
             canvas.height = pixelH;
         }
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.imageSmoothingEnabled = false;
         const cells = [];
         for (let j = 0; j < rows; j++) {
             for (let i = 0; i < cols; i++) {
@@ -328,80 +270,62 @@
                     cx: i * side + side / 2,
                     cy: j * side + side / 2,
                     pos: cols > 1 ? i / (cols - 1) : 0,
-                    // Hash deterministik per kotak, tetap sepanjang animasi.
                     hash: frac(Math.sin(i * 12.9898 + j * 78.233) * 43758.5453),
-                    jitter: frac(Math.sin(i * 39.346 + j * 11.135) * 24634.6345),
                 });
             }
         }
         grid = { width, height, cols, rows, side, cells };
     };
 
-    // Lapisan cyan: urutan murni 70% horizontal + 30% hash, tanpa jitter.
-    const cyanScale = (order, t, phaseIn, phaseOut, duration, pop) => {
-        const in0 = phaseIn[0] * duration;
-        const in1 = phaseIn[1] * duration;
-        const inStart = in0 + order * Math.max(0, (in1 - in0) - pop);
-        let scale = easePop(clamp((t - inStart) / pop, 0, 1));
-        if (phaseOut) {
-            const out0 = phaseOut[0] * duration;
-            const out1 = phaseOut[1] * duration;
-            const outStart = out0 + order * Math.max(0, (out1 - out0) - pop);
-            scale = Math.min(scale, 1 - easePop(clamp((t - outStart) / pop, 0, 1)));
+    const cellScales = (order, front, duration, phase) => {
+        const pop = CONFIG.cell.popMs / duration;
+        const navyDelay = CONFIG.cell.navyDelayMs / duration;
+        if (phase === 'cover') {
+            const cyanStart = order * Math.max(0, 1 - 1.85 * pop - navyDelay);
+            const navyStart = cyanStart + (1 - Math.pow(0.15, 1 / 3)) * pop + navyDelay;
+            return {
+                cyan: easeOutCubic(clamp((front - cyanStart) / pop, 0, 1)),
+                navy: easeOutCubic(clamp((front - navyStart) / pop, 0, 1)),
+            };
         }
-        return scale;
+        const navyStart = order * Math.max(0, 1 - pop - navyDelay);
+        const cyanStart = navyStart + navyDelay;
+        return {
+            navy: 1 - easeInCubic(clamp((front - navyStart) / pop, 0, 1)),
+            cyan: 1 - easeInCubic(clamp((front - cyanStart) / pop, 0, 1)),
+        };
     };
 
-    // Versi dengan jitter per-kotak untuk lapisan navy (variasi kecil di luar urutan utama).
-    const navyScale = (cell, order, t, phaseIn, phaseOut, duration, pop) => {
-        const jitter = CONFIG.navyJitterRatio * duration;
-        const in0 = phaseIn[0] * duration;
-        const in1 = phaseIn[1] * duration;
-        const inStart = in0 + order * Math.max(0, (in1 - in0) - pop - jitter) + cell.jitter * jitter;
-        let scale = easePop(clamp((t - inStart) / pop, 0, 1));
-        if (phaseOut) {
-            const out0 = phaseOut[0] * duration;
-            const out1 = phaseOut[1] * duration;
-            const outStart = out0 + order * Math.max(0, (out1 - out0) - pop - jitter) + cell.jitter * jitter;
-            scale = Math.min(scale, 1 - easePop(clamp((t - outStart) / pop, 0, 1)));
-        }
-        return scale;
-    };
-
-    const drawAt = (t, dir, duration) => {
+    const drawAt = (elapsed, dir, duration, phase) => {
         if (!ctx) return;
         if (!grid) buildGrid();
         if (!grid) return;
-        const ph = CONFIG.phases;
-        const pop = CONFIG.popRatio * duration;
         const d = dir < 0 ? -1 : 1;
-        const width = grid.side;
-        ctx.clearRect(0, 0, grid.width, grid.height);
+        const progress = clamp(elapsed / duration, 0, 1);
+        const front = easeSweep(progress);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
 
         const fill = (color, layer) => {
             ctx.fillStyle = color;
             for (let i = 0; i < grid.cells.length; i++) {
                 const cell = grid.cells[i];
-                // 70% posisi horizontal + 30% acak-deterministik.
                 const sweep = d > 0 ? 1 - cell.pos : cell.pos;
-                const order = 0.7 * sweep + 0.3 * cell.hash;
-                const scale = layer === 'cyan'
-                    ? cyanScale(order, t, ph.cyanIn, ph.cyanOut, duration, pop)
-                    : navyScale(cell, order, t, ph.navyIn, ph.navyOut, duration, pop);
-                if (scale <= 0.001) continue;
-                const size = width * scale;
-                const bleed = scale >= 0.999 ? 0.5 : 0;
-                ctx.fillRect(cell.cx - size / 2 - bleed, cell.cy - size / 2 - bleed, size + bleed * 2, size + bleed * 2);
+                const order = (1 - CONFIG.cell.frontNoise) * sweep + CONFIG.cell.frontNoise * cell.hash;
+                const scale = cellScales(order, front, duration, phase)[layer];
+                if (scale <= 0) continue;
+                const size = Math.ceil(grid.side * scale);
+                const left = Math.floor(cell.cx - size / 2) - 1;
+                const top = Math.floor(cell.cy - size / 2) - 1;
+                ctx.fillRect(left, top, size + 2, size + 2);
             }
         };
-        // Cyan di bawah, navy di atas.
         fill(CONFIG.colors.cyan, 'cyan');
         fill(CONFIG.colors.navy, 'navy');
     };
 
     const drawCoverFrame = (dir) => {
         if (!grid) buildGrid();
-        drawAt(CONFIG.phases.navyOut[0] * CONFIG.duration - 1, dir || 1, CONFIG.duration);
+        drawAt(CONFIG.timing.closeMs, dir || 1, CONFIG.timing.closeMs, 'cover');
     };
 
     const focusMain = () => {
@@ -411,7 +335,7 @@
     };
 
     // Tunggu font + gambar utama (decode) siap sebelum membuka layar, dengan batas waktu agar tidak menggantung.
-    const waitForAssets = () => {
+    const waitForAssets = (timeoutMs) => {
         if (prefersReduced()) return Promise.resolve();
         const inView = (node) => {
             try {
@@ -447,8 +371,20 @@
         const fonts = document.fonts && document.fonts.ready ? document.fonts.ready.catch(() => {}) : Promise.resolve();
         return Promise.race([
             Promise.all([fonts, ...images]).catch(() => {}),
-            wait(CONFIG.assetTimeoutMs),
+            wait(Math.max(0, timeoutMs)),
         ]);
+    };
+
+    const startLogoHold = (state) => {
+        const now = performance.now();
+        if (!state.start) state.start = now;
+        state.assetsReady = false;
+        const remaining = Math.max(0, state.start + CONFIG.timing.logoHoldMaxMs - now);
+        waitForAssets(Math.min(CONFIG.timing.assetTimeoutMs, remaining)).then(() => {
+            if (activeState !== state) return;
+            state.assetsReady = true;
+            if (!rafId) rafId = window.requestAnimationFrame(tick);
+        });
     };
 
     // ---------- Tahap 2: animasi naik aset (opacity + translateY, stagger urutan baca) ----------
@@ -510,7 +446,7 @@
                 { opacity: 0, transform: 'translateY(' + cfg.distance + 'px)' },
                 { opacity: 1, transform: 'translateY(0px)' },
             ], {
-                duration: cfg.duration,
+                duration: cfg.durationMs,
                 delay: delay || 0,
                 easing: cfg.ease,
                 fill: 'both',
@@ -526,7 +462,7 @@
         };
         if (anim.finished && anim.finished.then) anim.finished.then(done, done);
         // Jaring pengaman bila finish tidak pernah terpanggil (mis. animasi dijeda browser).
-        window.setTimeout(done, (delay || 0) + cfg.duration + 400);
+        window.setTimeout(done, (delay || 0) + cfg.durationMs + 400);
     };
 
     const onRevealIntersect = (entries) => {
@@ -545,7 +481,7 @@
             return (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) ? -1 : 1;
         });
         batch.forEach((node, index) => {
-            riseTarget(node, Math.min(index * CONFIG.reveal.stagger, CONFIG.reveal.maxStagger));
+            riseTarget(node, Math.min(index * CONFIG.reveal.staggerMs, CONFIG.reveal.maxStaggerMs));
         });
     };
 
@@ -584,7 +520,7 @@
         });
         // Layar pertama: stagger berurutan sesuai urutan baca.
         firstScreen.forEach((el, index) => {
-            riseTarget(el, Math.min(index * CONFIG.reveal.stagger, CONFIG.reveal.maxStagger));
+            riseTarget(el, Math.min(index * CONFIG.reveal.staggerMs, CONFIG.reveal.maxStaggerMs));
         });
         // Di bawah layar pertama (dan yang sedang tersembunyi): IntersectionObserver, sekali saja.
         reveal.targets.forEach((el) => {
@@ -606,16 +542,14 @@
 
     const beginReveal = (dir, onComplete) => {
         if (!grid) buildGrid();
-        const offset = CONFIG.phases.navyOut[0] * CONFIG.duration;
-        const duration = CONFIG.duration - offset;
-        // Frame pertama fase buka sudah menutup penuh sebelum latar transparan.
-        drawAt(offset, dir, CONFIG.duration);
+        const duration = CONFIG.timing.openMs;
+        drawAt(0, dir, duration, 'open');
         overlay.style.background = 'transparent';
+        overlay.classList.add('is-opening');
         activeState = {
             mode: 'reveal',
             dir,
             duration,
-            offset,
             start: performance.now(),
             revealTriggered: false,
             onComplete,
@@ -646,23 +580,14 @@
         }
         if (state.mode === 'cover') {
             const elapsed = performance.now() - state.start;
-            if (elapsed >= CONFIG.phases.logoIn[0] * state.duration && !state.logoStarted) {
-                state.logoStarted = true;
-                showLogoStaged();
-            }
-            if (elapsed >= CONFIG.phases.logoOut[0] * state.duration && !state.logoOutStarted) {
-                state.logoOutStarted = true;
-                fadeLogoOut();
-            }
-            if (elapsed >= state.swapAt) fireSwap(state);
-            // Setelah navigasi dimulai, tahan layar tetap tertutup penuh sampai halaman baru siap.
-            drawAt(Math.min(elapsed, CONFIG.phases.navyOut[0] * state.duration - 1), state.dir, state.duration);
+            drawAt(Math.min(elapsed, state.duration), state.dir, state.duration, 'cover');
             if (elapsed >= state.duration) {
+                fireSwap(state);
                 stopRaf();
                 if (!state.navFallbackTimer) {
                     state.navFallbackTimer = window.setTimeout(() => {
                         if (activeState === state) hideOverlay();
-                    }, 6000);
+                    }, CONFIG.timing.navigationFallbackMs);
                 }
                 return;
             }
@@ -672,12 +597,11 @@
         if (state.mode === 'reveal') {
             const elapsed = performance.now() - state.start;
             const progress = clamp(elapsed / state.duration, 0, 1);
-            // Aset mulai naik saat piksel ~76% membuka, jadi gerakannya menyatu dengan piksel yang masih membuka.
             if (!state.revealTriggered && progress >= CONFIG.reveal.startAt) {
                 state.revealTriggered = true;
                 triggerReveals();
             }
-            drawAt(state.offset + progress * state.duration, state.dir, CONFIG.duration);
+            drawAt(elapsed, state.dir, state.duration, 'open');
             if (elapsed >= state.duration) {
                 finishReveal(state);
                 return;
@@ -688,24 +612,15 @@
         if (state.mode === 'hold') {
             drawCoverFrame(state.dir);
             const elapsed = performance.now() - state.start;
-            if (elapsed >= state.holdMs) {
-                state.mode = 'fading';
-                stopRaf();
-                // Pastikan font + gambar utama sudah siap sebelum layar mulai terbuka.
-                const assets = state.assetsReady ? Promise.resolve() : waitForAssets();
-                assets.then(() => {
-                    if (activeState !== state) return;
-                    return fadeLogoOut().then(() => {
-                        if (activeState !== state) return;
-                        beginReveal(state.dir, state.onComplete);
-                    });
-                });
+            if ((elapsed >= CONFIG.timing.logoHoldMinMs && state.assetsReady)
+                || elapsed >= CONFIG.timing.logoHoldMaxMs) {
+                rafId = 0;
+                beginReveal(state.dir, state.onComplete);
                 return;
             }
             rafId = window.requestAnimationFrame(tick);
             return;
         }
-        // Mode 'fading': canvas tetap di frame tertutup, logo memudar lewat CSS tanpa perlu rAF.
         rafId = 0;
     };
 
@@ -717,23 +632,29 @@
         showOverlay('transparent');
         overlay.dataset.state = 'covering';
         buildGrid();
-        const duration = CONFIG.duration;
+        const duration = CONFIG.timing.closeMs;
         activeState = {
             mode: 'cover',
             dir,
             duration,
             start: performance.now(),
-            swapAt: CONFIG.phases.swap * duration,
-            logoStarted: false,
-            logoOutStarted: false,
             swapped: false,
             onSwap,
             swapTimer: 0,
             navFallbackTimer: 0,
         };
-        drawAt(0, dir, duration);
-        // Fallback navigasi bila rAF tertahan (tab disembunyikan/background).
-        activeState.swapTimer = window.setTimeout(() => fireSwap(activeState), activeState.swapAt + 30);
+        showLogoStatic();
+        drawAt(0, dir, duration, 'cover');
+        const state = activeState;
+        state.swapTimer = window.setTimeout(() => {
+            if (activeState !== state) return;
+            drawAt(state.duration, state.dir, state.duration, 'cover');
+            fireSwap(state);
+            stopRaf();
+            state.navFallbackTimer = window.setTimeout(() => {
+                if (activeState === state) hideOverlay();
+            }, CONFIG.timing.navigationFallbackMs);
+        }, duration + 30);
         rafId = window.requestAnimationFrame(tick);
         return true;
     };
@@ -755,21 +676,21 @@
         overlay.dataset.state = 'loader-exit';
         buildGrid();
         drawCoverFrame(dir);
-        if (typeof opts.onCovered === 'function') {
-            try { opts.onCovered(); } catch (error) {}
-        }
         const state = {
             mode: 'hold',
             dir,
             start: performance.now(),
-            holdMs: CONFIG.loaderExitHoldMs,
-            holdTimer: 0,
             onComplete: opts.onComplete,
+            assetsReady: false,
             swapTimer: 0,
             navFallbackTimer: 0,
         };
         activeState = state;
+        if (typeof opts.onCovered === 'function') {
+            try { opts.onCovered(); } catch (error) {}
+        }
         showLogoStatic();
+        startLogoHold(state);
         rafId = window.requestAnimationFrame(tick);
         return true;
     };
@@ -786,21 +707,27 @@
         overlay.dataset.state = 'arrival';
         buildGrid();
         drawCoverFrame(dir);
+        adoptHandoffLogo();
         showLogoStatic();
-        // Canvas sudah menggantikan lapisan prepaint dari gate.
         root.classList.remove('smaga-pixel-prepaint');
-        const state = { mode: 'hold', dir, start: 0, holdMs: 0, holdTimer: 0, onComplete: null, swapTimer: 0, navFallbackTimer: 0 };
+        const state = {
+            mode: 'hold',
+            dir,
+            start: arrival && arrival.startedAt ? arrival.startedAt : performance.now(),
+            assetsReady: false,
+            onComplete: null,
+            swapTimer: 0,
+            navFallbackTimer: 0,
+        };
         activeState = state;
         const ready = document.readyState === 'loading'
             ? new Promise((resolve) => document.addEventListener('DOMContentLoaded', resolve, { once: true }))
             : Promise.resolve();
-        ready.then(() => waitForAssets()).then(() => {
+        ready.then(() => {
             if (activeState !== state) return;
             try { window.scrollTo(0, 0); } catch (error) {}
             drawCoverFrame(dir);
-            state.holdMs = (arrival && arrival.mode === 'history') ? 90 : CONFIG.arrivalHoldMs;
-            state.assetsReady = true;
-            state.start = performance.now();
+            startLogoHold(state);
             rafId = window.requestAnimationFrame(tick);
         });
         rememberPath();
@@ -808,7 +735,7 @@
 
     const beginReducedFade = () => {
         root.classList.add('smaga-reduced-arrive');
-        window.setTimeout(() => root.classList.remove('smaga-reduced-arrive'), CONFIG.reducedFadeMs + 40);
+        window.setTimeout(() => root.classList.remove('smaga-reduced-arrive'), CONFIG.timing.reducedFadeMs + 40);
     };
 
     const handleClick = (event) => {
@@ -828,7 +755,6 @@
             if (url.hash && url.hash !== '#') return;
             // Menu aktif tanpa anchor: jangan biarkan browser memuat ulang halaman yang sama (memaksa loading screen lagi).
             event.preventDefault();
-            event.stopImmediatePropagation();
             return;
         }
         if (root.classList.contains('home-loader-pending')) return;
@@ -884,11 +810,10 @@
             if (!activeState) { drawCoverFrame(1); return; }
             if (activeState.mode === 'reveal') {
                 const elapsed = performance.now() - activeState.start;
-                const progress = clamp(elapsed / activeState.duration, 0, 1);
-                drawAt(activeState.offset + progress * activeState.duration, activeState.dir, CONFIG.duration);
+                drawAt(elapsed, activeState.dir, activeState.duration, 'open');
             } else if (activeState.mode === 'cover') {
                 const elapsed = performance.now() - activeState.start;
-                drawAt(Math.min(elapsed, CONFIG.phases.navyOut[0] * CONFIG.duration - 1), activeState.dir, CONFIG.duration);
+                drawAt(Math.min(elapsed, activeState.duration), activeState.dir, activeState.duration, 'cover');
             } else {
                 drawCoverFrame(activeState.dir || 1);
             }

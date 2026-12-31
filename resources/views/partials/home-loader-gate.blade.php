@@ -1,5 +1,20 @@
 @once
+@php
+    $handoffLogoDataUri = 'data:image/svg+xml;base64,'.base64_encode(file_get_contents(public_path('images/gemini-svg.svg')));
+@endphp
+<template id="smagaPixelHandoffLogoTemplate">
+    @include('partials.site-logo-mark', [
+        'logoClass' => 'smaga-pixel-handoff-logo',
+        'logoSource' => $handoffLogoDataUri,
+        'logoAlt' => '',
+        'logoFetchPriority' => 'high',
+    ])
+</template>
 <style>
+    html.smaga-pixel-prepaint{background:#06182c}
+    html.smaga-pixel-prepaint::after{content:"";position:fixed;inset:0;z-index:2147483000;background:#06182c;pointer-events:auto}
+    .smaga-pixel-handoff-logo{position:fixed;z-index:2147483001;left:50%;top:50%;width:clamp(190px,min(36vw,56vh),320px);height:auto;
+        transform:translate(-50%,-50%);filter:drop-shadow(0 14px 30px rgba(0,6,16,.4));pointer-events:none;user-select:none;-webkit-user-drag:none}
     /* Ruang scrollbar selalu disediakan agar konten tidak bergeser saat kunci scroll dilepas setelah transisi. */
     html{scrollbar-gutter:stable}
     /* Pil menu tidak perlu meluncur dari posisi lama saat halaman baru tiba. */
@@ -47,12 +62,27 @@
                     window.setTimeout(() => root.classList.remove('smaga-reduced-arrive'), 210);
                     return;
                 }
-                window.__smagaPixelArrival = { dir: token.dir < 0 ? -1 : 1, mode: 'menu' };
+                const template = document.getElementById('smagaPixelHandoffLogoTemplate');
+                const logo = template && template.content.firstElementChild
+                    ? template.content.firstElementChild.cloneNode(true)
+                    : null;
+                if (!(logo instanceof HTMLImageElement)) {
+                    console.error('Logo transisi piksel tidak tersedia pada template handoff.');
+                    return;
+                }
+                logo.id = 'smagaPixelHandoffLogo';
+                root.appendChild(logo);
+                window.__smagaHandoffLogo = logo;
+                window.__smagaPixelArrival = { dir: token.dir < 0 ? -1 : 1, mode: 'menu', startedAt: performance.now() };
                 root.classList.add('smaga-pixel-prepaint', 'home-arrived', 'smaga-asset-pending');
                 // Fallback darurat bila mesin piksel tidak pernah berjalan: jangan biarkan halaman gelap/tersembunyi.
                 window.setTimeout(() => {
                     root.classList.remove('home-arrived');
-                    if (!window.__smagaRevealActive) root.classList.remove('smaga-pixel-prepaint', 'smaga-asset-pending');
+                    if (!window.__smagaRevealActive) {
+                        root.classList.remove('smaga-pixel-prepaint', 'smaga-asset-pending');
+                        if (window.__smagaHandoffLogo) window.__smagaHandoffLogo.remove();
+                        window.__smagaHandoffLogo = null;
+                    }
                 }, 6000);
                 return;
             }

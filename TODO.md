@@ -30,7 +30,7 @@ Status: `[TERBUKA]`, `[DIAGNOSIS]`, `[SEBAGIAN]`, `[USULAN]`.
 | P1 | Lorem ipsum sementara di kartu karya | `[SELESAI - source]` (update remote 22 Des 2026; dikunci `PublicSiteTest`; belum deploy) |
 | P2 | Header artikel tidak konsisten + menu Artikel belum ada | `[SELESAI]` (7 Des 2026) |
 | P2 | Navbar kaca publik seragam di semua halaman (partial bersama) | `[SELESAI]` (16 Des 2026, sudah deploy; halaman publik utama 200) |
-| P2 | `public/build` mungkin tidak sinkron dengan source | `[SELESAI]` (rebuild 23 Des 2026 termasuk aset Miscellaneous; belum deploy) |
+| P2 | `public/build` mungkin tidak sinkron dengan source | `[SELESAI - lokal]` (rebuild 31 Des 2026 memulihkan entry Music Player yang hilang; produksi belum deploy) |
 | P2 | Deployment lokal (MySQL XAMPP + dump) | `[SELESAI]` (6 Des 2026, `docs/LOCAL-DEPLOYMENT.md`) |
 | P2 | Deployment aaPanel + MySQL | `[SELESAI]` (rilis 16 Des 2026; backup DB/kode, 0 migration pending, `/up`/halaman utama/sitemap/aset 200; runbook manual + patch cepat: `docs/DEPLOYMENT-AAPANEL.md` §8) |
 | P2 | Pesan validasi admin bahasa Inggris + key mentah | `[SELESAI]` (6 Des 2026) |
@@ -51,6 +51,7 @@ Status: `[TERBUKA]`, `[DIAGNOSIS]`, `[SEBAGIAN]`, `[USULAN]`.
 | P2 | Migration lokal baru (`show_soon`, `miscellaneous_apps`, `add_music_permissions`) belum dijalankan | `[SELESAI - lokal]` (30 Des 2026; backup `database/backups/pre-migrate-20261230-115830.sql`, `migrate --force` sukses; produksi belum) |
 | P2 | Runtime PHP terisolasi + verifikasi `ZipArchive` untuk aplikasi Miscellaneous | `[TERBUKA]` (aplikasi PHP sengaja tidak dapat diaktifkan/disajikan/diunduh; `ZipArchive` tersedia di lokal dan dipakai upload/unduh ZIP, tetap cek ekstensi di produksi) |
 | P2 | Loading screen beranda gaya referensi Endfield (tampil tiap reload, ~6 dtk, palet biru + kontur peta lokal + logo transparan `#D1D1D1` + gauge sprite di atas garis yang mengikuti ujung bar di desktop & mobile) | `[SELESAI - lokal]` (27 Des 2026; lihat `DEVELOPMENT_LOG.md` bagian 22-24; belum deploy) |
+| P2 | Transisi piksel dan aset + klik Beranda aktif tanpa reload | `[SELESAI - lokal]` (31 Des 2026; aset, logo handoff/fade, grid DPR, menu aktif, dan Back/Forward diverifikasi di browser; lihat `DEVELOPMENT_LOG.md` bagian 29-31) |
 | P2 | Music Player Beta 2.0 (addon mandiri publik + dashboard, kelola lagu, permission musik) | `[SELESAI - lokal, belum deploy]` (28 Des 2026; lihat `DEVELOPMENT_LOG.md` bagian 25; migration musik sudah jalan di lokal 30 Des 2026) |
 | P2 | Miscellaneous: perbaikan bug tabel/CSS global, iframe fullscreen, badge tipe, unduh HTML (bukan PHP), YouTube/terintegrasi, sampel `contoh-gameboy` | `[SELESAI - lokal, belum deploy]` (30 Des 2026; lihat `DEVELOPMENT_LOG.md` bagian 26; perlu verifikasi `ZipArchive` dan visual di produksi) |
 

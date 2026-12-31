@@ -97,6 +97,24 @@ test('loading screen awal tersedia di semua halaman publik dan transisi antar-me
         ->and(is_file(public_path('images/Sprite-0001 (1).gif')))->toBeTrue();
 });
 
+test('transisi piksel memakai logo utuh bersama dan durasi tetap', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('smagaPixelHandoffLogoTemplate', false)
+        ->assertSee('class="home-loader__logo"', false)
+        ->assertSee('class="pixel-transition__logo-image"', false)
+        ->assertSee('closeMs: 1000', false)
+        ->assertSee('logoHoldMinMs: 350', false)
+        ->assertSee('logoHoldMaxMs: 1500', false)
+        ->assertSee('openMs: 1000', false)
+        ->assertSee('logoFadeMs: 300', false)
+        ->assertSee('smagaPixelLogoFade', false)
+        ->assertSee('minCssPx: 56', false)
+        ->assertSee('frontNoise: 0.15', false)
+        ->assertDontSee('pt-logo__text-sma3', false)
+        ->assertDontSee('inset(44.5% 40% 32% 5%)', false);
+});
+
 test('maintenance memblokir halaman publik tetapi dashboard tetap dapat mengaturnya', function () {
     Setting::create(['key' => 'public_maintenance_enabled', 'value' => '0']);
     $administrator = makePublicSiteAdmin();

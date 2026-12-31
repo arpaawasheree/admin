@@ -1203,4 +1203,40 @@ Lokal, belum di-deploy. Melanjutkan modul Miscellaneous dari update 22 Des 2026.
 - Test menonaktifkan Vite khusus di skenario ini agar pemeriksaan tidak bergantung pada `public/build` yang tidak tersedia di workspace test.
 - Verifikasi: test terpilih menghasilkan 7 assertion; PHP lint bersih. Runner menampilkan warning karena file `.env` tidak tersedia di workspace ini.
 
+## 28. Pemulihan manifest Vite Music Player (31 Desember 2026)
+
+- Gejala: halaman publik menghasilkan `ViteException` karena `addons/music-player/src/host.jsx` tidak ditemukan di `public/build/manifest.json`; source dan entry Vite sebenarnya sudah terdaftar. Build lokal tertinggal dari source setelah penambahan Music Player.
+- Perbaikan: jalankan `npm run build`; manifest kini memiliki entry `addons/music-player/src/host.jsx` dan aset player `host-*.js`.
+- Verifikasi: build sukses; homepage lokal mengembalikan HTTP 200 dan memuat aset player; `php artisan test tests/Feature/MusicTest.php tests/Feature/PublicSiteTest.php --no-coverage`: **19 passed (253 assertions)**.
+- Status: sudah pulih di lokal. Produksi belum diubah; jika mengalami error yang sama, rilis harus menyertakan `public/build` hasil build terbaru.
+
+## 29. Tahap kedua transisi aset beranda (31 Desember 2026)
+
+- Konten hero disembunyikan sejak render pertama melalui `smaga-asset-pending`, lalu tampil dengan opacity 0→1 dan translateY 32→0 selama 800 ms, easing `cubic-bezier(.22,1,.36,1)`.
+- Urutan baca hero kini stagger per elemen: label, judul, paragraf, dua CTA, lalu media carousel; jeda 70 ms dengan batas total 600 ms. Reveal dimulai pada 76% fase pembukaan piksel.
+- Sebelum layar dibuka, mesin menunggu `img.decode()` dan `document.fonts.ready` dengan batas 1500 ms. Target di bawah layar memakai IntersectionObserver dan hanya dianimasikan sekali; counter/coverflow tetap tanpa animasi ulang, kontainernya yang bergerak.
+- Klik tautan Beranda pada route aktif mencegah navigasi ulang tanpa memblokir handler lain, sehingga menu mobile tetap menutup.
+- Verifikasi browser Chromium: urutan hero memakai delay 0/70/140/210/280/350 ms, durasi 800 ms, kondisi awal opacity 0/translateY 32 px; target offscreen naik sekali; klik Beranda tidak mengubah `performance.timeOrigin` pada desktop maupun mobile; menu mobile menutup; reduced motion menampilkan konten tanpa animasi. `scrollbar-gutter: stable` tetap dipakai.
+- Verifikasi regresi: `php artisan test tests/Feature/PublicSiteTest.php --no-coverage`: **13 passed (145 assertions)**.
+- Status: selesai lokal; belum di-deploy.
+
+## 30. Penyempurnaan transisi piksel dan handoff logo (31 Desember 2026)
+
+- Penyebab glitch sebelumnya: halaman lama menganimasikan lalu memudarkan logo sebelum navigasi, sedangkan gate halaman tujuan hanya menggambar latar navy sebelum JavaScript memasang logo baru; jeda parse halaman menampakkan layar kosong. Layer logo SMA3 memakai `clip-path` kanan 40% sehingga angka 3 terpotong. Grid lama menggunakan ukuran/posisi subpiksel, noise acak lebar, dan overlap yang tidak cukup untuk menghindari celah raster.
+- Tetap memakai full-page navigation karena artikel memakai layout berbeda dan halaman publik mempunyai konten/skrip khusus. Gate head sekarang menyiapkan SVG logo sebagai data URI dan langsung menampilkan logo utuh di atas latar navy. Mesin piksel memindahkan node logo yang sama ke overlay, sehingga tidak ada mount logo kedua atau jeda layar kosong pada handoff.
+- CONFIG transisi disatukan: tutup 750 ms, tahan logo minimum 350 ms (aset siap) / maksimum 1500 ms, buka 750 ms. Sapuan memakai cubic-bezier(.65,0,.35,1); sel memakai easeOutCubic saat muncul dan easeInCubic saat hilang.
+- Sel grid seragam 56–96 CSS px (6vw), dibulatkan ke device pixel; noise deterministik 15%, cyan mendahului navy 75 ms setelah melewati skala 0,85, dan setiap kotak overlap agar raster tidak meninggalkan celah. Reveal aset diselaraskan ke 70% pembukaan, 1000 ms, stagger 80 ms dengan batas 700 ms.
+- Verifikasi browser lokal: navigasi menu berurutan dan Back/Forward tetap berfungsi; klik menu aktif tidak mengganti `performance.timeOrigin`; klik kedua selama transisi tidak mengganti tujuan pertama; reduced motion melewati overlay piksel dan konten tetap terlihat. Saat handoff, hanya ada satu logo ter-decode (1000×1000); screenshot menunjukkan “SMA3” utuh dan ada jarak sebelum ikon terminal. Pada DPR simulasi 1, 1,25, dan 1,5, raster canvas saat tertutup penuh memiliki 0 piksel transparan dan 0 piksel selain navy.
+- Verifikasi regresi: `php artisan test --filter=PublicSiteTest`: **14 passed (157 assertions)**; `npm run build`: sukses.
+- Berkas: `pixel-transition.blade.php`, `home-loader-gate.blade.php`, `home-loader.blade.php`, `site-logo-mark.blade.php`, `PublicSiteTest.php`, dan dokumen ini.
+- Status: selesai lokal; belum di-deploy.
+
+## 31. Menyelaraskan fade logo dengan pembukaan piksel (31 Desember 2026)
+
+- Pengguna melihat logo masih tertinggal saat halaman tujuan hampir terbuka. Logo overlay sebelumnya statis selama fase buka; sekarang opacity logo bertahan 700 ms lalu turun halus selama 300 ms, tepat sampai durasi sapuan buka berakhir.
+- Durasi sapuan tutup dan buka dinaikkan menjadi 1000 ms, dan pop per sel menjadi 180 ms agar ritme lebih tenang tanpa mengubah arah atau ukuran grid. Reduced motion tetap memakai jalur fade pendek tanpa piksel.
+- Verifikasi Chromium: animasi CSS logo memiliki delay 700 ms/durasi 300 ms; opacity mulai 1, menurun pada akhir sapuan, lalu 0 ketika overlay nonaktif. Config tutup/buka masing-masing 1000 ms.
+- Verifikasi: `php artisan test --filter=PublicSiteTest`: **14 passed (159 assertions)**; `npm run build`: sukses.
+- Status: selesai lokal; belum di-deploy.
+
 

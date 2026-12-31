@@ -36,7 +36,11 @@
         <img class="home-loader__contours" src="{{ $loaderContourSrc }}" alt="" aria-hidden="true" width="500" height="500" decoding="async">
     </div>
 
-    <img class="home-loader__logo" src="{{ $loaderLogoSrc }}" alt="Administrator Smaga" width="1000" height="1000" fetchpriority="high" decoding="async">
+    @include('partials.site-logo-mark', [
+        'logoClass' => 'home-loader__logo',
+        'logoSource' => $loaderLogoSrc,
+        'logoFetchPriority' => 'high',
+    ])
 
     <div class="home-loader__meta" aria-hidden="true">
         <div class="home-loader__deco">
