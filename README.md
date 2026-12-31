@@ -611,7 +611,9 @@ Dokumen berikut tersedia di repository untuk kebutuhan pengembangan dan pemeliha
 README ini ditujukan sebagai titik masuk bagi developer baru. Untuk keputusan implementasi dan kondisi terbaru yang lebih rinci, rujuk dokumen terkait di atas.
 
 ## NOTE dari penganggung jawab
- -
+  <img src="[https://img.shields.io/badge/Status-Beta-64748b](https://media1.tenor.com/m/RmSSkBDgcmcAAAAC/umamusume-happy.gif)" alt="idk man">
+
+  - Gimana kalau full release pas hari pertama kita masuk kelas 12?
 
 ---
 
