@@ -10,6 +10,7 @@ export default defineConfig({
             input: [
                 'resources/css/app.css',
                 'resources/js/app.js',
+                'resources/js/typing-challenge.js',
                 'resources/js/miscellaneous.jsx',
                 'resources/js/music-admin.jsx',
                 'addons/music-player/src/host.jsx',

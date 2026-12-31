@@ -1239,4 +1239,66 @@ Lokal, belum di-deploy. Melanjutkan modul Miscellaneous dari update 22 Des 2026.
 - Verifikasi: `php artisan test --filter=PublicSiteTest`: **14 passed (159 assertions)**; `npm run build`: sukses.
 - Status: selesai lokal; belum di-deploy.
 
+## 32. Minigame Dashboard dan Easter Egg Typing Challenge (31 Desember 2026)
+
+Lokal, belum di-deploy. Flappy Bird tetap dipertahankan dan ikon melayangnya
+sekarang membuka empat pilihan permainan berbentuk lingkaran.
+
+### 32.1 Perubahan
+
+- **Arah visual**: energy 2, rhythm 2, motion 1. Palet biru/cyan mengikuti
+  dashboard; lingkaran menjadi pemilih game, kontrol tetap ringkas, dan animasi
+  dibatasi ke umpan balik ringan.
+- **Chooser dashboard**: Flappy Bird, 2048, Snake, dan Sliding Puzzle dapat
+  dipilih dari ikon melayang yang sama. Tombol arah tersedia untuk layar sentuh;
+  permainan juga mendukung keyboard. Snake menerima swipe di papan. Flappy Bird
+  dan Snake memiliki tombol jeda/lanjut.
+- **Typing Challenge**: tidak ditambahkan sebagai pilihan dashboard atau tautan
+  publik biasa. Easter egg dibuka dengan tiga klik cepat pada Artikel; klik
+  tunggal tetap menuju halaman Artikel. Challenge berlangsung 30 detik dan
+  menampilkan WPM serta akurasi hitungan karakter yang diketik, termasuk
+  koreksi setelah salah ketik.
+- Seluruh permainan berjalan di browser; tidak ada route, tabel, leaderboard,
+  penyimpanan skor server, atau dependency baru.
+- Menu Artikel di mobile tetap terbuka selama rangkaian klik Easter egg dan
+  ditutup ketika challenge dibuka.
+- **Aksesibilitas**: fokus keyboard tertahan di dialog permainan/challenge,
+  Escape menutup dialog, target tombol sentuh minimum 44 px, hover/active dan
+  focus ring memakai kontras yang terukur, serta animasi launcher dihentikan
+  pada `prefers-reduced-motion`.
+
+### 32.2 Verifikasi
+
+- `npm run build`: sukses; entry `typing-challenge.js` dan CSS-nya tercatat di
+  manifest Vite.
+- `GameLauncherTest`: 2 test / 11 assertions lulus. PHPUnit memberi peringatan
+  lingkungan karena file `.env` tidak tersedia; test dijalankan dengan
+  `APP_KEY` sementara yang hanya berlaku untuk proses test.
+- Verifikasi browser lokal: chooser menampilkan empat game; 2048 menerima
+  kontrol arah dan dapat dijeda, Snake bergerak dan dapat dijeda, Sliding
+  Puzzle memindahkan ubin dengan tombol arah, dan Flappy Bird tetap terbuka
+  serta dapat dijeda dari chooser. Escape menutup dialog dan mengembalikan
+  fokus ke launcher; Tab/Shift+Tab berputar di dalam dialog.
+- Typing Challenge lanjut ke frasa berikutnya, skor akurasi memperhitungkan
+  karakter salah yang lalu dikoreksi, tombol tutup berfungsi, dan fokus keyboard
+  terkurung di overlay. Klik Artikel biasa tetap menavigasi.
+- Viewport 320 px, 390 px, 768 px, dan 1440 px tidak menunjukkan horizontal
+  overflow pada chooser/panel yang diperiksa; target kontrol arah berukuran
+  minimal 46 x 44 px. Konsol tidak mencatat error JavaScript aplikasi;
+  permintaan font Google gagal karena DNS jaringan uji.
+- Contrast checker: `#005F8C` / `#EAF8FF` dan `#B42318` / `#FFFFFF` lulus AA.
+- Selektor tes tambahan untuk `PublicSiteTest`, `ArticleTest`, dan `AdminTest`
+  menemui 7 kegagalan lingkungan karena ekstensi PHP GD tidak terpasang.
+
+### 32.3 Berkas diubah/ditambah
+
+- `resources/views/flappybird.blade.php`
+- `resources/views/partials/public-nav.blade.php`
+- `resources/views/partials/public-nav-script.blade.php`
+- `resources/views/layouts/public-articles.blade.php`
+- `resources/views/welcome.blade.php`
+- `resources/js/typing-challenge.js`, `resources/css/typing-challenge.css`
+- `vite.config.js`, `tests/Feature/GameLauncherTest.php`
+- `anti-slop/audit-002-2026-12-31.md` (AFTER audit; 8 findings disetujui dan diperbaiki)
+- Build `public/build/*` (hasil `npm run build`) tidak masuk PR karena diabaikan Git; sertakan hasil build terbaru dalam paket rilis.
 

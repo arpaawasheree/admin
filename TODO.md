@@ -54,6 +54,7 @@ Status: `[TERBUKA]`, `[DIAGNOSIS]`, `[SEBAGIAN]`, `[USULAN]`.
 | P2 | Transisi piksel dan aset + klik Beranda aktif tanpa reload | `[SELESAI - lokal]` (31 Des 2026; aset, logo handoff/fade, grid DPR, menu aktif, dan Back/Forward diverifikasi di browser; lihat `DEVELOPMENT_LOG.md` bagian 29-31) |
 | P2 | Music Player Beta 2.0 (addon mandiri publik + dashboard, kelola lagu, permission musik) | `[SELESAI - lokal, belum deploy]` (28 Des 2026; lihat `DEVELOPMENT_LOG.md` bagian 25; migration musik sudah jalan di lokal 30 Des 2026) |
 | P2 | Miscellaneous: perbaikan bug tabel/CSS global, iframe fullscreen, badge tipe, unduh HTML (bukan PHP), YouTube/terintegrasi, sampel `contoh-gameboy` | `[SELESAI - lokal, belum deploy]` (30 Des 2026; lihat `DEVELOPMENT_LOG.md` bagian 26; perlu verifikasi `ZipArchive` dan visual di produksi) |
+| P3 | Minigame dashboard (Flappy Bird, 2048, Snake, Sliding Puzzle) + Typing Challenge Easter egg di menu Artikel | `[SELESAI - lokal, belum deploy]` (31 Des 2026; lihat `DEVELOPMENT_LOG.md` bagian 27) |
 
 ---
 

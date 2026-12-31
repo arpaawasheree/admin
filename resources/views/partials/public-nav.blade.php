@@ -18,7 +18,7 @@
             <a href="{{ route('members') }}" class="{{ $navAktif(request()->routeIs('members')) }}">Anggota</a>
             <a href="{{ route('faq') }}" class="{{ $navAktif(request()->routeIs('faq')) }}">FAQ &amp; Aspirasi</a>
             <a href="{{ route('works') }}" class="{{ $navAktif($navKaryaAktif) }}">Karya</a>
-            <a href="{{ route('works', ['filter' => 'artikel']) }}" class="{{ $navAktif($navArtikelAktif) }}">Artikel</a>
+            <a href="{{ route('works', ['filter' => 'artikel']) }}" class="{{ $navAktif($navArtikelAktif) }}" data-typing-challenge-trigger>Artikel</a>
         </div>
         <div class="nav-actions">
             <button class="icon-button menu-toggle" id="menuToggle" type="button" aria-label="Buka menu" aria-expanded="false">☰</button>
@@ -30,6 +30,6 @@
         <a href="{{ route('members') }}">Anggota</a>
         <a href="{{ route('faq') }}">FAQ &amp; Aspirasi</a>
         <a href="{{ route('works') }}">Karya</a>
-        <a href="{{ route('works', ['filter' => 'artikel']) }}">Artikel</a>
+        <a href="{{ route('works', ['filter' => 'artikel']) }}" data-typing-challenge-trigger>Artikel</a>
     </div>
 </header>
