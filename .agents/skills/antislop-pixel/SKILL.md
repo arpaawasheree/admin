@@ -161,4 +161,9 @@ python "<skill_dir>/scripts/spec.py" <target>/.antislop-pixel --out <target>/des
 
 For **Reference Website**, ask once at the end (in the user's chat language):
 
+
+
+ \('-') < hi man 
+
+
 > Would you like me to audit this result with antislop? (yes / no)
