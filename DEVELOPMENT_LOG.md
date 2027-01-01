@@ -1325,3 +1325,11 @@ sekarang membuka empat pilihan permainan berbentuk lingkaran.
 - `php artisan test --filter=PublicSiteTest`: **14 passed (164 assertions)**. Perubahan Blade inline, jadi tidak memerlukan build Vite.
 - Status: selesai lokal, belum deploy.
 
+## 36. Sinkronisasi awal logo dengan latar (1 Januari 2027)
+
+- Jeda 300 ms sebelum logo mulai muncul dihapus. Logo dan tagline mulai naik saat transisi latar dimulai, tetap bergerak 32 px selama 1000 ms dengan easing yang sama seperti reveal aset.
+- Fase tahan menunggu animasi masuk logo selesai dan aset siap sebelum mulai membuka layar, tetap dibatasi maksimum 1500 ms. Pada fase membuka, logo memudar sambil naik bersama sapuan.
+- Verifikasi Chromium lokal dan `PublicSiteTest`: konfigurasi delay `0 ms`, rise `1000 ms`; jalur reduced-motion tidak menjalankan animasi piksel atau logo.
+- `php artisan test --filter=PublicSiteTest`: **14 passed (167 assertions)**. `git diff --check`: bersih.
+- Status: selesai lokal, belum deploy.
+

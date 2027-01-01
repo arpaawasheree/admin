@@ -15,11 +15,8 @@
 
     .pixel-transition__logo{position:absolute;z-index:3;left:50%;top:50%;width:clamp(190px,min(36vw,56vh),320px);aspect-ratio:1;
         transform:translate(-50%,-50%);opacity:0;pointer-events:none}
-    .pixel-transition.has-logo .pixel-transition__logo{opacity:1}
-    .pixel-transition[data-state="covering"].has-logo .pixel-transition__logo,
-    .pixel-transition[data-state="loader-exit"].has-logo .pixel-transition__logo,
-    .pixel-transition[data-state="arrival"].has-logo .pixel-transition__logo{
-        animation:smagaPixelLogoRise var(--smaga-rise-duration) var(--smaga-rise-ease) both
+    .pixel-transition.is-logo-rising.has-logo .pixel-transition__logo{
+        animation:smagaPixelLogoRise var(--smaga-rise-duration) var(--smaga-rise-ease) var(--smaga-logo-rise-delay) both
     }
     .pixel-transition.is-opening.has-logo .pixel-transition__logo{
         animation:smagaPixelLogoFade var(--smaga-open-duration) cubic-bezier(.65,0,.35,1) both
@@ -72,6 +69,7 @@
     const CONFIG = {
         timing: {
             closeMs: 1000,
+            logoRiseDelayMs: 0,
             logoHoldMinMs: 350,
             logoHoldMaxMs: 1500,
             openMs: 1000,
@@ -128,6 +126,7 @@
     root.style.setProperty('--smaga-rise-distance', CONFIG.reveal.distance + 'px');
     root.style.setProperty('--smaga-rise-duration', CONFIG.reveal.durationMs + 'ms');
     root.style.setProperty('--smaga-rise-ease', CONFIG.reveal.ease);
+    root.style.setProperty('--smaga-logo-rise-delay', CONFIG.timing.logoRiseDelayMs + 'ms');
     root.style.setProperty('--smaga-open-duration', CONFIG.timing.openMs + 'ms');
 
     const clamp = (value, min, max) => (value < min ? min : value > max ? max : value);
@@ -211,12 +210,16 @@
     };
 
     const resetLogo = () => {
-        overlay.classList.remove('has-logo');
+        overlay.classList.remove('has-logo', 'is-logo-rising');
         logo.classList.remove('is-static');
     };
     const showLogoStatic = () => {
         overlay.classList.add('has-logo');
         logo.classList.add('is-static');
+    };
+    const startLogoRise = (state) => {
+        state.logoRiseStartedAt = performance.now();
+        overlay.classList.add('is-logo-rising');
     };
     const adoptHandoffLogo = () => {
         const handoffLogo = window.__smagaHandoffLogo;
@@ -673,7 +676,9 @@
         if (state.mode === 'hold') {
             drawCoverFrame(state.dir);
             const elapsed = performance.now() - state.start;
-            if ((elapsed >= CONFIG.timing.logoHoldMinMs && state.assetsReady)
+            const logoRiseComplete = state.logoRiseStartedAt
+                && performance.now() >= state.logoRiseStartedAt + CONFIG.timing.logoRiseDelayMs + CONFIG.reveal.durationMs;
+            if ((elapsed >= CONFIG.timing.logoHoldMinMs && state.assetsReady && logoRiseComplete)
                 || elapsed >= CONFIG.timing.logoHoldMaxMs) {
                 rafId = 0;
                 beginReveal(state.dir, state.onComplete);
@@ -704,7 +709,6 @@
             swapTimer: 0,
             navFallbackTimer: 0,
         };
-        showLogoStatic();
         drawAt(0, dir, duration, 'cover');
         const state = activeState;
         state.swapTimer = window.setTimeout(() => {
@@ -751,6 +755,7 @@
             try { opts.onCovered(); } catch (error) {}
         }
         showLogoStatic();
+        startLogoRise(state);
         startLogoHold(state);
         rafId = window.requestAnimationFrame(tick);
         return true;
@@ -769,12 +774,10 @@
         buildGrid();
         drawCoverFrame(dir);
         adoptHandoffLogo();
-        showLogoStatic();
         root.classList.remove('smaga-pixel-prepaint');
         const state = {
             mode: 'hold',
             dir,
-            start: arrival && arrival.startedAt ? arrival.startedAt : performance.now(),
             assetsReady: false,
             onComplete: null,
             swapTimer: 0,
@@ -788,6 +791,8 @@
             if (activeState !== state) return;
             try { window.scrollTo(0, 0); } catch (error) {}
             drawCoverFrame(dir);
+            showLogoStatic();
+            startLogoRise(state);
             startLogoHold(state);
             rafId = window.requestAnimationFrame(tick);
         });

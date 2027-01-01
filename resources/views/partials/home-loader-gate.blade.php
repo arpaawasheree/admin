@@ -14,7 +14,7 @@
     html.smaga-pixel-prepaint{background:#06182c}
     html.smaga-pixel-prepaint::after{content:"";position:fixed;inset:0;z-index:2147483000;background:#06182c;pointer-events:auto}
     .smaga-pixel-handoff-logo{position:fixed;z-index:2147483001;left:50%;top:50%;width:clamp(190px,min(36vw,56vh),320px);height:auto;
-        transform:translate(-50%,-50%);filter:drop-shadow(0 14px 30px rgba(0,6,16,.4));pointer-events:none;user-select:none;-webkit-user-drag:none}
+        transform:translate(-50%,-50%);filter:drop-shadow(0 14px 30px rgba(0,6,16,.4));opacity:0;pointer-events:none;user-select:none;-webkit-user-drag:none}
     /* Ruang scrollbar selalu disediakan agar konten tidak bergeser saat kunci scroll dilepas setelah transisi. */
     html{scrollbar-gutter:stable}
     /* Pil menu tidak perlu meluncur dari posisi lama saat halaman baru tiba. */
