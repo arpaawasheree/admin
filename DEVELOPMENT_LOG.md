@@ -1302,3 +1302,26 @@ sekarang membuka empat pilihan permainan berbentuk lingkaran.
 - `anti-slop/audit-002-2026-12-31.md` (AFTER audit; 8 findings disetujui dan diperbaiki)
 - Build `public/build/*` (hasil `npm run build`) tidak masuk PR karena diabaikan Git; sertakan hasil build terbaru dalam paket rilis.
 
+## 33. Memperbarui manifest Vite Typing Challenge (31 Desember 2026)
+
+- Gejala: Laravel melempar `ViteException` untuk `resources/js/typing-challenge.js` saat membuka beranda. File sumber dan input `vite.config.js` sudah benar; `public/build/manifest.json` lokal masih hasil build lama dan belum memiliki entry tersebut.
+- Perbaikan: jalankan kembali `npm run build`; manifest kini berisi entry JS dan CSS Typing Challenge beserta aset hasil hash.
+- Verifikasi: homepage HTTP 200; halaman artikel HTTP 200 dan memuat kedua aset `typing-challenge`; `php artisan test --filter=PublicSiteTest`: **14 passed (159 assertions)**.
+- Status: pulih di lokal. Karena `public/build` diabaikan Git, jalankan build setelah mengambil perubahan sumber dan sertakan hasil build terbaru pada paket rilis.
+
+## 34. Sinkronisasi fade transisi dan kontur (31 Desember 2026)
+
+- Gejala: logo overlay masih tertinggal ketika layar hampir selesai terbuka; transisi juga belum memiliki kontur seperti loading screen.
+- Perbaikan: logo dan kontur kini memakai durasi pembukaan yang sama (1000 ms), easing sapuan yang sama (`cubic-bezier(.65,0,.35,1)`), dan tanpa delay logo. Kontur memakai aset `home-loader-contours.svg`, posisi/mask radial yang mengikuti loading screen, dan berada di atas canvas tetapi di bawah logo.
+- Verifikasi Chromium lokal: kontur termuat dengan opacity awal `0.24`; pada titik animasi 500 ms, opacity logo `0.5` dan kontur `0.12`; animasi CSS keduanya berdurasi 1000 ms tanpa delay; overlay menjadi nonaktif setelah pembukaan. Uji memakai halaman publik lokal; browser automation berjalan dalam tab hidden, sehingga currentTime animasi disetel manual untuk memeriksa nilai tengah.
+- `php artisan test --filter=PublicSiteTest`: **14 passed (161 assertions)**. `npm run build`: sukses.
+- Status: selesai lokal, belum deploy.
+
+## 35. Kontur mengikuti kotak navy dan logo bergerak naik (31 Desember 2026)
+
+- Gejala: kontur terlihat sebelum sapuan navy menutup layar karena sebelumnya dirender sebagai lapisan penuh layar dengan opacity tetap.
+- Perbaikan: tekstur kontur kini dimask radial lalu digambar di canvas hanya dalam area kotak navy yang sedang terlihat. Saat membuka, klip kontur mengikuti kotak navy yang sama sehingga tidak mendahului atau tertinggal dari latar. Logo dan tulisan SMAN 3 SURAKARTA masuk dengan opacity 0→1 dan gerak naik 32 px selama 1000 ms memakai easing reveal aset; ketika layar terbuka, logo memudar sambil naik dan selesai bersamaan dengan sapuan.
+- Verifikasi Chromium lokal: pada 260 ms sapuan awal belum ada pixel navy maupun kontur; pada 560 ms terdapat navy dan kontur di canvas. Logo masuk memakai `smagaPixelLogoRise` (1000 ms, easing `cubic-bezier(.22,1,.36,1)`); saat membuka, opacity titik tengah 0.5, logo terus naik, lalu overlay berakhir nonaktif dengan opacity 0. DPR 1.25 dan 1.5 menghasilkan backing canvas sesuai dimensi dan 0 pixel transparan setelah sapuan penuh; uji ponsel dan desktop juga memuat aset kontur.
+- `php artisan test --filter=PublicSiteTest`: **14 passed (164 assertions)**. Perubahan Blade inline, jadi tidak memerlukan build Vite.
+- Status: selesai lokal, belum deploy.
+

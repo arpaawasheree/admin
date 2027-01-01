@@ -1,6 +1,7 @@
 @once
 @php
     $pixelLogoSrc = asset('images/gemini-svg.svg');
+    $pixelContourSrc = asset('images/home-loader-contours.svg');
 @endphp
 <style>
     html.smaga-pixel-prepaint,html.smaga-pixel-prepaint body,
@@ -9,15 +10,28 @@
     .pixel-transition{position:fixed;inset:0;z-index:2147483000;display:none;overflow:hidden;background:transparent;pointer-events:none;contain:strict}
     .pixel-transition.is-active{display:block}
     .pixel-transition.is-blocking{pointer-events:auto}
-    .pixel-transition__canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+    .pixel-transition__canvas{position:absolute;z-index:1;inset:0;display:block;width:100%;height:100%}
+    .pixel-transition__contours{display:none}
 
-    .pixel-transition__logo{position:absolute;left:50%;top:50%;width:clamp(190px,min(36vw,56vh),320px);aspect-ratio:1;
+    .pixel-transition__logo{position:absolute;z-index:3;left:50%;top:50%;width:clamp(190px,min(36vw,56vh),320px);aspect-ratio:1;
         transform:translate(-50%,-50%);opacity:0;pointer-events:none}
     .pixel-transition.has-logo .pixel-transition__logo{opacity:1}
-    .pixel-transition.is-opening.has-logo .pixel-transition__logo{
-        animation:smagaPixelLogoFade var(--smaga-logo-fade-duration) cubic-bezier(.4,0,.2,1) var(--smaga-logo-fade-delay) both
+    .pixel-transition[data-state="covering"].has-logo .pixel-transition__logo,
+    .pixel-transition[data-state="loader-exit"].has-logo .pixel-transition__logo,
+    .pixel-transition[data-state="arrival"].has-logo .pixel-transition__logo{
+        animation:smagaPixelLogoRise var(--smaga-rise-duration) var(--smaga-rise-ease) both
     }
-    @keyframes smagaPixelLogoFade{from{opacity:1}to{opacity:0}}
+    .pixel-transition.is-opening.has-logo .pixel-transition__logo{
+        animation:smagaPixelLogoFade var(--smaga-open-duration) cubic-bezier(.65,0,.35,1) both
+    }
+    @keyframes smagaPixelLogoRise{
+        from{opacity:0;transform:translate(-50%,calc(-50% + var(--smaga-rise-distance)))}
+        to{opacity:1;transform:translate(-50%,-50%)}
+    }
+    @keyframes smagaPixelLogoFade{
+        from{opacity:1;transform:translate(-50%,-50%)}
+        to{opacity:0;transform:translate(-50%,calc(-50% - var(--smaga-rise-distance)))}
+    }
     .pixel-transition__logo-image{position:absolute;inset:0;display:block;width:100%;height:auto;
         pointer-events:none;user-select:none;-webkit-user-drag:none}
     .pt-logo__tagline{position:absolute;left:50%;top:76%;margin:0;transform:translate(-50%,10px);opacity:0;
@@ -37,6 +51,7 @@
 
 <div class="pixel-transition" id="smagaPixelTransition" aria-hidden="true" data-state="idle">
     <canvas class="pixel-transition__canvas" aria-hidden="true"></canvas>
+    <img class="pixel-transition__contours" src="{{ $pixelContourSrc }}" alt="" aria-hidden="true" width="500" height="500" decoding="async">
     <div class="pixel-transition__logo" aria-hidden="true">
         @include('partials.site-logo-mark', [
             'logoClass' => 'pixel-transition__logo-image',
@@ -60,7 +75,6 @@
             logoHoldMinMs: 350,
             logoHoldMaxMs: 1500,
             openMs: 1000,
-            logoFadeMs: 300,
             assetTimeoutMs: 1500,
             navigationFallbackMs: 15000,
             reducedFadeMs: 170,
@@ -96,8 +110,11 @@
 
     const root = document.documentElement;
     const canvas = overlay.querySelector('.pixel-transition__canvas');
+    const contours = overlay.querySelector('.pixel-transition__contours');
     const logo = overlay.querySelector('.pixel-transition__logo');
     const ctx = canvas.getContext('2d');
+    const contourCanvas = document.createElement('canvas');
+    const contourCtx = contourCanvas.getContext('2d');
     const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
     const reducedQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     const prefersReduced = () => !!(reducedQuery && reducedQuery.matches);
@@ -109,8 +126,9 @@
     let resizeTimer = 0;
 
     root.style.setProperty('--smaga-rise-distance', CONFIG.reveal.distance + 'px');
-    root.style.setProperty('--smaga-logo-fade-duration', CONFIG.timing.logoFadeMs + 'ms');
-    root.style.setProperty('--smaga-logo-fade-delay', (CONFIG.timing.openMs - CONFIG.timing.logoFadeMs) + 'ms');
+    root.style.setProperty('--smaga-rise-duration', CONFIG.reveal.durationMs + 'ms');
+    root.style.setProperty('--smaga-rise-ease', CONFIG.reveal.ease);
+    root.style.setProperty('--smaga-open-duration', CONFIG.timing.openMs + 'ms');
 
     const clamp = (value, min, max) => (value < min ? min : value > max ? max : value);
     const frac = (value) => value - Math.floor(value);
@@ -259,10 +277,15 @@
             canvas.width = pixelW;
             canvas.height = pixelH;
         }
+        if (contourCtx && (contourCanvas.width !== pixelW || contourCanvas.height !== pixelH)) {
+            contourCanvas.width = pixelW;
+            contourCanvas.height = pixelH;
+        }
         canvas.style.width = width + 'px';
         canvas.style.height = height + 'px';
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.imageSmoothingEnabled = false;
+        prepareContourTexture(pixelW, pixelH);
         const cells = [];
         for (let j = 0; j < rows; j++) {
             for (let i = 0; i < cols; i++) {
@@ -276,6 +299,32 @@
         }
         grid = { width, height, cols, rows, side, cells };
     };
+
+    const prepareContourTexture = (width, height) => {
+        if (!contourCtx || !contours.complete || !contours.naturalWidth) return;
+        contourCtx.setTransform(1, 0, 0, 1, 0, 0);
+        contourCtx.clearRect(0, 0, contourCanvas.width, contourCanvas.height);
+        contourCtx.imageSmoothingEnabled = true;
+        contourCtx.drawImage(contours, 0, 0, contourCanvas.width, contourCanvas.height);
+        contourCtx.globalCompositeOperation = 'destination-in';
+        contourCtx.save();
+        contourCtx.translate(width * 0.56, height * 0.5);
+        contourCtx.scale(width * 0.84, height * 0.8);
+        const mask = contourCtx.createRadialGradient(0, 0, 0, 0, 0, 1);
+        mask.addColorStop(0, 'rgba(0,0,0,1)');
+        mask.addColorStop(0.36, 'rgba(0,0,0,1)');
+        mask.addColorStop(0.72, 'rgba(0,0,0,.55)');
+        mask.addColorStop(1, 'rgba(0,0,0,0)');
+        contourCtx.fillStyle = mask;
+        contourCtx.fillRect(-2, -2, 4, 4);
+        contourCtx.restore();
+        contourCtx.globalCompositeOperation = 'source-over';
+    };
+
+    contours.addEventListener('load', () => {
+        if (!grid) return;
+        prepareContourTexture(contourCanvas.width, contourCanvas.height);
+    }, { once: true });
 
     const cellScales = (order, front, duration, phase) => {
         const pop = CONFIG.cell.popMs / duration;
@@ -305,7 +354,7 @@
         const front = easeSweep(progress);
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        const fill = (color, layer) => {
+        const fill = (color, layer, clippedRects) => {
             ctx.fillStyle = color;
             for (let i = 0; i < grid.cells.length; i++) {
                 const cell = grid.cells[i];
@@ -316,11 +365,23 @@
                 const size = Math.ceil(grid.side * scale);
                 const left = Math.floor(cell.cx - size / 2) - 1;
                 const top = Math.floor(cell.cy - size / 2) - 1;
-                ctx.fillRect(left, top, size + 2, size + 2);
+                const rectWidth = size + 2;
+                ctx.fillRect(left, top, rectWidth, rectWidth);
+                if (clippedRects) clippedRects.push({ left, top, size: rectWidth });
             }
         };
         fill(CONFIG.colors.cyan, 'cyan');
-        fill(CONFIG.colors.navy, 'navy');
+        const navyRects = [];
+        fill(CONFIG.colors.navy, 'navy', navyRects);
+        if (contourCtx && contours.complete && contours.naturalWidth && navyRects.length) {
+            ctx.save();
+            ctx.beginPath();
+            navyRects.forEach((rect) => ctx.rect(rect.left, rect.top, rect.size, rect.size));
+            ctx.clip();
+            ctx.globalAlpha = window.matchMedia('(orientation: portrait)').matches ? 0.22 : 0.24;
+            ctx.drawImage(contourCanvas, 0, 0);
+            ctx.restore();
+        }
     };
 
     const drawCoverFrame = (dir) => {
