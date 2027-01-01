@@ -308,7 +308,15 @@
         contourCtx.setTransform(1, 0, 0, 1, 0, 0);
         contourCtx.clearRect(0, 0, contourCanvas.width, contourCanvas.height);
         contourCtx.imageSmoothingEnabled = true;
-        contourCtx.drawImage(contours, 0, 0, contourCanvas.width, contourCanvas.height);
+        const imageScale = Math.max(width / contours.naturalWidth, height / contours.naturalHeight);
+        const imageWidth = contours.naturalWidth * imageScale;
+        const imageHeight = contours.naturalHeight * imageScale;
+        const portrait = window.matchMedia('(orientation: portrait)').matches;
+        const objectPositionX = portrait ? 0.52 : 0.58;
+        const objectPositionY = portrait ? 0.50 : 0.52;
+        const imageLeft = (width - imageWidth) * objectPositionX;
+        const imageTop = (height - imageHeight) * objectPositionY;
+        contourCtx.drawImage(contours, imageLeft, imageTop, imageWidth, imageHeight);
         contourCtx.globalCompositeOperation = 'destination-in';
         contourCtx.save();
         contourCtx.translate(width * 0.56, height * 0.5);

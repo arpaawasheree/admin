@@ -1333,3 +1333,10 @@ sekarang membuka empat pilihan permainan berbentuk lingkaran.
 - `php artisan test --filter=PublicSiteTest`: **14 passed (167 assertions)**. `git diff --check`: bersih.
 - Status: selesai lokal, belum deploy.
 
+## 37. Menjaga proporsi kontur transisi (1 Januari 2027)
+
+- Gejala: garis kontur saat transisi antarmenu tampak gepeng dan berantakan, terutama saat rasio layar berbeda dari SVG kontur yang persegi.
+- Penyebab: tekstur transisi sebelumnya meregangkan SVG langsung ke seluruh dimensi canvas, sedangkan loading screen memakai `object-fit: cover`; karena itu proporsi gambar dan posisi crop berbeda.
+- Perbaikan: tekstur kini memakai perhitungan cover tanpa distorsi dan posisi objek yang sama dengan loading screen (desktop 58% 52%, portrait 52% 50%). Kontur tetap dimask di area kotak navy, tanpa mengubah warna, opacity, atau tempo transisi.
+- Status: selesai lokal, belum deploy.
+
