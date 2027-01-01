@@ -32,6 +32,12 @@ export function mountMusicPlayer({ target, config = {}, source, storage } = {}) 
     }
 
     const controller = new PlayerController({ source, storage, config });
+    // Host menjadi lapisan mengambang di atas loader/transisi piksel, tetapi
+    // tidak menghalangi klik halaman karena pointer-events hanya aktif di dock/panel.
+    mountTarget.style.position = 'fixed';
+    mountTarget.style.inset = '0';
+    mountTarget.style.zIndex = '2147483002';
+    mountTarget.style.pointerEvents = 'none';
     const shadow = mountTarget.shadowRoot || mountTarget.attachShadow({ mode: 'open' });
     shadow.replaceChildren();
 
@@ -49,8 +55,9 @@ export function mountMusicPlayer({ target, config = {}, source, storage } = {}) 
 
     const api = {
         target: mountTarget,
-        version: '1.0.0',
+        version: '2.1.0',
         getState,
+        getNowPlaying: () => controller.getNowPlaying(),
         subscribe: controller.subscribe,
         play: () => controller.toggle(),
         playTrack: (index) => controller.playIndex(index, { reason: 'user' }),
@@ -67,6 +74,14 @@ export function mountMusicPlayer({ target, config = {}, source, storage } = {}) 
         close: () => controller.closePanel(),
         toggle: () => controller.togglePanel(),
         setAppearance: (patch) => controller.setAppearance(patch),
+        setEqualizerEnabled: (enabled) => controller.setEqualizerEnabled(enabled),
+        setEqualizerPreset: (preset) => controller.setEqualizerPreset(preset),
+        setEqualizerBand: (index, value) => controller.setEqualizerBand(index, value),
+        resetEqualizer: () => controller.resetEqualizer(),
+        setWaveformMode: (mode) => controller.setWaveformMode(mode),
+        setPanelLayout: (layout) => controller.setPanelLayout(layout),
+        setAutoExpandSeconds: (value) => controller.setAutoExpandSeconds(value),
+        setNoticeSeconds: (value) => controller.setNoticeSeconds(value),
         destroy: () => {
             if (activeInstance === api) activeInstance = null;
             try {
@@ -89,3 +104,4 @@ export { parseLrc, findActiveLyricIndex, formatTime } from './core/lrc.js';
 export { createAudioEngine } from './core/audio-engine.js';
 export { createMemoryStorage, createBrowserStorage } from './core/storage.js';
 export { DEFAULT_CONFIG } from './core/player-controller.js';
+export { EQ_BANDS, EQ_PRESETS } from './core/equalizer.js';

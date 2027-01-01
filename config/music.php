@@ -33,6 +33,10 @@ return [
             'progress' => true,
             'notifications' => true,
             'shuffle' => true,
+            'equalizer' => true,
+            'waveform' => true,
+            'mediaSession' => true,
+            'metadataParser' => true,
         ],
     ],
 ];

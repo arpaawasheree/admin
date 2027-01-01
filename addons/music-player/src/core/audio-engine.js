@@ -1,9 +1,14 @@
+import { createAudioGraph } from './audio-graph.js';
+import { normalizeEqState } from './equalizer.js';
+
 /**
  * Audio Engine: satu HTMLAudioElement per instance player.
  * Tidak bergantung pada React, Blade, atau struktur halaman host.
  */
 export function createAudioEngine() {
     let audio = null;
+    let graph = null;
+    let currentEqualizer = normalizeEqState({});
     const handlers = new Map();
 
     const emit = (type, detail = {}) => {
@@ -174,6 +179,36 @@ export function createAudioEngine() {
         return audio && Number.isFinite(audio.duration) ? audio.duration : 0;
     }
 
+    function ensureGraph() {
+        const el = ensureAudio();
+        if (!graph) {
+            graph = createAudioGraph(el, {
+                onError: (stage, error) => {
+                    console.warn(`[music-player] Web Audio (${stage}) gagal:`, error?.message || error);
+                },
+            });
+        }
+        return graph;
+    }
+
+    async function prepareGraph() {
+        const instance = ensureGraph();
+        if (!instance) return false;
+        if (!instance.ensure()) return false;
+        instance.setEqualizer(currentEqualizer);
+        await instance.resume();
+        return instance.isReady();
+    }
+
+    function setEqualizer(state) {
+        currentEqualizer = normalizeEqState(state);
+        if (graph?.isReady()) graph.setEqualizer(currentEqualizer);
+    }
+
+    function getAnalyser() {
+        return graph?.getAnalyser?.() || null;
+    }
+
     function on(type, handler) {
         if (!handlers.has(type)) handlers.set(type, new Set());
         handlers.get(type).add(handler);
@@ -191,6 +226,8 @@ export function createAudioEngine() {
             }
             audio = null;
         }
+        graph?.destroy?.();
+        graph = null;
         handlers.clear();
     }
 
@@ -204,6 +241,9 @@ export function createAudioEngine() {
         setMuted,
         getCurrentTime,
         getDuration,
+        prepareGraph,
+        setEqualizer,
+        getAnalyser,
         on,
         destroy,
     };

@@ -230,6 +230,8 @@
         if (session.finished) return;
         Array.from(document.body.children).forEach((node) => {
             if (node === loader || node.inert) return;
+            // Pemutar musik tetap bisa diakses selama loading/transisi.
+            if (node.id === 'smaga-music-player-root') return;
             if (/^(SCRIPT|STYLE|LINK|TEMPLATE|NOSCRIPT)$/.test(node.tagName)) return;
             node.inert = true;
             session.inerted.push(node);

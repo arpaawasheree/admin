@@ -24,8 +24,9 @@ class MusicPlayerHost
                     : route('music.public.tracks'),
             ],
             'appearance' => [
-                'theme' => 'liquid-glass',
+                'theme' => 'ninja',
                 'tone' => $dashboard ? 'auto' : 'light',
+                'fallbackArtworkUrl' => asset('images/logo-administrator-transparan.png'),
             ],
             'features' => [
                 'playlist' => (bool) ($features['playlist'] ?? true),
@@ -33,6 +34,9 @@ class MusicPlayerHost
                 'progress' => (bool) ($features['progress'] ?? true),
                 'notifications' => (bool) ($features['notifications'] ?? true),
                 'shuffle' => (bool) ($features['shuffle'] ?? true),
+                'equalizer' => (bool) ($features['equalizer'] ?? true),
+                'waveform' => (bool) ($features['waveform'] ?? true),
+                'mediaSession' => (bool) ($features['mediaSession'] ?? true),
             ],
             'behavior' => [
                 'storageKey' => $dashboard ? 'smaga.music.dashboard.v1' : 'smaga.music.public.v1',

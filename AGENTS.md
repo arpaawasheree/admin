@@ -24,7 +24,7 @@ Jika waktu terbatas, minimal baca `PROJECT_CONTEXT.md` bagian 5 dan `TODO.md` ba
 - Path produksi: `/www/wwwroot/administrator.sman3-slo.sch.id`.
 - Document root produksi: `public/`.
 - Stack: PHP 8.2+, Laravel 12, MySQL/MariaDB produksi, SQLite `:memory:` untuk test, Blade, Vite 7, Tailwind 4, Pest 3.
-- Project **bukan repo Git**. Tidak ada commit/diff. Hati-hati saat menimpa file.
+- Repo Git lokal ada (remote `https://github.com/arpaawasheree/admin.git`, branch `main`); perubahan yang belum di-commit tetap harus dilaporkan lewat `git status`/`git diff`, dan dokumentasi tetap menjadi catatan perubahan. Hati-hati saat menimpa file.
 - `.env` lokal kini dikonfigurasi untuk lokal (`APP_ENV=local`, MySQL XAMPP, `APP_URL=http://127.0.0.1:8000`); salinan nilai lama ada di `.env.local-backup`. **Jangan pernah mengunggah `.env` atau `.env.local-backup` ke produksi.** Panduan lokal: `docs/LOCAL-DEPLOYMENT.md`.
 - Produksi: `CACHE_STORE=database`, `SESSION_DRIVER=database`, `QUEUE_CONNECTION=database`. Lokal (sejak 6 Des 2026): `CACHE_STORE=file`, `SESSION_DRIVER=database`, `QUEUE_CONNECTION=database`.
 - Cron produksi menjalankan `php artisan schedule:run` tiap menit; scheduler menjalankan `sessions:prune-anonymous` tiap 15 menit.
@@ -32,6 +32,7 @@ Jika waktu terbatas, minimal baca `PROJECT_CONTEXT.md` bagian 5 dan `TODO.md` ba
 - `resources/views/welcome.blade.php` adalah view publik raksasa yang menangani beranda, visi-misi, anggota, FAQ, karya, dan pendaftaran.
 - Sejak update GitHub 22 Des 2026 dan penyempurnaan 30 Des 2026 (lokal, belum deploy): dashboard punya modul **Miscellaneous** (aplikasi mini HTML/HTM/ZIP, URL HTTPS beda domain, embed YouTube, dan path internal terintegrasi; React95; berkas di `storage/app/private/miscellaneous`; jendela iframe dengan minimize/maximize/fullscreen; unduh HTML tunggal/ZIP tetapi PHP tidak; hanya Developer yang menyetujui; aplikasi PHP belum punya runtime terisolasi) dan karya punya kolom `show_soon` untuk tag "Segera hadir".
 - Music Player Beta 2.0 (28 Des 2026, lokal, belum deploy): addon mandiri `addons/music-player` di beranda/artikel/dashboard, halaman kelola `/dashboard/music`, permission `music.view`/`music.manage`, library privat `data/music` (JSON, di balik kontrak `MusicLibrary`). Detail: `docs/MUSIC_PLAYER_*.md`.
+- Music Player versi berikutnya (1 Jan 2027, lokal, belum deploy): parser metadata opsional client-side di halaman kelola (tanpa auto-isi, tanpa endpoint baru), equalizer 5 band/6 preset (default nonaktif, Web Audio lazy + fallback), waveform statis amplitudo nyata/dinamis dengan cache localStorage per area, Media Session + `getNowPlaying()` + event `smaga:music-player-state`, dan tema gelap `ninja` (menggantikan `liquid-glass`). Tidak ada migration/dependency baru. Ditambah layout panel samping/bawah responsif (`core/layout.js`, persist `panelLayout`, clamp `visualViewport`, dock compact tersembunyi saat panel terbuka), animasi `animejs` (`ui/motion.js`, hormati `prefers-reduced-motion`), dan redesign halaman `/dashboard/music`. QA browser: layout/clamp/anime/dashboard mobile + tema gelap sudah dicek; metadata/EQ/waveform dinamis/Media Session dan `prefers-reduced-motion` emulasi belum. Detail: `DEVELOPMENT_LOG.md` bagian 38-39, `docs/MUSIC_PLAYER_NEXT_VERSION_PLAN.md`, dan `docs/MUSIC_PLAYER_TESTING.md` bagian 4.2.
 - Ketiga migration pending lokal (`2026_12_17_000001_add_show_soon_to_works_table`, `2026_12_22_000001_create_miscellaneous_apps_table`, `2026_12_28_000001_add_music_permissions`) sudah dijalankan 30 Des 2026 setelah backup `database/backups/pre-migrate-20261230-115830.sql`. Di produksi tetap backup DB dulu sebelum `php artisan migrate --force`; jangan `migrate:fresh`.
 
 ---
@@ -292,13 +293,14 @@ php artisan test --filter=SecurityTest
 php artisan test --filter=PublicSiteTest
 php artisan test --filter=SitemapTest
 php artisan test --no-coverage
+node --test tests/js/music-player.test.mjs
 ```
 
-Catatan: `SitemapTest` ditambahkan 6 Desember 2026 (memverifikasi sitemap + perilaku maintenance).
+Catatan: `SitemapTest` ditambahkan 6 Desember 2026 (memverifikasi sitemap + perilaku maintenance). Test JS addon memakai Node built-in test runner (Node 24, tanpa dependency npm baru).
 
 ### 9.2 Kondisi saat ini
 
-- 145 test, 1671 assertions (diverifikasi 30 Desember 2026, setelah perbaikan Miscellaneous; sebelumnya 142 test/1599 assertions per 28 Des 2026).
+- 149 test, 1739 assertions (diverifikasi 1 Januari 2027, setelah fitur versi berikutnya Music Player; sebelumnya 145 test/1671 assertions per 30 Des 2026). Test JS addon: 15 passed (`tests/js/music-player.test.mjs`).
 - Semua lulus (0 gagal). `APP_URL=http://localhost` sudah diset di `phpunit.xml` (memperbaiki 2 kegagalan lama di `SecurityTest`).
 - `SitemapTest` mencakup sitemap + perilaku maintenance.
 - Jika hasil test aneh setelah mengubah route: jalankan `php artisan route:clear` dulu (cache route stale pernah membuat `LevelAccessTest` gagal).
@@ -419,6 +421,7 @@ Lihat `TODO.md` untuk detail. Ringkas:
 - Login produksi `arpaa` belum beres.
 - Banyak gambar produksi hilang/rusak (30 dari 47 path `images/...` tidak ada di lokal).
 - Music Player Beta 2.0 (28 Des 2026, lokal, **belum deploy**): migration `2026_12_28_000001_add_music_permissions` sudah dijalankan di lokal (30 Des 2026) tetapi belum di produksi; folder `data/music` harus writable dan di luar `public/`; lihat `docs/MUSIC_PLAYER_*.md` dan `DEVELOPMENT_LOG.md` bagian 25.
+- Music Player versi berikutnya (1 Jan 2027, lokal, belum deploy): tidak ada migration/endpoint/dependency baru; test JS (15)/PHP dan build lulus; QA browser layout/clamp/anime/redesign dashboard mobile + tema gelap sudah dilakukan, tetapi QA browser metadata modal, EQ, waveform dinamis, Media Session, dan emulasi `prefers-reduced-motion` **belum**; lihat `DEVELOPMENT_LOG.md` bagian 38-39 dan `docs/MUSIC_PLAYER_TESTING.md` bagian 4.2.
 - Favicon: **sudah beres di source** (semua layout, termasuk error/maintenance); sisa verifikasi file produksi > 0 byte.
 - Article Studio fase 1 (16 Des 2026, lokal, **belum deploy**): buat/edit artikel lewat halaman `dashboard/articles/create` dan `dashboard/articles/{article}/edit`, bukan modal. Autosave, working copy artikel terbit, revisi, dan collaborator belum ada — lihat `docs/BETA-2.0-CONTENT-MANAGEMENT-IMPLEMENTATION.md`.
 - `public/build` sudah di-rebuild 6 Des 2026; ukuran CSS turun tajam (~62 KB -> ~17 KB) dan **belum diverifikasi visual** di produksi.
@@ -434,7 +437,7 @@ Jangan menganggap kondisi produksi sama dengan lokal.
 1. `Get-ChildItem` di root; pastikan struktur sesuai.
 2. Baca `PROJECT_CONTEXT.md` bagian 5 (larangan).
 3. Baca `TODO.md` bagian 2 (P0).
-4. Cek `git status` -> tidak ada repo; jangan berasumsi ada Git.
+4. Cek `git status` dan `git diff --stat` untuk mengetahui perubahan lokal yang belum di-commit; jangan menimpa perubahan itu tanpa membaca.
 5. Cek `php -v`, `php artisan about`.
 6. Jalankan `php artisan route:clear`, lalu `php artisan test --filter=PublicSiteTest` untuk memastikan environment dasar.
 7. Sebelum mengedit view publik, buka halaman terkait di browser dan catat baseline desktop/mobile.
@@ -455,6 +458,7 @@ php artisan migrate:status
 # Test
 php artisan test
 php artisan test --filter=PublicSiteTest
+node --test tests/js/music-player.test.mjs
 
 # Cache (hati-hati: CACHE_STORE=database)
 php artisan optimize

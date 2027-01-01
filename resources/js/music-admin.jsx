@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { parseAudioMetadata } from '../../addons/music-player/src/core/metadata/index.js';
 import '../css/music-admin.css';
 
 const config = (() => {
@@ -15,6 +16,21 @@ const STATUS_META = {
     draft: { label: 'Draft', tone: 'warn' },
     published: { label: 'Terbit', tone: 'ok' },
     archived: { label: 'Arsip', tone: 'muted' },
+};
+
+const STATUS_FILTERS = [
+    { id: 'all', label: 'Semua' },
+    { id: 'published', label: 'Terbit' },
+    { id: 'draft', label: 'Draft' },
+    { id: 'archived', label: 'Arsip' },
+];
+
+const METADATA_REASON_MESSAGES = {
+    invalid: 'Berkas audio tidak valid.',
+    unreadable: 'Berkas audio tidak dapat dibaca.',
+    'too-large': 'Berkas audio terlalu besar untuk dibaca metadatanya.',
+    unsupported: 'Format berkas tidak mendukung pembacaan metadata.',
+    'parse-error': 'Metadata berkas tidak dapat diproses.',
 };
 
 const admin = () => window.Admin || {};
@@ -128,15 +144,81 @@ function refreshPlayer(options) {
     Promise.resolve(player.refresh(options)).catch(() => {});
 }
 
-function MusicNoteIcon() {
-    return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M9 18V6l10-2v12" />
-            <circle cx="6.5" cy="18" r="2.5" />
-            <circle cx="16.5" cy="16" r="2.5" />
-        </svg>
-    );
-}
+const Icon = ({ children, size = 18, ...props }) => (
+    <svg
+        viewBox="0 0 24 24"
+        width={size}
+        height={size}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        focusable="false"
+        {...props}
+    >
+        {children}
+    </svg>
+);
+
+const MusicNoteIcon = (props) => (
+    <Icon {...props}>
+        <path d="M9 18V6l10-2v12" />
+        <circle cx="6.5" cy="18" r="2.5" />
+        <circle cx="16.5" cy="16" r="2.5" />
+    </Icon>
+);
+
+const PlusIcon = (props) => (
+    <Icon {...props}><path d="M12 5v14M5 12h14" /></Icon>
+);
+
+const SearchIcon = (props) => (
+    <Icon {...props}><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></Icon>
+);
+
+const PlayIcon = (props) => (
+    <Icon {...props}><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" fill="currentColor" stroke="none" /></Icon>
+);
+
+const EditIcon = (props) => (
+    <Icon {...props}>
+        <path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3Z" />
+        <path d="m13.5 7.5 3 3" />
+    </Icon>
+);
+
+const TrashIcon = (props) => (
+    <Icon {...props}>
+        <path d="M4 7h16M9 7V5h6v2M6.5 7l.8 12h9.4l.8-12M10 11v5M14 11v5" />
+    </Icon>
+);
+
+const CloseIcon = (props) => (
+    <Icon {...props}><path d="m6 6 12 12M18 6 6 18" /></Icon>
+);
+
+const GlobeIcon = (props) => (
+    <Icon {...props}>
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.1-3.6-8.5S9.6 5.8 12 3.5Z" />
+    </Icon>
+);
+
+const MonitorIcon = (props) => (
+    <Icon {...props}>
+        <rect x="3" y="4.5" width="18" height="12" rx="2" />
+        <path d="M8 20h8M12 16.5V20" />
+    </Icon>
+);
+
+const DraftIcon = (props) => (
+    <Icon {...props}>
+        <path d="M6 3.5h8l4 4v13H6Z" />
+        <path d="M14 3.5v4h4M9 12h6M9 16h4" />
+    </Icon>
+);
 
 function CoverThumb({ track }) {
     const [failed, setFailed] = useState(false);
@@ -151,6 +233,7 @@ function CoverThumb({ track }) {
             src={track.cover_url}
             alt=""
             loading="lazy"
+            decoding="async"
             draggable="false"
             onError={() => setFailed(true)}
         />
@@ -209,7 +292,36 @@ function TrackFormModal({ mode, track, onClose, onSaved }) {
     const [errors, setErrors] = useState([]);
     const [submitting, setSubmitting] = useState(false);
     const [probing, setProbing] = useState(false);
+    const [metadataOpen, setMetadataOpen] = useState(false);
+    const [metadataLoading, setMetadataLoading] = useState(false);
+    const [metadataData, setMetadataData] = useState(null);
+    const [metadataChecks, setMetadataChecks] = useState({});
+    const [metadataMessage, setMetadataMessage] = useState('');
     const coverObjectUrl = useRef('');
+    const metadataCoverUrl = useRef('');
+    const metadataParseId = useRef(0);
+    const metadataEnabled = config.metadataParser !== false;
+
+    const clearMetadataPreview = useCallback(() => {
+        if (metadataCoverUrl.current) {
+            URL.revokeObjectURL(metadataCoverUrl.current);
+            metadataCoverUrl.current = '';
+        }
+        setMetadataData(null);
+        setMetadataChecks({});
+    }, []);
+
+    const closeMetadataPreview = useCallback(() => {
+        setMetadataOpen(false);
+        clearMetadataPreview();
+    }, [clearMetadataPreview]);
+
+    const resetMetadata = useCallback(() => {
+        metadataParseId.current += 1;
+        closeMetadataPreview();
+        setMetadataLoading(false);
+        setMetadataMessage('');
+    }, [closeMetadataPreview]);
 
     useEffect(() => {
         titleRef.current?.focus();
@@ -219,21 +331,28 @@ function TrackFormModal({ mode, track, onClose, onSaved }) {
         const previousOverflow = document.body.style.overflow;
         document.documentElement.classList.add('modal-open');
         document.body.classList.add('modal-open');
-        const onKey = (event) => {
-            if (event.key === 'Escape' && !submitting) {
-                event.preventDefault();
-                onClose();
-            }
-        };
-        window.addEventListener('keydown', onKey);
         return () => {
-            window.removeEventListener('keydown', onKey);
             document.documentElement.classList.remove('modal-open');
             document.body.classList.remove('modal-open');
             document.body.style.overflow = previousOverflow;
             if (coverObjectUrl.current) URL.revokeObjectURL(coverObjectUrl.current);
+            if (metadataCoverUrl.current) URL.revokeObjectURL(metadataCoverUrl.current);
         };
-    }, [onClose, submitting]);
+    }, []);
+
+    useEffect(() => {
+        const onKey = (event) => {
+            if (event.key !== 'Escape' || submitting) return;
+            event.preventDefault();
+            if (metadataOpen) {
+                closeMetadataPreview();
+                return;
+            }
+            onClose();
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [onClose, submitting, metadataOpen, closeMetadataPreview]);
 
     const resetCoverObjectUrl = () => {
         if (coverObjectUrl.current) {
@@ -246,6 +365,7 @@ function TrackFormModal({ mode, track, onClose, onSaved }) {
         const file = event.target.files?.[0] || null;
         setErrors([]);
         setDurationHint('');
+        resetMetadata();
         if (!file) {
             setAudioFile(null);
             return;
@@ -267,6 +387,98 @@ function TrackFormModal({ mode, track, onClose, onSaved }) {
         } else {
             setDurationHint('Durasi tidak dapat dibaca browser. Isi manual atau biarkan kosong.');
         }
+    };
+
+    const handleParseMetadata = async () => {
+        if (!audioFile || metadataLoading || submitting) return;
+        const parseId = ++metadataParseId.current;
+        setMetadataLoading(true);
+        setMetadataMessage('');
+        try {
+            const result = await parseAudioMetadata(audioFile, {
+                maxCoverBytes: maxCoverKb * 1024,
+                maxLyricsChars,
+            });
+            if (parseId !== metadataParseId.current) return;
+            if (!result?.ok) {
+                const reason = METADATA_REASON_MESSAGES[result?.reason] || 'Metadata berkas tidak dapat dibaca.';
+                setMetadataMessage(reason);
+                return;
+            }
+            const usable = Boolean(
+                result.title
+                || result.artist
+                || result.album
+                || result.lyrics
+                || result.cover?.blob,
+            );
+            if (!usable) {
+                setMetadataMessage('Tidak ada metadata judul, artis, album, lirik, atau cover pada berkas ini.');
+                return;
+            }
+
+            clearMetadataPreview();
+            let previewUrl = '';
+            if (result.cover?.blob) {
+                try {
+                    previewUrl = URL.createObjectURL(result.cover.blob);
+                    metadataCoverUrl.current = previewUrl;
+                } catch {
+                    previewUrl = '';
+                }
+            }
+            setMetadataData(result);
+            setMetadataChecks({
+                title: Boolean(result.title) && !title.trim(),
+                artist: Boolean(result.artist) && !artist.trim(),
+                album: Boolean(result.album) && !album.trim(),
+                lyrics: Boolean(result.lyrics) && !lyrics.trim(),
+                cover: Boolean(result.cover?.blob) && !coverFile && !(editing && track?.cover_url && !removeCover),
+            });
+            setMetadataMessage('');
+            setMetadataOpen(true);
+        } catch {
+            if (parseId === metadataParseId.current) {
+                setMetadataMessage('Metadata berkas tidak dapat dibaca.');
+            }
+        } finally {
+            if (parseId === metadataParseId.current) setMetadataLoading(false);
+        }
+    };
+
+    const applyMetadata = () => {
+        const data = metadataData;
+        if (!data) return;
+        if (metadataChecks.title && data.title) setTitle(data.title);
+        if (metadataChecks.artist && data.artist) setArtist(data.artist);
+        if (metadataChecks.album && data.album) setAlbum(data.album);
+        if (metadataChecks.lyrics && data.lyrics) setLyrics(data.lyrics);
+
+        const problems = [];
+        if (metadataChecks.cover && data.cover?.blob) {
+            const file = new File(
+                [data.cover.blob],
+                data.cover.name || 'metadata-cover.jpg',
+                { type: data.cover.mime || data.cover.blob.type || 'image/jpeg' },
+            );
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+            if (!allowedTypes.includes(file.type)) {
+                problems.push('Cover dari metadata harus berupa gambar JPEG, PNG, atau WebP.');
+            } else if (file.size > maxCoverKb * 1024) {
+                problems.push(`Ukuran cover dari metadata melebihi ${(maxCoverKb / 1024).toFixed(maxCoverKb % 1024 === 0 ? 0 : 1)} MB.`);
+            } else {
+                resetCoverObjectUrl();
+                const url = URL.createObjectURL(file);
+                coverObjectUrl.current = url;
+                setCoverFile(file);
+                setRemoveCover(false);
+                setCoverPreview(url);
+            }
+        }
+
+        setErrors(problems);
+        closeMetadataPreview();
+        notify('Metadata dari berkas diterapkan.');
     };
 
     const handleCoverChange = (event) => {
@@ -386,12 +598,20 @@ function TrackFormModal({ mode, track, onClose, onSaved }) {
             }}
         >
             <div className="music-modal" role="dialog" aria-modal="true" aria-labelledby="music-modal-title">
-                <h2 id="music-modal-title">{editing ? `Edit lagu: ${track.title}` : 'Tambah lagu'}</h2>
+                <div className="music-modal-head">
+                    <div className="music-modal-heading">
+                        <span className="music-modal-kicker">{editing ? 'Ubah lagu' : 'Lagu baru'}</span>
+                        <h2 id="music-modal-title">{editing ? `Edit lagu: ${track.title}` : 'Tambah lagu'}</h2>
+                    </div>
+                    <button type="button" className="music-modal-close" onClick={onClose} disabled={submitting} aria-label="Tutup formulir lagu">
+                        <CloseIcon size={18} />
+                    </button>
+                </div>
                 <p className="music-modal-sub">Berkas audio dan cover disimpan privat di penyimpanan server dan hanya dilayani lewat endpoint berizin.</p>
 
                 {errors.length > 0 && (
                     <div className="music-alert" role="alert">
-                        <ul style={{ margin: 0, paddingLeft: 18 }}>
+                        <ul>
                             {errors.map((message, index) => <li key={index}>{message}</li>)}
                         </ul>
                     </div>
@@ -501,6 +721,20 @@ function TrackFormModal({ mode, track, onClose, onSaved }) {
                                 required={!editing}
                             />
                             <small>Format MP3, M4A, OGG, atau WAV. Maksimal {audioLimitText}.</small>
+                            {metadataEnabled && (
+                                <div className="music-meta-bar">
+                                    <button
+                                        type="button"
+                                        className="btn btn-glass btn-sm"
+                                        onClick={handleParseMetadata}
+                                        disabled={!audioFile || metadataLoading || submitting}
+                                    >
+                                        {metadataLoading ? 'Membaca metadata...' : 'Gunakan metadata file'}
+                                    </button>
+                                    <small>Opsional. Pratinjau dulu sebelum mengganti isian form.</small>
+                                    {metadataMessage && <small className="music-meta-message" role="status">{metadataMessage}</small>}
+                                </div>
+                            )}
                         </div>
 
                         <div className="music-field">
@@ -519,7 +753,7 @@ function TrackFormModal({ mode, track, onClose, onSaved }) {
                             />
                             <small>JPEG, PNG, atau WebP. Maksimal {coverLimitText}. Cover diproses ulang di server.</small>
                             {editing && track.cover_url && !coverFile && (
-                                <label className="music-check" style={{ marginTop: 2 }}>
+                                <label className="music-check music-check-inline">
                                     <input
                                         type="checkbox"
                                         checked={removeCover}
@@ -533,7 +767,7 @@ function TrackFormModal({ mode, track, onClose, onSaved }) {
                                 <img
                                     src={coverPreview}
                                     alt="Pratinjau cover"
-                                    style={{ width: 76, height: 76, objectFit: 'cover', borderRadius: 14, border: '1px solid var(--line)' }}
+                                    className="music-cover-preview"
                                 />
                             )}
                         </div>
@@ -597,6 +831,107 @@ function TrackFormModal({ mode, track, onClose, onSaved }) {
                     </div>
                 </form>
             </div>
+
+            {metadataOpen && metadataData && (
+                <div
+                    className="music-meta-back"
+                    role="presentation"
+                    onMouseDown={(event) => {
+                        if (event.target === event.currentTarget) closeMetadataPreview();
+                    }}
+                >
+                    <div className="music-meta-modal" role="dialog" aria-modal="true" aria-labelledby="music-meta-title">
+                        <div className="music-modal-head">
+                            <div className="music-modal-heading">
+                                <span className="music-modal-kicker">Pratinjau metadata</span>
+                                <h3 id="music-meta-title">Metadata dari berkas audio</h3>
+                            </div>
+                            <button type="button" className="music-modal-close" onClick={closeMetadataPreview} aria-label="Tutup pratinjau metadata">
+                                <CloseIcon size={18} />
+                            </button>
+                        </div>
+                        <p className="music-modal-sub">Pilih data yang ingin dipakai. Kolom yang dicentang akan ditimpa; kolom lain tidak berubah.</p>
+
+                        <div className="music-meta-list">
+                            {[
+                                { key: 'title', label: 'Judul', value: metadataData.title },
+                                { key: 'artist', label: 'Artis', value: metadataData.artist },
+                                { key: 'album', label: 'Album', value: metadataData.album },
+                                { key: 'lyrics', label: 'Lirik', value: metadataData.lyrics },
+                            ].filter((field) => Boolean(field.value)).map((field) => (
+                                <label key={field.key} className="music-meta-item">
+                                    <input
+                                        type="checkbox"
+                                        checked={Boolean(metadataChecks[field.key])}
+                                        onChange={(event) => setMetadataChecks((previous) => ({
+                                            ...previous,
+                                            [field.key]: event.target.checked,
+                                        }))}
+                                    />
+                                    <span className="music-meta-body">
+                                        <strong>{field.label}</strong>
+                                        <span className={`music-meta-value${field.key === 'lyrics' ? ' music-meta-lyrics' : ''}`}>
+                                            {field.value}
+                                        </span>
+                                    </span>
+                                </label>
+                            ))}
+
+                            {metadataData.cover?.blob && (
+                                <label className="music-meta-item">
+                                    <input
+                                        type="checkbox"
+                                        checked={Boolean(metadataChecks.cover)}
+                                        onChange={(event) => setMetadataChecks((previous) => ({
+                                            ...previous,
+                                            cover: event.target.checked,
+                                        }))}
+                                    />
+                                    <span className="music-meta-body">
+                                        <strong>Cover</strong>
+                                        <span className="music-meta-cover">
+                                            {metadataCoverUrl.current ? (
+                                                <img src={metadataCoverUrl.current} alt="Pratinjau cover dari metadata" />
+                                            ) : (
+                                                <span className="music-meta-cover-empty">Tanpa pratinjau</span>
+                                            )}
+                                            <span>
+                                                {metadataData.cover.mime || 'gambar'}
+                                                {metadataData.cover.size ? ` · ${formatSize(metadataData.cover.size)}` : ''}
+                                            </span>
+                                        </span>
+                                    </span>
+                                </label>
+                            )}
+                        </div>
+
+                        <div className="music-modal-actions">
+                            <button type="button" className="btn btn-glass" onClick={closeMetadataPreview}>
+                                Batal
+                            </button>
+                            <button
+                                type="button"
+                                className="btn btn-primary"
+                                onClick={applyMetadata}
+                                disabled={!Object.values(metadataChecks).some(Boolean)}
+                            >
+                                Terapkan metadata
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
+function EmptyState({ icon, title, children, action }) {
+    return (
+        <div className="music-empty-state">
+            <span className="music-empty-icon" aria-hidden="true">{icon}</span>
+            <strong>{title}</strong>
+            <p>{children}</p>
+            {action}
         </div>
     );
 }
@@ -610,6 +945,8 @@ function MusicAdminApp() {
     const [busyId, setBusyId] = useState('');
     const [modal, setModal] = useState(null);
     const [playingId, setPlayingId] = useState('');
+    const [query, setQuery] = useState('');
+    const [statusFilter, setStatusFilter] = useState('all');
 
     const loadTracks = useCallback(async () => {
         setLoading(true);
@@ -642,8 +979,34 @@ function MusicAdminApp() {
     const stats = useMemo(() => {
         const publicCount = tracks.filter((track) => track.status === 'published' && track.show_public).length;
         const dashboardCount = tracks.filter((track) => track.status !== 'archived' && track.show_dashboard).length;
-        return { total: tracks.length, publicCount, dashboardCount };
+        const draftCount = tracks.filter((track) => track.status === 'draft').length;
+        return { total: tracks.length, publicCount, dashboardCount, draftCount };
     }, [tracks]);
+
+    const statusCounts = useMemo(() => {
+        const counts = { all: tracks.length, published: 0, draft: 0, archived: 0 };
+        tracks.forEach((track) => {
+            if (counts[track.status] !== undefined) counts[track.status] += 1;
+        });
+        return counts;
+    }, [tracks]);
+
+    const filteredTracks = useMemo(() => {
+        const needle = query.trim().toLowerCase();
+        return tracks.filter((track) => {
+            if (statusFilter !== 'all' && track.status !== statusFilter) return false;
+            if (!needle) return true;
+            const haystack = `${track.title || ''} ${track.artist || ''} ${track.album || ''}`.toLowerCase();
+            return haystack.includes(needle);
+        });
+    }, [tracks, query, statusFilter]);
+
+    const isFiltering = query.trim() !== '' || statusFilter !== 'all';
+
+    const resetFilters = () => {
+        setQuery('');
+        setStatusFilter('all');
+    };
 
     const previewTrack = useCallback(async (track) => {
         setPlayingId(track.id);
@@ -701,130 +1064,244 @@ function MusicAdminApp() {
 
     return (
         <div className="music-admin">
-            <div className="panel">
-                <div className="music-head">
+            <header className="music-hero">
+                <div className="music-hero-copy">
+                    <span className="music-hero-icon" aria-hidden="true"><MusicNoteIcon size={24} /></span>
                     <div>
-                        <h2>Musik</h2>
+                        <h1>Musik</h1>
                         <p>Kelola lagu untuk pemutar di website utama dan dashboard admin.</p>
                     </div>
+                </div>
+                <div className="music-hero-side">
+                    <span className="music-hero-chip">{stats.total} lagu di pustaka</span>
                     {canManage && (
-                        <button type="button" className="btn btn-primary" onClick={() => setModal({ mode: 'create', track: null })}>
-                            + Tambah lagu
+                        <button type="button" className="btn btn-primary music-add-btn" onClick={() => setModal({ mode: 'create', track: null })}>
+                            <PlusIcon size={17} />
+                            Tambah lagu
                         </button>
                     )}
                 </div>
+            </header>
 
-                {!canManage && (
-                    <p className="music-notice">
-                        Anda dapat melihat daftar dan memutar lagu. Menambah, mengubah, atau menghapus lagu hanya dapat dilakukan Developer dan Penanggung Jawab.
+            {!canManage && (
+                <p className="music-notice">
+                    Anda dapat melihat daftar dan memutar lagu. Menambah, mengubah, atau menghapus lagu hanya dapat dilakukan Developer dan Penanggung Jawab.
+                </p>
+            )}
+
+            {notice && <p className="music-notice music-notice-ok" role="status">{notice}</p>}
+            {error && (
+                <div className="music-alert" role="alert">
+                    <span>{error}</span>
+                    <button type="button" className="btn btn-glass btn-sm" onClick={loadTracks}>Coba lagi</button>
+                </div>
+            )}
+
+            <section className="music-stats" aria-label="Ringkasan lagu">
+                <article className="music-stat-card">
+                    <span className="music-stat-icon" aria-hidden="true"><MusicNoteIcon size={20} /></span>
+                    <div>
+                        <small>Total lagu</small>
+                        <strong>{stats.total}</strong>
+                    </div>
+                </article>
+                <article className="music-stat-card">
+                    <span className="music-stat-icon is-ok" aria-hidden="true"><GlobeIcon size={20} /></span>
+                    <div>
+                        <small>Tayang di website</small>
+                        <strong>{stats.publicCount}</strong>
+                    </div>
+                </article>
+                <article className="music-stat-card">
+                    <span className="music-stat-icon is-cyan" aria-hidden="true"><MonitorIcon size={20} /></span>
+                    <div>
+                        <small>Aktif di dashboard</small>
+                        <strong>{stats.dashboardCount}</strong>
+                    </div>
+                </article>
+                <article className="music-stat-card">
+                    <span className="music-stat-icon is-warn" aria-hidden="true"><DraftIcon size={20} /></span>
+                    <div>
+                        <small>Berstatus draft</small>
+                        <strong>{stats.draftCount}</strong>
+                    </div>
+                </article>
+            </section>
+
+            <section className="panel music-board" aria-label="Pustaka lagu">
+                <div className="music-board-head">
+                    <div>
+                        <h2>Pustaka lagu</h2>
+                        <p>Urutan angka kecil tampil lebih dulu di pemutar.</p>
+                    </div>
+                </div>
+
+                <div className="music-toolbar">
+                    <div className="music-search">
+                        <span className="music-search-icon" aria-hidden="true"><SearchIcon size={17} /></span>
+                        <input
+                            type="search"
+                            value={query}
+                            onChange={(event) => setQuery(event.target.value)}
+                            placeholder="Cari judul, artis, atau album..."
+                            aria-label="Cari lagu"
+                            autoComplete="off"
+                        />
+                        {query && (
+                            <button type="button" className="music-search-clear" onClick={() => setQuery('')} aria-label="Bersihkan pencarian">
+                                <CloseIcon size={14} />
+                            </button>
+                        )}
+                    </div>
+                    <div className="music-filters" role="group" aria-label="Filter status lagu">
+                        {STATUS_FILTERS.map((filter) => (
+                            <button
+                                key={filter.id}
+                                type="button"
+                                className={statusFilter === filter.id ? 'is-active' : ''}
+                                aria-pressed={statusFilter === filter.id}
+                                onClick={() => setStatusFilter(filter.id)}
+                            >
+                                {filter.label}
+                                <span>{statusCounts[filter.id]}</span>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+
+                {!loading && filteredTracks.length > 0 && (
+                    <p className="music-result-count" role="status">
+                        Menampilkan {filteredTracks.length} dari {tracks.length} lagu
+                        {isFiltering ? ' sesuai pencarian.' : '.'}
                     </p>
                 )}
 
-                {notice && <p className="music-notice" role="status">{notice}</p>}
-                {error && (
-                    <div className="music-alert" role="alert">
-                        {error}{' '}
-                        <button type="button" className="btn btn-glass btn-sm" onClick={loadTracks}>Coba lagi</button>
-                    </div>
-                )}
-
-                <div className="music-stats" aria-label="Ringkasan lagu">
-                    <span className="music-stat"><strong>{stats.total}</strong> total lagu</span>
-                    <span className="music-stat"><strong>{stats.publicCount}</strong> tayang di website</span>
-                    <span className="music-stat"><strong>{stats.dashboardCount}</strong> aktif di dashboard</span>
-                </div>
-
-                <div className="music-table-wrap">
-                    <table className="music-table" aria-label="Daftar lagu">
-                        <thead>
-                            <tr>
-                                <th>Lagu</th>
-                                <th>Status</th>
-                                <th>Penempatan</th>
-                                <th>Durasi</th>
-                                <th className="music-col-optional">Urutan</th>
-                                <th className="music-col-optional">Diperbarui</th>
-                                <th style={{ textAlign: 'right' }}>Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {loading ? (
-                                <tr>
-                                    <td colSpan={7}>
-                                        <div className="music-empty">Memuat daftar lagu...</div>
-                                    </td>
-                                </tr>
-                            ) : tracks.length === 0 ? (
-                                <tr>
-                                    <td colSpan={7}>
-                                        <div className="music-empty">
-                                            <strong>Belum ada lagu.</strong>
-                                            {canManage ? 'Tambahkan lagu pertama untuk website atau dashboard.' : 'Lagu yang ditambahkan admin akan muncul di sini.'}
+                <div className="music-list" aria-busy={loading}>
+                    {loading ? (
+                        <>
+                            <span className="music-sr-only" role="status">Memuat daftar lagu...</span>
+                            {[0, 1, 2].map((item) => (
+                                <div key={item} className="music-track-card is-skeleton" aria-hidden="true">
+                                    <div className="music-track-main">
+                                        <span className="music-skeleton music-skeleton-cover" />
+                                        <div className="music-track-copy">
+                                            <span className="music-skeleton music-skeleton-line" />
+                                            <span className="music-skeleton music-skeleton-line is-short" />
                                         </div>
-                                    </td>
-                                </tr>
-                            ) : tracks.map((track) => (
-                                <tr key={track.id}>
-                                    <td>
-                                        <div className="music-track-cell">
-                                            <CoverThumb track={track} />
-                                            <div>
-                                                <strong>{track.title}</strong>
-                                                <small>
-                                                    {track.artist}
-                                                    {track.album ? ` · ${track.album}` : ''}
-                                                </small>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td><StatusBadge status={track.status} /></td>
-                                    <td><PlacementBadges track={track} /></td>
-                                    <td className="music-num">{formatDuration(track.duration)}</td>
-                                    <td className="music-num music-col-optional">{track.sort_order}</td>
-                                    <td className="music-num music-col-optional">{formatDate(track.updated_at)}</td>
-                                    <td>
-                                        <div className="music-actions">
+                                    </div>
+                                </div>
+                            ))}
+                        </>
+                    ) : tracks.length === 0 ? (
+                        <EmptyState
+                            icon={<MusicNoteIcon size={26} />}
+                            title="Belum ada lagu."
+                            action={canManage ? (
+                                <button type="button" className="btn btn-primary btn-sm" onClick={() => setModal({ mode: 'create', track: null })}>
+                                    <PlusIcon size={16} />
+                                    Tambah lagu pertama
+                                </button>
+                            ) : null}
+                        >
+                            {canManage
+                                ? 'Tambahkan lagu pertama untuk website atau dashboard.'
+                                : 'Lagu yang ditambahkan admin akan muncul di sini.'}
+                        </EmptyState>
+                    ) : filteredTracks.length === 0 ? (
+                        <EmptyState
+                            icon={<SearchIcon size={26} />}
+                            title="Tidak ada lagu yang cocok."
+                            action={<button type="button" className="btn btn-glass btn-sm" onClick={resetFilters}>Hapus filter</button>}
+                        >
+                            Coba kata kunci lain atau pilih status yang berbeda.
+                        </EmptyState>
+                    ) : filteredTracks.map((track) => {
+                        const playing = playingId === track.id;
+                        const deleting = busyId === track.id;
+                        return (
+                            <article key={track.id} className={`music-track-card${playing ? ' is-playing' : ''}`}>
+                                <div className="music-track-main">
+                                    <span className="music-cover-wrap">
+                                        <CoverThumb track={track} />
+                                    </span>
+                                    <div className="music-track-copy">
+                                        <h3>{track.title}</h3>
+                                        <p>
+                                            {track.artist}
+                                            {track.album ? ` · ${track.album}` : ''}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="music-track-state">
+                                    <StatusBadge status={track.status} />
+                                    <PlacementBadges track={track} />
+                                </div>
+
+                                <dl className="music-track-meta">
+                                    <div>
+                                        <dt>Durasi</dt>
+                                        <dd>{formatDuration(track.duration)}</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Urutan</dt>
+                                        <dd>{track.sort_order}</dd>
+                                    </div>
+                                    <div className="music-meta-updated">
+                                        <dt>Diperbarui</dt>
+                                        <dd>{formatDate(track.updated_at)}</dd>
+                                    </div>
+                                </dl>
+
+                                <div className="music-actions">
+                                    <button
+                                        type="button"
+                                        className="music-action-btn is-play"
+                                        onClick={() => previewTrack(track)}
+                                        disabled={playing}
+                                        aria-label={`Putar ${track.title}`}
+                                        title="Putar di pemutar musik"
+                                    >
+                                        <PlayIcon size={16} />
+                                        <span>{playing ? 'Menyiapkan...' : 'Putar'}</span>
+                                    </button>
+                                    {canManage && (
+                                        <>
                                             <button
                                                 type="button"
-                                                className="btn btn-glass btn-sm"
-                                                onClick={() => previewTrack(track)}
-                                                disabled={playingId === track.id}
+                                                className="music-action-btn"
+                                                onClick={() => setModal({ mode: 'edit', track })}
+                                                disabled={deleting}
+                                                aria-label={`Edit ${track.title}`}
+                                                title="Edit lagu"
                                             >
-                                                {playingId === track.id ? 'Menyiapkan...' : 'Putar'}
+                                                <EditIcon size={16} />
+                                                <span>Edit</span>
                                             </button>
-                                            {canManage && (
-                                                <>
-                                                    <button
-                                                        type="button"
-                                                        className="btn btn-glass btn-sm"
-                                                        onClick={() => setModal({ mode: 'edit', track })}
-                                                        disabled={busyId === track.id}
-                                                    >
-                                                        Edit
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        className="btn btn-danger btn-sm"
-                                                        onClick={() => deleteTrack(track)}
-                                                        disabled={busyId === track.id}
-                                                    >
-                                                        {busyId === track.id ? 'Menghapus...' : 'Hapus'}
-                                                    </button>
-                                                </>
-                                            )}
-                                        </div>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                                            <button
+                                                type="button"
+                                                className="music-action-btn is-danger"
+                                                onClick={() => deleteTrack(track)}
+                                                disabled={deleting}
+                                                aria-label={`Hapus ${track.title}`}
+                                                title="Hapus lagu"
+                                            >
+                                                <TrashIcon size={16} />
+                                                <span>{deleting ? 'Menghapus...' : 'Hapus'}</span>
+                                            </button>
+                                        </>
+                                    )}
+                                </div>
+                            </article>
+                        );
+                    })}
                 </div>
 
                 <p className="music-foot">
                     Tombol Putar memakai pemutar musik yang sama dengan yang tampil di pojok kanan bawah.
                     Website utama hanya menerima lagu berstatus Terbit dengan opsi Website; dashboard menerima lagu non-arsip dengan opsi Dashboard.
                 </p>
-            </div>
+            </section>
 
             {modal && (
                 <TrackFormModal

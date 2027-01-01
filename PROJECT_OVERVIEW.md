@@ -267,6 +267,7 @@ Semua di prefix `/dashboard`, middleware `auth` + `throttle:dashboard`, lalu per
 - Miscellaneous (update GitHub 22 Des 2026, disempurnakan 30 Des 2026, sudah diuji lokal, belum deploy): pengelolaan aplikasi mini HTML/ZIP/URL/YouTube/terintegrasi di dashboard dengan React95, jendela iframe fullscreen, unduh HTML (bukan PHP); runtime PHP terisolasi belum ada.
 - Karya `show_soon` ("Segera hadir") dan placeholder gambar/lorem ipsum sudah dibersihkan (update 22 Des 2026, belum deploy).
 - Music Player Beta 2.0 (28 Des 2026, lokal, belum deploy): addon mandiri di beranda/artikel/dashboard, halaman kelola musik, permission `music.view`/`music.manage`, library beta `data/music` (JSON). Lihat `docs/MUSIC_PLAYER_*.md`.
+- Music Player versi berikutnya (1 Jan 2027, lokal, belum deploy): parser metadata opsional di halaman kelola (tanpa auto-isi, tanpa endpoint baru), equalizer 5 band/6 preset, waveform statis amplitudo nyata/dinamis, Media Session + `getNowPlaying()` + event `smaga:music-player-state`, dan tema gelap `ninja`. Ditambah layout panel samping/bawah responsif, animasi `animejs` (termasuk dock saat minimize), dan redesign halaman `/dashboard/music`. Tidak ada migration baru. Lihat `DEVELOPMENT_LOG.md` bagian 38-39 dan `docs/MUSIC_PLAYER_NEXT_VERSION_PLAN.md`.
 - SEO dasar: meta, Open Graph, canonical, sitemap, robots.
 - Google Search Console sudah terverifikasi dan sitemap berstatus "Sukses" (7 halaman ditemukan) menurut riwayat percakapan. `[BELUM VERIFIKASI]` untuk status terbaru.
 - Perbaikan memory limit produksi dan pipeline gambar.
@@ -306,4 +307,5 @@ Semua di prefix `/dashboard`, middleware `auth` + `throttle:dashboard`, lalu per
 - `TODO.md` - pekerjaan tersisa, bug, prioritas.
 - `AGENTS.md` - aturan kerja untuk AI berikutnya.
 - `docs/DEPLOYMENT-AAPANEL.md` - panduan deploy produksi.
-- `docs/MUSIC_PLAYER_AUDIT.md`, `IMPLEMENTATION_PLAN`, `ARCHITECTURE`, `CONFIGURATION`, `API`, `TESTING` - dokumentasi Music Player Beta 2.0.
+- `docs/MUSIC_PLAYER_AUDIT.md`, `IMPLEMENTATION_PLAN`, `ARCHITECTURE`, `CONFIGURATION`, `API`, `TESTING` - dokumentasi Music Player Beta 2.0 (diperbarui untuk fitur versi berikutnya).
+- `docs/MUSIC_PLAYER_NEXT_VERSION_PLAN.md` - rencana + status implementasi fitur versi berikutnya (metadata parser, EQ, waveform, Media Session, tema `ninja`).

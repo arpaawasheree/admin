@@ -348,3 +348,39 @@ test('streaming audio mendukung range request untuk pencarian posisi', function 
     $full = $this->get($url)->assertOk();
     expect($full->headers->get('Cache-Control'))->toContain('private')->toContain('no-store');
 });
+
+test('konfigurasi host pemutar memuat fitur versi berikutnya dan tetap terpisah per area', function () {
+    musicTempStorage();
+    $host = app(\App\Support\MusicPlayerHost::class);
+    $request = \Illuminate\Http\Request::create('/');
+
+    $public = $host->configFor($request, 'public');
+    $dashboard = $host->configFor($request, 'dashboard');
+
+    expect($public['appearance']['theme'])->toBe('ninja')
+        ->and($public['appearance']['fallbackArtworkUrl'])->toEndWith('/images/logo-administrator-transparan.png')
+        ->and($public['features']['equalizer'])->toBeTrue()
+        ->and($public['features']['waveform'])->toBeTrue()
+        ->and($public['features']['mediaSession'])->toBeTrue()
+        ->and($public['behavior']['storageKey'])->toBe('smaga.music.public.v1')
+        ->and($dashboard['behavior']['storageKey'])->toBe('smaga.music.dashboard.v1');
+
+    $manager = musicUser(['music.view', 'music.manage']);
+    $this->actingAs($manager)
+        ->get(route('dashboard.music.index'))
+        ->assertOk()
+        ->assertSee('"metadataParser":true', false)
+        ->assertSee('"theme":"ninja"', false);
+
+    config([
+        'music.player.features.equalizer' => false,
+        'music.player.features.waveform' => false,
+        'music.player.features.mediaSession' => false,
+        'music.player.features.metadataParser' => false,
+    ]);
+    $disabled = $host->configFor($request, 'public');
+    expect($disabled['features']['equalizer'])->toBeFalse()
+        ->and($disabled['features']['waveform'])->toBeFalse()
+        ->and($disabled['features']['mediaSession'])->toBeFalse()
+        ->and(config('music.player.features.metadataParser'))->toBeFalse();
+});

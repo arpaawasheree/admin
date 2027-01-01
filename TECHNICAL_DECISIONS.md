@@ -545,6 +545,59 @@ belum deploy).
 - Layout admin hanya memanggil endpoint badge inbox/rekrutmen bila pengguna
   memiliki izin terkait, sehingga Member tidak memicu 403 di konsol.
 
+### 9.8 Music Player versi berikutnya (1 Januari 2027, lokal, belum deploy)
+
+- Parser metadata audio ditulis mandiri di `addons/music-player/src/core/metadata/`
+  (MP3 ID3v2.2/2.3/2.4 + ID3v1, M4A, OGG Vorbis/Opus, WAV RIFF/ID3) tanpa
+  dependency baru dan tanpa endpoint server. Halaman kelola hanya memanggilnya
+  saat tombol "Gunakan metadata file" diklik; modal pratinjau memakai checkbox
+  per field dan tidak menimpa nilai manual tanpa centang. Cover hasil ekstraksi
+  tetap divalidasi ulang server.
+- Web Audio graph dibuat lazy di `audio-graph.js` hanya saat equalizer aktif atau
+  waveform dinamis dipilih. Satu `MediaElementAudioSourceNode` per elemen audio,
+  preamp headroom otomatis, 5 filter biquad (60/230/910/3600/14000 Hz), dan
+  `AnalyserNode` fftSize 512. Kegagalan Web Audio tidak menghentikan pemutaran:
+  EQ dimatikan, mode dinamis kembali statis, dan `audioNotice` ditampilkan.
+- Equalizer default nonaktif (`flat`); preset `flat`, `bass`, `vocal`, `rock`,
+  `pop`, `custom`; gain -12..+12 dB langkah 0.5 dB. Preferensi disimpan per area
+  di storage pemutar.
+- Waveform default statis: fetch same-origin + `OfflineAudioContext` 11025 Hz,
+  60 bin RMS+peak, batas durasi 15 menit, fallback bar sintetis. Cache localStorage
+  per area dengan kunci `smaga.music.waveform.v1.<area>.<id>.<updated_at>`,
+  maksimal 200 entri per area, prune LRU, aman terhadap quota. Mode dinamis
+  memakai `AnalyserNode` via rAF ~30 fps dan berhenti saat paused/tab tersembunyi.
+- Media Session bridge (`media-session.js`) mengatur metadata/artwork,
+  playback/position state, dan action handler; artwork cover dashboard diambil
+  via fetch same-origin sebagai blob URL lalu di-revoke. `getNowPlaying()` dan
+  event `smaga:music-player-state` menjadi API/event presence tanpa data sensitif.
+- Tema addon diganti ke `ninja` (gelap monokrom, aksen cyan, tipografi monospace,
+  dock miring) dan `fallbackArtworkUrl` ditambahkan ke config host. Host tetap
+  menyediakan storage key terpisah per area; tidak ada perubahan skema data,
+  migration, atau endpoint backend.
+- Test JS murni memakai Node built-in test runner (`tests/js/music-player.test.mjs`),
+  tanpa dependency npm baru; `MusicTest` ditambah test konfigurasi host/metadata.
+
+### 9.9 Music Player: layout responsif, animasi anime.js, redesign halaman kelola (1 Januari 2027, lokal, belum deploy)
+
+- Panel memakai `.smp-stack` (`data-layout="side"|"bottom"`, `.is-compact`) dengan
+  `.smp-panel-main` + `.smp-panel-aux`; `panelLayout` dipersist per area. Mode
+  `side` hanya efektif pada lebar >= 900px; mobile memakai stack bawah penuh.
+- `panelPos`/`dockPos` disimpan sebagai jarak kanan/bawah dan di-clamp di
+  `core/layout.js` tiap render/resize. Viewport diukur dari `visualViewport`
+  (`readViewport`) karena beranda memakai `scrollbar-gutter: stable` (area fixed
+  10px lebih sempit dari `innerWidth`/`clientWidth`).
+- Di mobile compact, dock di-unmount sementara selama panel terbuka/animasi tutup
+  (`hideDock = compact && panelRendered`); `useElementSize` mengabaikan elemen
+  terlepas dan mengukur ulang saat dock remount.
+- Transisi panel/tab/dock/notice memakai `animejs` via `ui/motion.js`; keyframes
+  CSS lama dihapus; `prefers-reduced-motion` dilewati di hook dan CSS. Host
+  `#smaga-music-player-root` memakai `position: fixed; inset: 0; z-index:
+  2147483002; pointer-events: none` (di atas loader/transisi, di bawah modal admin);
+  `home-loader.blade.php` mengecualikan host dari `lockBackground()`.
+- Halaman `/dashboard/music` didesain ulang di `music-admin.jsx` + `music-admin.css`
+  (hero, statistik, pencarian/filter, daftar kartu responsif, modal sticky, tema
+  terang/gelap) tanpa mengubah endpoint atau logika form/metadata.
+
 ---
 
 ## 10. Struktur database

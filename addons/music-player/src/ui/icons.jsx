@@ -60,3 +60,22 @@ export const MusicIcon = (props) => (
 export const MinimizeIcon = (props) => (
     <Svg {...props}><path d="M6 12h12" /></Svg>
 );
+export const ChevronUpIcon = (props) => (
+    <Svg {...props}><path d="m6 15 6-6 6 6" /></Svg>
+);
+export const ChevronDownIcon = (props) => (
+    <Svg {...props}><path d="m6 9 6 6 6-6" /></Svg>
+);
+export const EqualizerIcon = (props) => (
+    <Svg {...props}>
+        <path d="M5 4v6M5 14v6M12 4v3M12 11v9M19 4v9M19 17v3" />
+        <circle cx="5" cy="12" r="2" />
+        <circle cx="12" cy="9" r="2" />
+        <circle cx="19" cy="15" r="2" />
+    </Svg>
+);
+export const WaveformIcon = (props) => (
+    <Svg {...props}>
+        <path d="M4 12h1M7 8v8M10 5v14M13 9v6M16 6v12M19 10v4" strokeWidth="2" />
+    </Svg>
+);

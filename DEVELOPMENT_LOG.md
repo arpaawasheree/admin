@@ -1340,3 +1340,77 @@ sekarang membuka empat pilihan permainan berbentuk lingkaran.
 - Perbaikan: tekstur kini memakai perhitungan cover tanpa distorsi dan posisi objek yang sama dengan loading screen (desktop 58% 52%, portrait 52% 50%). Kontur tetap dimask di area kotak navy, tanpa mengubah warna, opacity, atau tempo transisi.
 - Status: selesai lokal, belum deploy.
 
+## 38. Music Player versi berikutnya: metadata, equalizer, waveform, Media Session, tema ninja (1 Januari 2027)
+
+Lokal, belum di-deploy. Melanjutkan Beta 2.0 (bagian 25) sesuai `docs/MUSIC_PLAYER_NEXT_VERSION_PLAN.md`. Tidak ada migration baru, endpoint backend baru, perubahan `.env`, atau dependency baru.
+
+### 38.1 Fitur
+
+- **Parser metadata opsional** (`addons/music-player/src/core/metadata/`): MP3 ID3v2.2/2.3/2.4 + fallback ID3v1, M4A (`moov/udta/meta/ilst`), OGG Vorbis/Opus comment, dan WAV RIFF INFO/chunk ID3. Hasil `{ ok, reason, format, title, artist, album, lyrics, duration, cover }`; teks dibersihkan, ukuran cover/teks dibatasi, SVG ditolak, dan parser tidak pernah melempar error ke UI. Tidak ada endpoint server; parsing berjalan di browser.
+- **Halaman kelola** (`resources/js/music-admin.jsx`): tombol \"Gunakan metadata file\" (mengikuti flag `metadataParser` di `#music-admin-config`), modal pratinjau berisi field yang ditemukan, checkbox per field dengan default hanya field kosong, merge aman saat \"Terapkan metadata\", Batal/Escape tanpa mengubah form, dan cover hasil ekstraksi menjadi `File` kandidat dengan preview + revoke object URL. Memilih file audio tidak auto-mengisi judul/artis/album/cover; durasi tetap terdeteksi otomatis dari browser.
+- **Equalizer** (`equalizer.js`, `audio-graph.js`, `audio-engine.js`, controller, UI): 5 band (60/230/910/3600/14000 Hz), 6 preset (`flat`, `bass`, `vocal`, `rock`, `pop`, `custom`), gain -12..+12 dB langkah 0.5 dB, preamp headroom, default nonaktif (`flat`), graph Web Audio lazy dengan satu `MediaElementAudioSourceNode`, bypass flat, preferensi `eqEnabled`/`eqPreset`/`eqBands` tersimpan per area. Bila Web Audio tidak tersedia/gagal, pemutaran tetap memakai `HTMLAudioElement` + `audioNotice`.
+- **Waveform** (`waveform.js`, UI): default statis amplitudo nyata (fetch same-origin + `OfflineAudioContext` 11025 Hz, RMS+peak, 60 bar, batas 15 menit, fallback bar sintetis), cache localStorage per area/`updated_at`/versi (maksimal 200 entri, prune LRU, aman `QuotaExceededError`), mode dinamis `AnalyserNode` via `requestAnimationFrame` ~30 fps yang berhenti saat paused/tab tersembunyi, toggle Statis/Dinamis, `waveformMode` tersimpan, dan `prefers-reduced-motion` dihormati.
+- **Rich Presence** (`media-session.js`, `presence.js`, `index.jsx`): Media Session metadata/artwork/playback state/position state + action handler (`play`, `pause`, `previoustrack`, `nexttrack`, `seekto`, `seekbackward`, `seekforward`, `stop`), fallback artwork dari `appearance.fallbackArtworkUrl`, cover dashboard via fetch blob URL + revoke saat ganti lagu/destroy, `getNowPlaying()`, event `smaga:music-player-state` (bukan tiap `timeupdate`), dan `destroy()` melepas handler.
+- **Tampilan & host**: tema addon diganti ke `ninja` (gelap monokrom, aksen cyan, tipografi monospace, dock miring) menggantikan `liquid-glass`; `MusicPlayerHost` mengirim `theme: ninja`, `fallbackArtworkUrl`, fitur `equalizer`/`waveform`/`mediaSession`, storage key tetap terpisah per area; `config/music.php` menambah flag fitur; `DashboardMusicController` menambah `metadataParser` di config admin. API player naik ke `2.1.0`.
+
+### 38.2 Verifikasi
+
+- `node --test tests/js/music-player.test.mjs`: **12 passed** (parser metadata, equalizer, waveform, presence, Media Session; Node built-in test runner tanpa dependency baru).
+- `php artisan test --filter=MusicTest`: **7 passed (122 assertions)** termasuk test konfigurasi host/fitur baru dan mode/flag metadata.
+- `php artisan test --filter=LevelAccessTest`: **20 passed (760 assertions)**.
+- `php artisan test --filter=PublicSiteTest`: **14 passed (170 assertions)**.
+- Full suite `php artisan test --no-coverage`: **149 passed (1739 assertions)**, 0 gagal, durasi ~159,41 dtk.
+- `php -l` bersih untuk `app/Support/MusicPlayerHost.php`, `app/Http/Controllers/DashboardMusicController.php`, `config/music.php`, dan `tests/Feature/MusicTest.php`; `php artisan route:clear` dijalankan.
+- `npm run build` sukses (Vite 7); `public/build/manifest.json` memuat entry `addons/music-player/src/host.jsx` (`host-*.js`) dan `resources/js/music-admin.jsx` (`music-admin-*.js` + CSS).
+- **QA browser fitur baru belum dilakukan**: tombol/modal metadata, equalizer, waveform dinamis, Media Session, dan tampilan `ninja` desktop/390px masih perlu diverifikasi di browser sebelum deploy (lihat `docs/MUSIC_PLAYER_TESTING.md` bagian 4.2). Verifikasi browser Beta 2.0 sebelumnya (bagian 25.3) tetap berlaku untuk fitur lama.
+
+### 38.3 Berkas diubah/ditambah
+
+- Addon: `addons/music-player/src/core/audio-engine.js`, `player-controller.js`, `audio-graph.js` (baru), `equalizer.js` (baru), `waveform.js` (baru), `presence.js` (baru), `media-session.js` (baru), `metadata/` (baru: `index.js`, `text.js`, `detectFormat.js`, `id3.js`, `mp4.js`, `vorbis.js`, `riff.js`), `src/index.jsx`, `src/ui/MusicPlayerApp.jsx`, `src/ui/icons.jsx`, `src/styles.css`.
+- Host/backend/frontend: `app/Support/MusicPlayerHost.php`, `app/Http/Controllers/DashboardMusicController.php`, `config/music.php`, `resources/js/music-admin.jsx`, `resources/css/music-admin.css`.
+- Test: `tests/js/music-player.test.mjs` (baru), `tests/Feature/MusicTest.php`.
+- Dokumentasi: `docs/MUSIC_PLAYER_ARCHITECTURE.md`, `CONFIGURATION.md`, `API.md`, `TESTING.md`, `NEXT_VERSION_PLAN.md`, `PROJECT_CONTEXT.md`, `PROJECT_OVERVIEW.md`, `TECHNICAL_DECISIONS.md`, `DEVELOPMENT_LOG.md`, `TODO.md`, `AGENTS.md`.
+- Skill lokal (untracked, bukan bagian aplikasi/rilis): `.agents/skills/design-taste-frontend/`, `.agents/skills/taste-copywriting/`.
+- `public/build/*` hasil `npm run build` (gitignored; sertakan dalam paket rilis).
+- `.env`, `storage/`, `public/storage`, `public/.user.ini`, migration, dan `data/music` tidak diubah.
+
+### 38.4 Deploy dan tindak lanjut
+
+- Tidak perlu `php artisan migrate`; tidak ada dependency composer/npm baru. Sertakan `addons/music-player/src/core/**` (termasuk folder `metadata/`) dan `public/build` terbaru dalam paket rilis.
+- Setelah deploy: lakukan QA browser fitur baru (metadata modal, EQ, waveform statis/dinamis, Media Session, layout `ninja` 390px), lalu bersihkan data uji. Jangan menimpa `.env`, `storage/`, `public/storage`, `public/.user.ini`, atau file audio di `data/music`.
+
+## 39. Music Player: perbaikan cover/dock, layout responsif, animasi anime.js, dan redesign halaman kelola (1 Januari 2027)
+
+Lokal, belum di-deploy. Tidak ada migration, endpoint backend, atau perubahan `.env`/`storage`/`public/storage`/`public/.user.ini`/`data/music`; bergantung pada `animejs` yang sudah tercatat di `package.json`.
+
+### 39.1 Perubahan UI pemutar
+
+- **Cover**: dekorasi cover yang janggal dihapus; cover tampil akurat (`object-fit: cover`) dan memakai `fallbackArtworkUrl` sebelum ikon ketika tidak ada gambar. Dock menampilkan cover kecil + fallback artwork.
+- **Layout panel**: panel daftar lagu/lirik/equalizer dapat tampil di samping (`data-layout="side"`) atau di bawah (`data-layout="bottom"`) lewat `.smp-stack` (`.smp-panel-main` + `.smp-panel-aux`). Pilihan `panelLayout` dipersist per area di storage pemutar; layout samping hanya efektif di lebar >= 900px dan otomatis kembali ke bawah di mobile.
+- **Mobile compact**: panel memakai stack bawah penuh; dock disembunyikan sementara (`hideDock = compact && panelRendered`) selama panel compact terbuka/animasi tutup agar tidak menimpa daftar lagu, lalu kembali saat panel tertutup.
+- **Clamp posisi**: `panelPos`/`dockPos` disimpan sebagai jarak kanan/bawah; modul murni `addons/music-player/src/core/layout.js` meng-clamp ulang tiap render/resize/orientationchange. Perbaikan bug QA: pembacaan viewport memakai `visualViewport.width/height` (dengan fallback `documentElement.clientWidth` lalu `innerWidth`) karena beranda memakai `scrollbar-gutter: stable` sehingga `innerWidth`/`clientWidth` lebih lebar 10px daripada area fixed; selain itu pengukuran ulang dock setelah dock remount (mobile compact -> desktop) dibetulkan agar tidak memakai fallback 280px.
+- **Animasi**: transisi panel/tab/dock/notice memakai `animejs` lewat `addons/music-player/src/ui/motion.js` (keyframes CSS lama dihapus). Termasuk animasi pergantian lagu pada dock saat panel minimize, animasi notice, dan transisi konten tab/layout. `prefers-reduced-motion` dihormati (hook melewati animasi; CSS juga menonaktifkan).
+- **Host**: `#smaga-music-player-root` memakai `position: fixed; inset: 0; z-index: 2147483002; pointer-events: none` sehingga tetap tampil di atas loading screen (z-index 3000) dan transisi piksel (2147483000/2147483001), di bawah modal admin (2147483050). `home-loader.blade.php` mengecualikan host pemutar dari `lockBackground()`; `index.jsx` menambah API `setPanelLayout`.
+
+### 39.2 Redesign `/dashboard/music`
+
+- `resources/js/music-admin.jsx` dan `resources/css/music-admin.css` ditulis ulang: hero gradien dengan ikon + chip jumlah lagu, 4 kartu statistik (total, tayang website, aktif dashboard, draft), pencarian judul/artis/album, filter status dengan hitungan, daftar kartu responsif (cover, status/penempatan, durasi/urutan/diperbarui, tombol Putar/Edit/Hapus berikon), skeleton/empty/error state, serta modal dengan header sticky, tombol tutup, validasi klien, dan pratinjau metadata yang konsisten. Seluruh logika API/form/metadata tetap sama. Mendukung tema admin terang/gelap dan layar sempit.
+
+### 39.3 Verifikasi
+
+- `node --test tests/js/music-player.test.mjs`: **15 passed** (tambah test normalisasi layout panel/ambang viewport, clamp dock/panel, panel default di atas dock saat resize, dan posisi negatif ditarik ke margin).
+- `php artisan test --filter=MusicTest`: **7 passed (122 assertions)**.
+- Full suite `php artisan test --no-coverage`: **149 passed (1739 assertions)**, 0 gagal.
+- `npm run build` sukses (aset terbaru `host-ThUSH642.js`, `music-admin-BAw_-JPe.js`, `music-admin-CqfZkMW_.css`).
+- QA browser lokal (Chromium via tool browser): beranda + `/dashboard/music` — cover/fallback tampil, host di atas loader/transisi, animasi panel/tab/notice/dock berjalan (nilai antara terukur), notice membuka panel, panel compact mobile muat di viewport tanpa menimpa dock, `setPanelLayout` persist per area, iframe desktop 1280x800 layout `side` dua panel berdampingan, drag panel/dock ke batas maksimal tetap di dalam viewport dengan margin >= 8px (`stack left 8`, `dock left 8.07`, `dock bottom 8` saat ditarik ke sudut lain), resize ke 390 lalu kembali memulihkan layout tanpa overflow horizontal; dashboard mobile: pencarian/filter/empty state/modal/validasi dan tema gelap terverifikasi; 0 error konsol. Data uji sementara (`qa.music.temp`, id 38) sudah dihapus dan preferensi localStorage QA dikembalikan ke default.
+- Catatan: submit form tambah/edit lewat UI setelah redesign belum dijalankan ulang di QA ini (logika submit tidak diubah; validasi klien kosong dan tampilan modal sudah diuji). Emulasi `prefers-reduced-motion` di browser belum dilakukan; jalur reduced-motion diverifikasi lewat kode hook + CSS.
+
+### 39.4 Berkas diubah/ditambah
+
+- Addon: `addons/music-player/src/core/layout.js` (baru), `src/core/player-controller.js`, `src/ui/motion.js` (baru), `src/ui/MusicPlayerApp.jsx`, `src/index.jsx`, `src/styles.css`.
+- Dashboard: `resources/js/music-admin.jsx`, `resources/css/music-admin.css`.
+- Host/loader: `resources/views/partials/home-loader.blade.php`.
+- Test: `tests/js/music-player.test.mjs`.
+- Dokumentasi: `DEVELOPMENT_LOG.md`, `TODO.md`, `docs/MUSIC_PLAYER_TESTING.md`, `AGENTS.md`, `PROJECT_OVERVIEW.md`, `TECHNICAL_DECISIONS.md`.
+- `public/build/*` hasil `npm run build` (gitignored; sertakan dalam paket rilis).
+

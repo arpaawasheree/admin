@@ -200,6 +200,7 @@ Project **bukan** repo Git (`(source)`: tidak ada `.git`). Karena itu, tidak ada
 - Implementasi: permission `music.view` dan `music.manage`; library JSON privat di `data/music` (`tracks.json` + `audio/` + `covers/`) di balik kontrak `MusicLibrary`; lirik LRC; favorit lokal; shuffle; durasi terdeteksi otomatis di browser dan tetap dapat disunting. `(source)`
 - Perbaikan sampingan: `refreshBadges()` di layout admin tidak memanggil endpoint inbox/recruitment bila pengguna tidak memiliki izin, menghilangkan 403 di konsol Member; katalog pemutar dashboard disegarkan setelah mutasi lewat `SmagaMusicPlayer.refresh()`. `(source)`
 - Detail lengkap: `docs/MUSIC_PLAYER_*.md` dan `DEVELOPMENT_LOG.md` bagian 25. Belum di-deploy; migration `2026_12_28_000001_add_music_permissions` belum dijalankan di DB lokal/produksi. `(source)`
+- **Tindak lanjut 1 Januari 2027 (lokal, belum deploy):** fitur versi berikutnya diimplementasikan sesuai `docs/MUSIC_PLAYER_NEXT_VERSION_PLAN.md`: parser metadata opsional client-side (tombol "Gunakan metadata file" + modal pratinjau, tidak auto-isi, tidak ada endpoint baru), equalizer 5 band/6 preset (default nonaktif, Web Audio lazy + fallback), waveform statis amplitudo nyata (default) / dinamis dengan cache localStorage per area, Media Session + `getNowPlaying()` + event `smaga:music-player-state`, dan tema visual `ninja` (gelap monokrom + aksen cyan) menggantikan `liquid-glass`. Keputusan user: parser mandiri tanpa dependency baru, durasi tetap otomatis, field judul/artis/album/cover/lirik, lirik tertanam fase pertama, tanpa Discord RPC. Tidak ada migration/endpoint baru. QA browser fitur baru masih perlu sebelum deploy. `(source)`
 
 ---
 
@@ -248,8 +249,8 @@ Project **bukan** repo Git (`(source)`: tidak ada `.git`). Karena itu, tidak ada
 
 ### 6.4 Test suite
 
-- Hasil terakhir (28 Desember 2026, setelah Music Player Beta 2.0): **142 passed (1599 assertions)**, 0 gagal.
-- Riwayat: 118 passed (6 Des 2026) -> 124 passed/1255 assertions (16 Des 2026) -> 135 passed/1426 assertions (23 Des 2026) -> 136 passed/1440 assertions (27 Des 2026, loading screen) -> 142 passed/1599 assertions (28 Des 2026, Music Player).
+- Hasil terakhir (1 Januari 2027, setelah fitur versi berikutnya Music Player): **149 passed (1739 assertions)**, 0 gagal. Test JS addon: 12 passed (`node --test tests/js/music-player.test.mjs`).
+- Riwayat: 118 passed (6 Des 2026) -> 124 passed/1255 assertions (16 Des 2026) -> 135 passed/1426 assertions (23 Des 2026) -> 136 passed/1440 assertions (27 Des 2026, loading screen) -> 142 passed/1599 assertions (28 Des 2026, Music Player) -> 145 passed/1671 assertions (30 Des 2026, Miscellaneous) -> 149 passed/1739 assertions (1 Jan 2027, Music Player versi berikutnya).
 - Perbaikan: `<env name="APP_URL" value="http://localhost"/>` ditambahkan ke `phpunit.xml`; ini menyelesaikan kegagalan lama `SecurityTest` baris 43 (HSTS) dan 71 (trusted proxy).
 - Catatan: kegagalan tambahan di `LevelAccessTest` sempat muncul karena cache route `bootstrap/cache/routes-v7.php` stale; hilang setelah `php artisan route:clear`. Jalankan `route:clear` bila hasil test aneh setelah mengubah route.
 - Penyebab yang teridentifikasi: `.env` lokal memakai `APP_URL=https://administrator.sman3-slo.sch.id`, sehingga helper `url()` di test membentuk URL HTTPS; akibatnya semua request test dianggap secure. Ini masalah konfigurasi lingkungan test, bukan bukti fitur produksi rusak. `(source: analisis kode test + `.env`)`

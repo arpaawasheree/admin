@@ -1,7 +1,7 @@
 # Music Player - Rencana Versi Berikutnya
 
 Tanggal: 29 Desember 2026
-Status: **draft rencana**, belum diimplementasikan.
+Status: **diimplementasikan di lokal (1 Januari 2027), belum deploy**; test unit JS/PHP dan build lulus, QA browser fitur baru masih perlu sebelum rilis.
 Baseline: Music Player Beta 2.0 (commit `b3781a4`).
 
 Dokumen ini merencanakan empat penambahan untuk versi setelah Beta 2.0:
@@ -388,16 +388,17 @@ Tidak diperlukan migration database baru.
 
 ---
 
-## 11. Keputusan yang perlu dikonfirmasi
+## 11. Keputusan yang diambil (diimplementasikan 1 Januari 2027)
 
-1. **Parser metadata:** pakai parser mandiri tanpa dependency (rekomendasi) atau library `music-metadata` (lebih lengkap, perlu persetujuan dependency)?
-2. **Durasi:** tetap otomatis dari browser seperti sekarang, atau masuk ke tombol metadata juga?
-3. **Field yang diambil:** cukup judul, artis, album, cover, lirik; atau tambah genre/tahun/track (perlu field baru di form dan record)?
-4. **Equalizer:** 5 band + 6 preset ( Flat, Bass Boost, Vocal, Rock, Pop, Custom) sudah cukup, atau mau 10 band?
-5. **Default equalizer:** nonaktif (rekomendasi) atau aktif flat?
-6. **Waveform default:** Statis amplitudo (rekomendasi) atau Dinamis?
-7. **Rich Presence:** cukup Media Session + event `smaga:music-player-state` (rekomendasi), atau perlu integrasi pihak ketiga seperti Discord RPC (butuh jembatan lokal, di luar browser murni)?
-8. **Lirik tertanam:** ikut di fase pertama atau ditunda ke fase lanjutan?
+1. **Parser metadata:** parser mandiri tanpa dependency baru (tanpa `music-metadata`).
+2. **Durasi:** tetap terdeteksi otomatis dari browser seperti sebelumnya; durasi hasil tag hanya tersedia di hasil parser untuk pratinjau dan tidak ditampilkan sebagai field terpisah di modal.
+3. **Field yang diambil:** judul, artis, album, cover, lirik. Genre/tahun/nomor track tidak ditambahkan ke form/record.
+4. **Equalizer:** 5 band (60/230/910/3600/14000 Hz) + 6 preset (Flat, Bass Boost, Vokal, Rock, Pop, Custom); rentang -12..+12 dB langkah 0.5 dB; preamp headroom otomatis.
+5. **Default equalizer:** nonaktif (`flat`); EQ dan preferensi tersimpan terpisah per area.
+6. **Waveform default:** statis amplitudo nyata (60 bar, cache localStorage per area), dinamis sebagai pilihan dengan fallback statis.
+7. **Rich Presence:** Media Session + event `smaga:music-player-state` + `getNowPlaying()`; tanpa integrasi Discord RPC/pihak ketiga.
+8. **Lirik tertanam:** ikut fase pertama sebagai teks biasa (USLT/Aclyr/LYRICS/komentar); konversi SYLT ber-timestamp ditunda.
+9. **Tampilan:** addon beralih ke tema gelap `ninja` (monokrom, aksen cyan, tipografi monospace, dock miring) sebagai arah visual baru; `liquid-glass` tidak lagi dipakai host.
 
 ---
 
@@ -408,3 +409,18 @@ Tidak diperlukan migration database baru.
 - Fallback berjalan saat Web Audio/Media Session tidak tersedia.
 - `php artisan test` tetap lulus, `npm run build` sukses, dan verifikasi browser/CDP terdokumentasi.
 - `DEVELOPMENT_LOG.md` dan `TODO.md` diperbarui saat implementasi dimulai/selesai.
+
+## 13. Status implementasi (1 Januari 2027)
+
+Sudah diimplementasikan di lokal, **belum di-deploy**:
+
+- **Parser metadata** (`addons/music-player/src/core/metadata/`): MP3 ID3v2.2/2.3/2.4 + fallback ID3v1, M4A, OGG Vorbis/Opus, WAV RIFF/ID3; teks dibersihkan, cover dibatasi (`maxCoverKb`), SVG ditolak; tidak pernah melempar error ke UI.
+- **Halaman kelola** (`resources/js/music-admin.jsx`): tombol "Gunakan metadata file", modal pratinjau dengan checkbox per field (default hanya field kosong), merge aman, Batal/Escape tanpa perubahan, cover blob menjadi `File` dengan preview dan revoke object URL, status pesan untuk file tanpa metadata/rusak/terlalu besar. Flag `metadataParser` dihormati.
+- **Equalizer** (`equalizer.js`, `audio-graph.js`, `audio-engine.js`, `player-controller.js`, UI): 5 band/6 preset, graph Web Audio lazy dengan satu `MediaElementSource`, preamp headroom, bypass flat, persistensi `eqEnabled`/`eqPreset`/`eqBands`, fallback + `audioNotice`.
+- **Waveform** (`waveform.js`, UI): statis amplitudo nyata (offline decode 11.025 kHz, RMS+peak, 60 bar, batas 15 menit), fallback sintetis, cache per area/`updated_at`/versi (maks 200, LRU, quota-safe), dinamis `AnalyserNode` (~30 fps, berhenti saat paused/tab tersembunyi, reduced-motion), persistensi `waveformMode`.
+- **Rich Presence** (`media-session.js`, `presence.js`, `index.jsx`): metadata/artwork/playback/position state, action handler lengkap, artwork dashboard blob URL + revoke, `getNowPlaying()`, event `smaga:music-player-state`, `destroy()` melepas handler.
+- **Host/backend**: `appearance.theme = ninja`, `fallbackArtworkUrl`, flag fitur `equalizer`/`waveform`/`mediaSession` di host, `metadataParser` di config admin; `config/music.php` diperluas. Tidak ada migration/endpoint baru.
+- **Test**: `tests/js/music-player.test.mjs` (12 test lulus) dan test baru di `tests/Feature/MusicTest.php` (total 7 test/122 assertions lulus). `npm run build` sukses.
+- **Dokumentasi**: `docs/MUSIC_PLAYER_ARCHITECTURE.md`, `CONFIGURATION`, `API`, `TESTING`, `DEVELOPMENT_LOG.md` bagian 38, `TODO.md`.
+
+Belum selesai: verifikasi browser/CDP untuk fitur baru (metadata modal, EQ, waveform, Media Session), QA perangkat fisik, dan deploy. Checkbox kriteria di dokumen ini sengaja belum ditandai seluruhnya sampai QA browser selesai.

@@ -53,6 +53,7 @@ Status: `[TERBUKA]`, `[DIAGNOSIS]`, `[SEBAGIAN]`, `[USULAN]`.
 | P2 | Loading screen beranda gaya referensi Endfield (tampil tiap reload, ~6 dtk, palet biru + kontur peta lokal + logo transparan `#D1D1D1` + gauge sprite di atas garis yang mengikuti ujung bar di desktop & mobile) | `[SELESAI - lokal]` (27 Des 2026; lihat `DEVELOPMENT_LOG.md` bagian 22-24; belum deploy) |
 | P2 | Transisi piksel dan aset + klik Beranda aktif tanpa reload | `[SELESAI - lokal]` (1 Jan 2027; logo/tulisan mulai naik bersamaan dengan latar, rise/fade 1000 ms, kontur proporsional dan mengikuti kotak navy; grid DPR, menu aktif, dan Back/Forward tetap; lihat `DEVELOPMENT_LOG.md` bagian 29-31 dan 34-37) |
 | P2 | Music Player Beta 2.0 (addon mandiri publik + dashboard, kelola lagu, permission musik) | `[SELESAI - lokal, belum deploy]` (28 Des 2026; lihat `DEVELOPMENT_LOG.md` bagian 25; migration musik sudah jalan di lokal 30 Des 2026) |
+| P2 | Music Player versi berikutnya (metadata parser opsional, equalizer, waveform statis/dinamis, Media Session, tema `ninja`) + layout samping/bawah, animasi `animejs`, redesign `/dashboard/music` | `[SELESAI - lokal, belum deploy]` (1 Jan 2027; test JS 15 + PHP 149 + build lulus; QA browser cover/host/layout/clamp/drag/anime/dashboard mobile + tema gelap lulus; QA browser metadata/EQ/waveform dinamis/Media Session dan emulasi reduced-motion belum; lihat `DEVELOPMENT_LOG.md` bagian 38-39) |
 | P2 | Miscellaneous: perbaikan bug tabel/CSS global, iframe fullscreen, badge tipe, unduh HTML (bukan PHP), YouTube/terintegrasi, sampel `contoh-gameboy` | `[SELESAI - lokal, belum deploy]` (30 Des 2026; lihat `DEVELOPMENT_LOG.md` bagian 26; perlu verifikasi `ZipArchive` dan visual di produksi) |
 | P3 | Minigame dashboard (Flappy Bird, 2048, Snake, Sliding Puzzle) + Typing Challenge Easter egg di menu Artikel | `[SELESAI - lokal, belum deploy]` (31 Des 2026; source sudah ada, tetapi manifest Vite perlu dibangun ulang setelah commit; lihat `DEVELOPMENT_LOG.md` bagian 27 dan 33) |
 
@@ -638,6 +639,18 @@ Catatan: `lang/` wajib ikut ZIP rilis; lihat `AGENTS.md` bagian 10.1.
 - Deploy: backup DB, pastikan `data/music` writable dan di luar `public/`, jalankan `php artisan migrate --force` (termasuk migration musik), `php artisan optimize`, sertakan `public/build`; jangan unggah `.env`, `storage/`, `public/storage`, `public/.user.ini`; jangan menimpa `data/music` saat deploy. Setelah deploy, uji tambah/putar/hapus lagu uji dengan akun Developer/PJ/Member lalu bersihkan.
 - Lanjutan (belum dikerjakan): library Supabase, repeat mode, playlist multi-daftar, verifikasi beban multi-admin, transkode audio (keputusan terpisah). **Belum di-deploy.**
 
+### 4.16 Music Player versi berikutnya (1 Januari 2027)
+
+**Status: `[SELESAI - lokal, belum deploy]`.** Detail: `docs/MUSIC_PLAYER_NEXT_VERSION_PLAN.md` (bagian 11 dan 13) dan `DEVELOPMENT_LOG.md` bagian 38. Tidak ada migration/endpoint baru; file audio server tidak diubah.
+
+- **Parser metadata opsional** (`addons/music-player/src/core/metadata/`, `resources/js/music-admin.jsx`): MP3 ID3v2.2/2.3/2.4 + fallback ID3v1, M4A, OGG Vorbis/Opus, WAV RIFF/ID3; hasil `{ ok, reason, format, title, artist, album, lyrics, duration, cover }`; never throws. Tombol "Gunakan metadata file" + modal pratinjau; checkbox default hanya field kosong; Batal/Escape tanpa perubahan; cover blob menjadi `File` dengan preview + revoke; flag `metadataParser` di `#music-admin-config`. Memilih audio tidak auto-mengisi judul/artis/album/cover; durasi tetap terdeteksi otomatis.
+- **Equalizer + Web Audio** (`equalizer.js`, `audio-graph.js`, `audio-engine.js`): 5 band 60/230/910/3600/14000 Hz, 6 preset (`flat`/`bass`/`vocal`/`rock`/`pop`/`custom`), gain -12..+12 dB, preamp headroom, bypass default nonaktif, graph lazy + satu `MediaElementAudioSourceNode`, fallback + `audioNotice`, preferensi `eqEnabled`/`eqPreset`/`eqBands` per area.
+- **Waveform** (`waveform.js`): default statis amplitudo nyata (offline decode 11025 Hz, RMS+peak, 60 bar, batas 15 menit, fallback sintetis), cache localStorage per area/`updated_at`/versi (maks 200, LRU, quota-safe), dinamis `AnalyserNode` via rAF ~30 fps yang berhenti saat paused/tab tersembunyi, toggle Statis/Dinamis, persistensi `waveformMode`, reduced-motion.
+- **Rich Presence** (`media-session.js`, `presence.js`, `index.jsx`): Media Session metadata/artwork/playback/position state + action handler; artwork dashboard blob URL + revoke; `SmagaMusicPlayer.version = '2.1.0'`; API `getNowPlaying()`, `setEqualizerEnabled/Preset/Band`, `resetEqualizer`, `setWaveformMode`; event `smaga:music-player-state`.
+- **Tampilan & host**: `appearance.theme = ninja`, `fallbackArtworkUrl = asset('images/logo-administrator-transparan.png')`, fitur host `equalizer`/`waveform`/`mediaSession`; `config/music.php` flag `metadataParser`; CSS addon ditulis ulang (dock miring, panel gelap, tab/equalizer, mobile 640px, focus, reduced-motion).
+- **Verifikasi**: `node --test tests/js/music-player.test.mjs` 12 passed; `MusicTest` 7 passed (122 assertions); `LevelAccessTest` 20 passed (760 assertions); `PublicSiteTest` 14 passed (170 assertions); full suite **149 passed (1739 assertions)**; `php -l` bersih; `npm run build` sukses (manifest memuat `host-*.js`, `music-admin-*.js/css`). QA browser untuk fitur baru (metadata modal, EQ, waveform dinamis, Media Session, tampilan `ninja` 390px) **belum dilakukan**.
+- **Deploy**: tidak perlu migration baru; sertakan `public/build` hasil build terbaru; tidak perlu dependency baru. Setelah deploy, lakukan QA browser fitur baru lalu bersihkan data uji. Jangan ubah `.env`/`storage/`/`public/storage`/`public/.user.ini` atau file audio di `data/music`.
+
 ---
 
 ## 5. P3 - Usulan (belum tentu dikerjakan)
@@ -677,7 +690,8 @@ Catatan: `lang/` wajib ikut ZIP rilis; lihat `AGENTS.md` bagian 10.1.
    - `php artisan test --filter=MusicTest`
    - `php artisan test --filter=PublicSiteTest`
    - `php artisan test --filter=SitemapTest`
-   - `php artisan test` (target: 142 passed, 0 gagal)
+   - `node --test tests/js/music-player.test.mjs` (target: 12 passed)
+   - `php artisan test` (target: 149 passed, 1739 assertions, 0 gagal)
 5. Build asset:
    - `npm run build`
    - pastikan `public/build/manifest.json` ada dan memuat entry `addons/music-player/src/host.jsx` serta `resources/js/music-admin.jsx`.

@@ -1,6 +1,7 @@
 # Music Player Beta 2.0 - API
 
 Tanggal: 28 Desember 2026
+Diperbarui: 1 Januari 2027 (fitur versi berikutnya; tidak ada endpoint backend baru)
 
 ---
 
@@ -93,9 +94,12 @@ Contoh isi `#music-admin-config`:
   "deleteUrl": "https://contoh/dashboard/music/tracks/__ID__",
   "maxAudioKb": 25600,
   "maxCoverKb": 2048,
-  "maxLyricsChars": 100000
+  "maxLyricsChars": 100000,
+  "metadataParser": true
 }
 ```
+
+`metadataParser` menentukan apakah tombol "Gunakan metadata file" dan modal pratinjau metadata dirender. Parsing metadata sepenuhnya dilakukan di browser (MP3/M4A/OGG/WAV); tidak ada endpoint server baru untuk membaca metadata. Cover hasil ekstraksi tetap dikirim sebagai bagian form multipart biasa dan divalidasi ulang oleh server.
 
 ### 3.2 Daftar kelola (semua lagu)
 
@@ -251,15 +255,16 @@ mountMusicPlayer({ target, config, source, storage })
 ```
 
 - `target`: elemen DOM yang akan diberi Shadow Root.
-- `config`: `{ appearance, features, behavior }` (lihat `DEFAULT_CONFIG`).
+- `config`: `{ area, appearance, features, behavior }` (lihat `DEFAULT_CONFIG`). `appearance` mencakup `theme: 'ninja'`, `tone`, dan `fallbackArtworkUrl`; `features` mencakup `equalizer`, `waveform`, `mediaSession` selain fitur Beta 2.0.
 - `source`: `{ listTracks: () => Promise<object[]> }` (adapter HTTP ada di `resources/js/music-player/source.js`).
 - `storage`: `{ read, write, clear }`.
 
-Mengembalikan objek `player` (juga tersedia di `window.SmagaMusicPlayer` setelah `host.jsx` boot):
+Mengembalikan objek `player` (versi `2.1.0`, juga tersedia di `window.SmagaMusicPlayer` setelah `host.jsx` boot):
 
 | Method | Keterangan |
 |---|---|
 | `getState()` | Snapshot state saat ini. |
+| `getNowPlaying()` | Snapshot read-only `{ track: { id, title, artist, album, coverUrl } \| null, isPlaying, currentTime, duration, area }`. |
 | `subscribe(fn)` | Berlangganan perubahan state; mengembalikan fungsi unsubscribe. |
 | `play()` / `pause()` | Toggle/set pemutaran lagu aktif. |
 | `playTrack(index)` | Putar lagu berdasarkan indeks antrean. |
@@ -268,9 +273,19 @@ Mengembalikan objek `player` (juga tersedia di `window.SmagaMusicPlayer` setelah
 | `preview(track)` | Putar lagu dari data admin meski tidak termasuk katalog dashboard. |
 | `refresh(options)` | Muat ulang katalog dari adapter; `{ removedId }` melepas lagu yang dihapus. |
 | `open()` / `close()` / `toggle()` | Buka/tutup panel pemutar. |
-| `setAppearance(patch)` | Ubah tema/tone, mis. `{ tone: 'dark' }`. |
-| `destroy()` | Lepas React root, hentikan engine, bersihkan listener. |
+| `setAppearance(patch)` | Ubah tema/tone/fallback artwork, mis. `{ tone: 'dark' }`. |
+| `setEqualizerEnabled(enabled)` | Aktif/nonaktifkan EQ; mengembalikan `Promise<boolean>` dan fallback bila Web Audio gagal. |
+| `setEqualizerPreset(id)` | Terapkan preset `flat`/`bass`/`vocal`/`rock`/`pop`/`custom`. |
+| `setEqualizerBand(index, value)` | Atur gain band 0-4 (-12..+12 dB, dibulatkan 0.5); preset menjadi `custom`. |
+| `resetEqualizer()` | Reset band ke flat tanpa mengubah status aktif/nonaktif. |
+| `setWaveformMode('static' \| 'dynamic')` | Ganti mode waveform; `dynamic` fallback ke `static` bila Web Audio tidak tersedia. Mengembalikan `Promise<boolean>`. |
+| `destroy()` | Lepas React root, hentikan engine, tutup AudioContext, lepas action handler Media Session, bersihkan listener/timer. |
 
-Event DOM: `smaga:music-player-ready` (dikirim ke `document`, `event.detail` berisi objek player). `host.jsx` juga membersihkan dirinya saat `pagehide` (kecuali bfcache) dan HMR dispose.
+Event DOM:
 
-Modul lain yang diekspor: `PlayerController`, `parseLrc`, `findActiveLyricIndex`, `formatTime`, `createAudioEngine`, `createMemoryStorage`, `createBrowserStorage`, `DEFAULT_CONFIG`.
+- `smaga:music-player-ready` - dikirim ke `document`, `event.detail` berisi objek player.
+- `smaga:music-player-state` - dikirim ke `document` pada perubahan penting (ganti lagu, play/pause, seek selesai, ended, error, pemulihan state), `event.detail` sama dengan hasil `getNowPlaying()`. Tidak dikirim tiap `timeupdate`; tidak memuat token/kredensial baru.
+
+`host.jsx` juga membersihkan dirinya saat `pagehide` (kecuali bfcache) dan HMR dispose.
+
+Modul lain yang diekspor: `PlayerController`, `parseLrc`, `findActiveLyricIndex`, `formatTime`, `createAudioEngine`, `createMemoryStorage`, `createBrowserStorage`, `DEFAULT_CONFIG`, `EQ_BANDS`, `EQ_PRESETS`. Parser metadata tersedia dari `addons/music-player/src/core/metadata/index.js` (`parseAudioMetadata`) dan dipakai `resources/js/music-admin.jsx`.

@@ -31,6 +31,7 @@ class DashboardMusicController extends Controller
             'maxAudioKb' => (int) config('music.max_audio_kb', 25600),
             'maxCoverKb' => (int) config('music.max_cover_kb', 2048),
             'maxLyricsChars' => (int) config('music.max_lyrics_chars', 100000),
+            'metadataParser' => (bool) config('music.player.features.metadataParser', true),
         ];
 
         return view('admin.music', compact('clientConfig'));
