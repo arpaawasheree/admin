@@ -69,6 +69,36 @@ test('validasi dinamis dan jawaban tersimpan sebagai salinan', function () {
     expect(RecruitmentApplication::first()->answers[0]['label'])->toBe('Nama');
 });
 
+test('opsi kosong diabaikan untuk pertanyaan selain select', function () {
+    $dev = makeAdmin();
+
+    $created = $this->actingAs($dev)->postJson('/dashboard/recruitment/questions', [
+        'label' => 'Catatan tambahan',
+        'type' => 'text',
+        'options' => [''],
+    ])->assertCreated();
+
+    $question = RecruitmentQuestion::findOrFail($created->json('data.id'));
+    expect($question->options)->toBeNull();
+
+    $this->actingAs($dev)->putJson('/dashboard/recruitment/questions/'.$question->id, [
+        'label' => 'Catatan tambahan',
+        'type' => 'textarea',
+        'options' => [''],
+    ])->assertOk()->assertJsonPath('data.options', null);
+
+    expect($question->fresh()->type)->toBe('textarea')
+        ->and($question->fresh()->options)->toBeNull();
+
+    $this->actingAs($dev)->postJson('/dashboard/recruitment/questions', [
+        'label' => 'Pilihan divisi',
+        'type' => 'select',
+        'options' => [''],
+    ])->assertJsonValidationErrors('options.0');
+
+    $this->assertDatabaseCount('recruitment_questions', 1);
+});
+
 test('tanpa IP dan user-agent tersimpan', function () {
     seedRecruitment();
     openRecruitment();
