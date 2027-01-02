@@ -1,51 +1,70 @@
 @extends('layouts.admin')
 @section('title', 'Pengaturan')
 
+@push('styles')
+<style>
+    .settings-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+    .settings-page .btn{min-height:44px}
+    .settings-tabs [role="tab"]{border-radius:10px}
+    .settings-tabs [role="tab"][aria-selected="true"]{background:var(--ocean);border-color:var(--ocean);color:#fff}
+    .settings-state{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+    .settings-state [data-action^="retry-"]{min-height:44px}
+    .setting-field{display:grid;gap:6px;margin-top:10px}
+    .setting-field label{font-weight:700}
+    .settings-page :focus-visible{outline-color:#005F8C}
+    .settings-page [role="tabpanel"]:focus-visible{outline:3px solid #005F8C;outline-offset:3px}
+    [data-theme="dark"] .settings-page :focus-visible{outline-color:#7CEAFF}
+    [data-theme="dark"] .settings-page [role="tabpanel"]:focus-visible{outline-color:#7CEAFF}
+</style>
+@endpush
+
 @section('content')
-<div class="panel">
-    <div class="toolbar" role="tablist" aria-label="Tab pengaturan">
-        <button class="btn btn-glass btn-sm" type="button" data-action="tab" data-id="umum" id="tabUmum">Umum</button>
-        <button class="btn btn-glass btn-sm" type="button" data-action="tab" data-id="pendaftaran" id="tabPendaftaran">Pendaftaran</button>
-        <button class="btn btn-glass btn-sm" type="button" data-action="tab" data-id="keamanan" id="tabKeamanan">Keamanan (sesi aktif)</button>
-    </div>
-</div>
-
-<div class="panel" id="panelUmum">
-    <h2>Pengaturan umum</h2>
-    <div id="setList"><p class="muted">Memuat...</p></div>
-    <button class="btn btn-primary" type="button" data-action="save-settings" style="margin-top:14px">Simpan semua</button>
-    <button class="btn btn-glass" type="button" data-action="reload-settings" style="margin-top:14px">Muat ulang (batalkan yang belum disimpan)</button>
-</div>
-
-<div class="panel" id="panelPendaftaran" hidden>
-    <h2>Status pendaftaran</h2>
-    <div class="card" style="display:grid;gap:10px">
-        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-            <strong id="recState">Memuat...</strong>
-            <span style="flex:1"></span>
-            <a class="btn btn-glass btn-sm" href="{{ route('recruitment') }}" target="_blank" rel="noopener noreferrer">Lihat halaman publik</a>
+<div class="settings-page">
+    <div class="panel">
+        <div class="toolbar settings-tabs" id="settingsTabs" role="tablist" aria-label="Bagian pengaturan">
+            <button class="btn btn-primary" type="button" role="tab" aria-selected="true" aria-controls="panelUmum" tabindex="0" data-action="tab" data-id="umum" id="tabUmum">Umum</button>
+            <button class="btn btn-glass" type="button" role="tab" aria-selected="false" aria-controls="panelPendaftaran" tabindex="-1" data-action="tab" data-id="pendaftaran" id="tabPendaftaran" @if(!auth()->user()?->hasPermission('recruitment.view')) hidden @endif>Pendaftaran</button>
+            <button class="btn btn-glass" type="button" role="tab" aria-selected="false" aria-controls="panelKeamanan" tabindex="-1" data-action="tab" data-id="keamanan" id="tabKeamanan" @if(!auth()->user()?->isDeveloper()) hidden @endif>Keamanan (sesi aktif)</button>
         </div>
-        <label class="checkline"><input type="checkbox" id="recOpen"> Buka pendaftaran</label>
-        <div class="grid2">
-            <div><label for="recStart">Jadwal buka otomatis (opsional)</label><input id="recStart" type="datetime-local"></div>
-            <div><label for="recEnd">Jadwal tutup otomatis (opsional)</label><input id="recEnd" type="datetime-local"></div>
-        </div>
-        <div><button class="btn btn-primary btn-sm" type="button" data-action="save-rec">Simpan status & jadwal</button></div>
     </div>
-    <p class="muted" style="font-size:.84rem">Tombol Gabung di beranda mengikuti status ini; bila ditutup pengunjung melihat pesan ditutup. Perubahan tercatat di Log.</p>
-    <h2 style="margin-top:18px">Pertanyaan formulir</h2>
-    <div class="toolbar"><span style="flex:1"></span><button class="btn btn-primary btn-sm" type="button" data-action="q-new">+ Pertanyaan</button></div>
-    <div id="qList"><p class="muted">Memuat...</p></div>
-    <h2 style="margin-top:18px">Pendaftar <span class="tag" id="appCount">0 baru</span></h2>
-    <div id="appList"><p class="muted">Memuat...</p></div>
-    <div id="appPager" class="pager"></div>
-</div>
 
-<div class="panel" id="panelKeamanan" hidden>
-    <h2>Keamanan — sesi aktif</h2>
-    <p class="muted">Hanya sesi admin yang login. Sesi pengunjung publik tidak tercatat di sini.</p>
-    <div id="sessList"><p class="muted">Memuat...</p></div>
-    <button class="btn btn-danger" type="button" data-action="revoke" style="margin-top:14px">Cabut semua sesi lain</button>
+    <div class="panel" id="panelUmum" role="tabpanel" aria-labelledby="tabUmum" tabindex="0">
+        <h2>Pengaturan umum</h2>
+        <div id="setList" aria-live="polite"><p class="muted">Memuat pengaturan...</p></div>
+        <button class="btn btn-primary" type="button" data-action="save-settings" style="margin-top:14px">Simpan semua</button>
+        <button class="btn btn-glass" type="button" data-action="reload-settings" style="margin-top:14px">Muat ulang (batalkan yang belum disimpan)</button>
+    </div>
+
+    <div class="panel" id="panelPendaftaran" role="tabpanel" aria-labelledby="tabPendaftaran" tabindex="0" hidden>
+        <h2>Status pendaftaran</h2>
+        <div class="card" style="display:grid;gap:10px">
+            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+                <div id="recState" role="status" aria-live="polite">Memuat status pendaftaran...</div>
+                <span style="flex:1"></span>
+                <a class="btn btn-glass btn-sm" href="{{ route('recruitment') }}" target="_blank" rel="noopener noreferrer">Lihat halaman publik</a>
+            </div>
+            <label class="checkline"><input type="checkbox" id="recOpen"> Buka pendaftaran</label>
+            <div class="grid2">
+                <div><label for="recStart">Jadwal buka otomatis (opsional)</label><input id="recStart" type="datetime-local"></div>
+                <div><label for="recEnd">Jadwal tutup otomatis (opsional)</label><input id="recEnd" type="datetime-local"></div>
+            </div>
+            <div><button class="btn btn-primary btn-sm" type="button" data-action="save-rec">Simpan status & jadwal</button></div>
+        </div>
+        <p class="muted" style="font-size:.84rem">Tombol Gabung di beranda mengikuti status ini; bila ditutup pengunjung melihat pesan ditutup. Perubahan tercatat di Log.</p>
+        <h2 style="margin-top:18px">Pertanyaan formulir</h2>
+        <div class="toolbar"><span style="flex:1"></span><button class="btn btn-primary btn-sm" type="button" data-action="q-new">+ Pertanyaan</button></div>
+        <div id="qList" aria-live="polite"><p class="muted">Memuat pertanyaan...</p></div>
+        <h2 style="margin-top:18px">Pendaftar <span class="tag" id="appCount">0 baru</span></h2>
+        <div id="appList" aria-live="polite"><p class="muted">Memuat pendaftar...</p></div>
+        <div id="appPager" class="pager"></div>
+    </div>
+
+    <div class="panel" id="panelKeamanan" role="tabpanel" aria-labelledby="tabKeamanan" tabindex="0" hidden>
+        <h2>Keamanan: sesi aktif</h2>
+        <p class="muted">Hanya sesi admin yang login. Sesi pengunjung publik tidak tercatat di sini.</p>
+        <div id="sessList" aria-live="polite"><p class="muted">Memuat sesi...</p></div>
+        <button class="btn btn-danger" type="button" data-action="revoke" style="margin-top:14px">Cabut semua sesi lain</button>
+    </div>
 </div>
 
 <script>
@@ -69,20 +88,30 @@
     const CAN_SETTINGS = @json(auth()->user()?->hasPermission('settings.manage'));
     const CAN_REC_VIEW = @json(auth()->user()?->hasPermission('recruitment.view'));
     const CAN_REC_MANAGE = @json(auth()->user()?->hasPermission('recruitment.manage'));
+    const CAN_SESSIONS = @json(auth()->user()?->isDeveloper());
     let tab = 'umum';
     let appPage = 1;
-    const retryBtn = `<button type="button" class="btn btn-glass btn-sm" data-action="retry">Coba lagi</button>`;
+    const retryButton = (action, label) => `<button type="button" class="btn btn-glass btn-sm" data-action="${action}">${label}</button>`;
     function paintTabs() {
-        document.getElementById('panelUmum').hidden = tab !== 'umum';
-        document.getElementById('panelPendaftaran').hidden = tab !== 'pendaftaran';
-        document.getElementById('panelKeamanan').hidden = tab !== 'keamanan';
-        document.getElementById('tabUmum').classList.toggle('btn-primary', tab === 'umum');
-        document.getElementById('tabPendaftaran').classList.toggle('btn-primary', tab === 'pendaftaran');
-        document.getElementById('tabKeamanan').classList.toggle('btn-primary', tab === 'keamanan');
+        const tabs = [...document.querySelectorAll('#settingsTabs [role="tab"]')];
         document.getElementById('tabUmum').hidden = !CAN_SETTINGS;
-        document.getElementById('tabKeamanan').hidden = !CAN_SETTINGS;
         document.getElementById('tabPendaftaran').hidden = !CAN_REC_VIEW;
+        document.getElementById('tabKeamanan').hidden = !CAN_SESSIONS;
+        if (!tabs.some(button => button.dataset.id === tab && !button.hidden)) {
+            tab = tabs.find(button => !button.hidden)?.dataset.id || '';
+        }
+        tabs.forEach(button => {
+            const selected = button.dataset.id === tab && !button.hidden;
+            button.setAttribute('aria-selected', String(selected));
+            button.tabIndex = selected ? 0 : -1;
+            button.classList.toggle('btn-primary', selected);
+            button.classList.toggle('btn-glass', !selected);
+            document.getElementById(button.getAttribute('aria-controls')).hidden = !selected;
+        });
     }
+    const showLoadError = (id, message, action, label) => {
+        document.getElementById(id).innerHTML = `<div class="settings-state" role="alert"><span>${esc(message)}</span>${retryButton(action, label)}</div>`;
+    };
     // ---- Tab Umum ----
     async function loadSettings() {
         try {
@@ -91,27 +120,31 @@
             if (!settings.some(s => s.key === 'public_maintenance_enabled')) {
                 settings.unshift({ key: 'public_maintenance_enabled', value: '0' });
             }
-            document.getElementById('setList').innerHTML = settings.map(s => {
+            document.getElementById('setList').innerHTML = settings.map((s, index) => {
                 const m = META[s.key] || { label: s.key, help: 'Pengaturan tambahan.', used: false };
+                const inputId = `setting-${index}`;
+                const helpId = `${inputId}-help`;
                 if (s.key === 'public_maintenance_enabled') {
                     return `<details open style="margin-bottom:8px"><summary style="cursor:pointer;font-weight:800;font-size:.86rem">${esc(m.label)}</summary>`
-                        + `<p class="muted" style="font-size:.8rem;margin:6px 0">${esc(m.help)}</p>`
-                        + `<label class="checkline"><input type="checkbox" data-key="${esc(s.key)}" ${s.value === '1' ? 'checked' : ''}> Aktifkan maintenance</label></details>`;
+                        + `<p class="muted" id="${helpId}" style="font-size:.8rem;margin:6px 0">${esc(m.help)}</p>`
+                        + `<label class="checkline" for="${inputId}"><input id="${inputId}" type="checkbox" data-key="${esc(s.key)}" aria-describedby="${helpId}" ${s.value === '1' ? 'checked' : ''}> Aktifkan maintenance</label></details>`;
                 }
                 return `<details ${m.used ? 'open' : ''} style="margin-bottom:8px"><summary style="cursor:pointer;font-weight:800;font-size:.86rem">${esc(m.label)} ${m.used ? '' : '<span class="tag">Belum dipakai situs</span>'}</summary>`
-                    + `<p class="muted" style="font-size:.8rem;margin:6px 0">${esc(m.help)} (key: <code>${esc(s.key)}</code>)</p>`
-                    + `<input data-key="${esc(s.key)}" value="${esc(s.value ?? '')}" style="width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface-solid);color:var(--ink);padding:0 12px;font:inherit"></details>`;
+                    + `<div class="setting-field"><label for="${inputId}">${esc(m.label)}</label>`
+                    + `<p class="muted" id="${helpId}" style="font-size:.8rem;margin:0">${esc(m.help)} (key: <code>${esc(s.key)}</code>)</p>`
+                    + `<input id="${inputId}" data-key="${esc(s.key)}" aria-describedby="${helpId}" value="${esc(s.value ?? '')}" style="width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface-solid);color:var(--ink);padding:0 12px;font:inherit"></div></details>`;
             }).join('') || '<p class="muted">Belum ada pengaturan.</p>';
         } catch (e) {
             if (String(e.message) === 'auth') return;
-            document.getElementById('setList').innerHTML = `<p class="muted">Gagal memuat: ${esc(e.message)} ${retryBtn}</p>`;
-            A.showToast('Gagal memuat pengaturan: ' + e.message);
+            showLoadError('setList', `Gagal memuat pengaturan: ${e.message}`, 'retry-settings', 'Coba muat ulang pengaturan');
         }
     }
     // ---- Tab Pendaftaran ----
     async function loadRecStatus() {
+        const state = document.getElementById('recState');
+        state.textContent = 'Memuat status pendaftaran...';
         try {
-            const st = (await get('{{ route('dashboard.recruitment.status') }}').catch(() => ({ data: {} }))).data || {};
+            const st = (await get('{{ route('dashboard.recruitment.status') }}')).data || {};
             const open = !!st.open;
             document.getElementById('recState').innerHTML = open
                 ? 'Pendaftaran: <span class="tag ok">DIBUKA</span>'
@@ -119,11 +152,15 @@
             document.getElementById('recOpen').checked = !!st.manual;
             document.getElementById('recStart').value = (st.starts_at || '').slice(0, 16);
             document.getElementById('recEnd').value = (st.ends_at || '').slice(0, 16);
-        } catch (e) {}
+        } catch (e) {
+            if (String(e.message) === 'auth') return;
+            showLoadError('recState', `Gagal memuat status pendaftaran: ${e.message}`, 'retry-rec-status', 'Coba lagi');
+        }
     }
     async function loadQuestions() {
+        document.getElementById('qList').innerHTML = '<p class="muted">Memuat pertanyaan...</p>';
         try {
-            const d = await get('{{ route('dashboard.recruitment.questions') }}').catch(() => ({ data: [] }));
+            const d = await get('{{ route('dashboard.recruitment.questions') }}');
             document.getElementById('qList').innerHTML = (d.data || []).map((q, i) =>
                 `<p><strong>#${i + 1} ${esc(q.label)}</strong> <span class="tag">${esc(q.type)}</span> ${q.required ? '<span class="tag warn">wajib</span>' : ''} ${q.is_active ? '' : '<span class="tag">nonaktif</span>'}<br>`
                 + `<button type="button" class="btn btn-glass btn-sm" data-action="q-up" data-id="${q.id}" aria-label="Naik">↑</button> `
@@ -131,12 +168,15 @@
                 + `<button type="button" class="btn btn-glass btn-sm" data-action="q-edit" data-id="${q.id}">Ubah</button> `
                 + `<button type="button" class="btn btn-danger btn-sm" data-action="q-del" data-id="${q.id}">Hapus</button></p>`
             ).join('') || '<p class="muted">Belum ada pertanyaan.</p>';
-        } catch (e) {}
+        } catch (e) {
+            if (String(e.message) === 'auth') return;
+            showLoadError('qList', `Gagal memuat pertanyaan: ${e.message}`, 'retry-questions', 'Coba lagi');
+        }
     }
     async function loadApps() {
+        document.getElementById('appList').innerHTML = '<p class="muted">Memuat pendaftar...</p>';
         try {
-            const d = await get('{{ route('dashboard.recruitment.applications') }}?page=' + appPage).catch(() => null);
-            if (!d) return;
+            const d = await get('{{ route('dashboard.recruitment.applications') }}?page=' + appPage);
             const rows = d.data.data || [];
             document.getElementById('appCount').textContent = rows.filter(a => !a.read_at).length + ' baru di halaman ini';
             document.getElementById('appList').innerHTML = rows.map(a => {
@@ -149,12 +189,23 @@
             document.getElementById('appPager').innerHTML =
                 `<button type="button" class="btn btn-glass btn-sm" data-action="app-prev" ${p.current_page <= 1 ? 'disabled' : ''}>‹ Sebelumnya</button>`
                 + `<button type="button" class="btn btn-glass btn-sm" data-action="app-next" ${!p.next_page_url ? 'disabled' : ''}>Berikutnya ›</button>`;
-        } catch (e) {}
+        } catch (e) {
+            if (String(e.message) === 'auth') return;
+            document.getElementById('appCount').textContent = 'Pendaftar';
+            document.getElementById('appPager').innerHTML = '';
+            showLoadError('appList', `Gagal memuat pendaftar: ${e.message}`, 'retry-apps', 'Coba lagi');
+        }
     }
     async function qForm(id) {
         let q = { label: '', type: 'text', options: [], required: false, help_text: '', max_length: '', order: 0, is_active: true };
         if (id) {
-            const all = await get('{{ route('dashboard.recruitment.questions') }}').catch(() => ({ data: [] }));
+            let all;
+            try {
+                all = await get('{{ route('dashboard.recruitment.questions') }}');
+            } catch (e) {
+                if (String(e.message) !== 'auth') A.showToast('Gagal memuat pertanyaan: ' + e.message);
+                return;
+            }
             q = (all.data || []).find(x => x.id === id) || q;
         }
         if (!A.openModal(id ? 'Ubah pertanyaan' : 'Pertanyaan baru', `
@@ -198,6 +249,7 @@
     }
     // ---- Tab Keamanan ----
     async function loadSessions() {
+        document.getElementById('sessList').innerHTML = '<p class="muted">Memuat sesi...</p>';
         try {
             const d = await get('{{ route('dashboard.sessions') }}');
             document.getElementById('sessList').innerHTML = (d.data || []).map(s =>
@@ -205,16 +257,44 @@
             ).join('') || '<p class="muted">Tidak ada sesi.</p>';
         } catch (e) {
             if (String(e.message) === 'auth') return;
-            A.showToast('Gagal memuat sesi: ' + e.message);
+            showLoadError('sessList', `Gagal memuat sesi: ${e.message}`, 'retry-sessions', 'Coba lagi');
         }
     }
     A.action('tab', async (id) => {
+        if (!['umum', 'pendaftaran', 'keamanan'].includes(id)) return;
         tab = id;
         paintTabs();
         if (tab === 'umum' && CAN_SETTINGS) loadSettings();
         if (tab === 'pendaftaran' && CAN_REC_VIEW) { loadRecStatus(); loadQuestions(); loadApps(); }
-        if (tab === 'keamanan' && CAN_SETTINGS) loadSessions();
+        if (tab === 'keamanan' && CAN_SESSIONS) loadSessions();
     });
+    document.getElementById('settingsTabs').addEventListener('keydown', (event) => {
+        const buttons = [...document.querySelectorAll('#settingsTabs [role="tab"]:not([hidden])')];
+        const currentIndex = buttons.indexOf(document.activeElement);
+        if (currentIndex < 0) return;
+        let nextIndex;
+        if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % buttons.length;
+        else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + buttons.length) % buttons.length;
+        else if (event.key === 'Home') nextIndex = 0;
+        else if (event.key === 'End') nextIndex = buttons.length - 1;
+        else return;
+        event.preventDefault();
+        buttons[nextIndex].focus();
+        buttons[nextIndex].click();
+    });
+    document.getElementById('settingsTabs').addEventListener('click', (event) => {
+        const button = event.target.closest('[role="tab"]');
+        if (button) {
+            requestAnimationFrame(() => {
+                if (button.isConnected && !button.hidden && !button.disabled) button.focus();
+            });
+        }
+    });
+    A.action('retry-settings', loadSettings);
+    A.action('retry-rec-status', loadRecStatus);
+    A.action('retry-questions', loadQuestions);
+    A.action('retry-apps', loadApps);
+    A.action('retry-sessions', loadSessions);
     A.action('save-settings', async () => {
         const settings = [...document.querySelectorAll('#setList [data-key]')].map(el => ({
             key: el.dataset.key,

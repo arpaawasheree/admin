@@ -36,6 +36,8 @@ Status: `[TERBUKA]`, `[DIAGNOSIS]`, `[SEBAGIAN]`, `[USULAN]`.
 | P2 | Pesan validasi admin bahasa Inggris + key mentah | `[SELESAI]` (6 Des 2026) |
 | P2 | Latar ikut ter-scroll saat modal terbuka | `[SELESAI]` (6 Des 2026) |
 | P2 | Drawer mobile tidak menutup saat klik luar | `[SELESAI]` (6 Des 2026) |
+| P2 | Aksesibilitas, target sentuh, dan state pemuatan Pengaturan dashboard | `[SELESAI - lokal]` (1 Jan 2027; temuan audit #1-4; lihat `DEVELOPMENT_LOG.md` §40; #5-6 ditunda) |
+| P2 | Pertanyaan tipe teks dengan opsi kosong menghasilkan HTTP 422 saat disimpan | `[SELESAI - lokal]` (2 Jan 2027; validasi opsi hanya berlaku untuk pertanyaan select; lihat `DEVELOPMENT_LOG.md` §40.3) |
 | P3 | Kontras `.tag.ok` gagal audit Lighthouse | `[SELESAI]` (6 Des 2026) |
 | P3 | Placeholder pencarian terpotong di layar sempit | `[SELESAI]` (6 Des 2026) |
 | P2 | Verifikasi symlink `public/storage` produksi | `[SELESAI]` (8 Des 2026; direktori lama dipertahankan sebagai `public/storage.legacy-20261208`) |

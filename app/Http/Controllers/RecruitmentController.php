@@ -143,19 +143,24 @@ class RecruitmentController extends Controller
         return response()->json(['ok' => true, 'data' => RecruitmentQuestion::orderBy('order')->orderBy('id')->get()]);
     }
 
-    protected function questionRules(): array
+    protected function questionRules(bool $selectQuestion): array
     {
-        return [
+        $rules = [
             'label' => 'required|string|max:200',
             'type' => ['required', Rule::in(RecruitmentQuestion::TYPES)],
-            'options' => 'nullable|array|max:10',
-            'options.*' => 'required|string|max:100',
             'required' => 'nullable|boolean',
             'help_text' => 'nullable|string|max:200',
             'max_length' => 'nullable|integer|min:1|max:5000',
             'order' => 'nullable|integer|min:0|max:10000',
             'is_active' => 'nullable|boolean',
         ];
+
+        if ($selectQuestion) {
+            $rules['options'] = 'nullable|array|max:10';
+            $rules['options.*'] = 'required|string|max:100';
+        }
+
+        return $rules;
     }
 
     protected function normalizeQuestion(array $data): array
@@ -180,7 +185,7 @@ class RecruitmentController extends Controller
 
     public function storeQuestion(Request $request)
     {
-        $data = $this->normalizeQuestion($request->validate($this->questionRules()));
+        $data = $this->normalizeQuestion($request->validate($this->questionRules($request->input('type') === 'select')));
         $data['order'] = $data['order'] ?? (int) (RecruitmentQuestion::max('order') + 1);
         $data['is_active'] = (bool) ($data['is_active'] ?? true);
         $q = RecruitmentQuestion::create($data);
@@ -191,7 +196,7 @@ class RecruitmentController extends Controller
 
     public function updateQuestion(Request $request, RecruitmentQuestion $question)
     {
-        $data = $this->normalizeQuestion($request->validate($this->questionRules()));
+        $data = $this->normalizeQuestion($request->validate($this->questionRules($request->input('type') === 'select')));
         $question->update($data);
         $this->logActivity('recruitment.question', $question);
 
