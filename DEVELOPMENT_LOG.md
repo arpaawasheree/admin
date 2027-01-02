@@ -1414,3 +1414,39 @@ Lokal, belum di-deploy. Tidak ada migration, endpoint backend, atau perubahan `.
 - Dokumentasi: `DEVELOPMENT_LOG.md`, `TODO.md`, `docs/MUSIC_PLAYER_TESTING.md`, `AGENTS.md`, `PROJECT_OVERVIEW.md`, `TECHNICAL_DECISIONS.md`.
 - `public/build/*` hasil `npm run build` (gitignored; sertakan dalam paket rilis).
 
+## 40. Perbaikan aksesibilitas dan state Pengaturan dashboard (1 Januari 2027)
+
+Lokal, belum di-deploy. Perubahan dibatasi pada temuan audit `anti-slop/audit-003-2027-01-01.md` #1-4; perilaku simpan dan pengelompokan baru (#5-6) tetap ditunda.
+
+- Target sentuh tombol pada halaman Pengaturan menjadi minimal 44 px.
+- Tab memakai `role="tab"`/`tabpanel`, status pilihan dan relasi panel yang jelas, navigasi panah/Home/End, serta pemulihan fokus setelah aksi selesai. Fokus terlihat pada tema terang dan gelap.
+- Field pengaturan dinamis memiliki label yang terhubung ke input dan keterangan melalui `aria-describedby`.
+- Kegagalan pemuatan pengaturan, status pendaftaran, pertanyaan, pendaftar, dan sesi menampilkan pesan serta aksi coba lagi; state kosong tidak dipakai untuk menyamarkan error.
+- Tab sesi hanya terlihat untuk Developer; pembatasan route sesi tetap tidak berubah.
+
+### 40.1 Verifikasi
+
+- `php artisan test --filter=AdminSettingsTest --no-coverage`: 2 test, 13 assertion lulus. Lingkungan tidak memiliki `.env`, sehingga test menghasilkan warning; test dijalankan dengan `APP_KEY` sementara.
+- `php -l resources/views/admin/settings.blade.php`, `php -l tests/Feature/AdminSettingsTest.php`, `git diff --check`, dan `npm run build` berhasil.
+- QA browser lokal: lebar 320, 390, 768, dan 1280 px tanpa overflow; kontrol tab/simpan yang terlihat memenuhi minimum 44 px. Navigasi keyboard panah dan fokus pada tema gelap berfungsi.
+- Simulasi kegagalan jaringan menampilkan state error dan retry; retry kembali ke state normal untuk sesi. Pemuatan/pemulihan umum, status pendaftaran, pertanyaan, serta pendaftar juga diuji. Pengaturan umum berhasil disimpan lalu dipulihkan; status pendaftaran dikembalikan ke kondisi semula; pertanyaan uji dibuat lalu dihapus.
+- Endpoint sesi menunjukkan data kosong karena driver session lokal `file`, bukan database; pengujian ini tidak mewakili daftar sesi aktif di produksi.
+- Menyimpan pertanyaan tipe teks dengan opsi kosong sempat menerima HTTP 422; diperbaiki pada bagian 40.3. Permintaan Google Fonts gagal karena DNS lingkungan QA.
+
+### 40.2 Berkas diubah
+
+- `resources/views/admin/settings.blade.php`
+- `tests/Feature/AdminSettingsTest.php`
+- `anti-slop/audit-003-2027-01-01.md`
+- `TODO.md`
+- `DEVELOPMENT_LOG.md`
+
+### 40.3 Perbaikan validasi opsi pertanyaan (2 Januari 2027)
+
+QA menunjukkan endpoint menolak pertanyaan `text`/`textarea` dengan `options: [""]` karena aturan `options.*: required` diterapkan meskipun `normalizeQuestion()` membuang opsi untuk tipe tersebut. Validasi `options` dan `options.*` kini hanya ditambahkan untuk tipe `select`. Pertanyaan tipe lain mengabaikan input opsi yang tidak relevan dan menyimpan `options` sebagai `null`; validasi opsi select tetap aktif.
+
+- Regression test endpoint mencakup create `text` dengan opsi kosong, update menjadi `textarea` dengan opsi kosong, dan penolakan `select` tanpa opsi terisi.
+- Test `RecruitmentTest` terkait lulus dengan `APP_KEY` sementara; sintaks PHP bersih. Tidak ada perubahan skema atau data produksi.
+
+Berkas tambahan: `app/Http/Controllers/RecruitmentController.php` dan `tests/Feature/RecruitmentTest.php`.
+
